@@ -86,3 +86,13 @@ def test_history_payloads(path: Path) -> None:
             assert payload["anchor_event_id"] in {t["event_id"] for t in targets}
             assert sum(not t["is_echo"] for t in targets) == 1
             assert all(types[t["event_id"]].startswith("Assistant") for t in targets)
+
+
+def test_equal_counters_do_not_establish_response_identity():
+    history = _load(FIXTURES_ROOT / "histories" / "claude-equal-counters.json")
+    first, second = history["inputs"][:2]
+    assert first["record"]["message"]["usage"] == second["record"]["message"]["usage"]
+    ids = [item["record"]["uuid"] for item in (first, second)]
+    charges = [e for item in (first, second) for e in item["events"] if e["type"] == "UsageApplied"]
+    assert [event["payload"]["anchor_event_id"] for event in charges] == ids
+    assert sum(int(event["payload"]["usage"]["total_tokens"]) for event in charges) == 40

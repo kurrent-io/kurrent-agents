@@ -14,7 +14,7 @@ The inputs come from the [kcap test suite at ad51b9d](https://github.com/kurrent
 
 | Example | What to check |
 | --- | --- |
-| [Claude transcript](histories/claude-usage-echo.json) | Repeated counters charge once. A failure in one result block leaves the other result intact. |
+| [Claude transcript](histories/claude-equal-counters.json) | Equal counts alone cannot establish an echo. Attribute each response independently. A failure in one result block leaves the other result intact. |
 | [Codex rollout across resume](histories/codex-search-resume.json) | Save the search ID before emitting anything. The later ID-less record yields two events. Search has its own kind and the synthetic status supplies no hits. |
 | [Codex patch](histories/codex-late-patch.json) | Apply late evidence to the original result, including after upload. |
 | [OpenCode v2 tool turn](histories/opencode-write-read.json) | Preserve one native write and one read via shell, along with the charge for each assistant message. |

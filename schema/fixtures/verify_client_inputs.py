@@ -12,6 +12,16 @@ def select(value, pointer):
     return value
 
 
+def same_json(left, right):
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    if isinstance(left, dict) and isinstance(right, dict):
+        return left.keys() == right.keys() and all(same_json(value, right[key]) for key, value in left.items())
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(same_json(a, b) for a, b in zip(left, right, strict=True))
+    return left == right
+
+
 def matches(root, item):
     path = (root / item["path"]).resolve()
     if not path.is_relative_to(root / "test"):
@@ -21,8 +31,8 @@ def matches(root, item):
         text = text.splitlines()[item["line"] - 1]
     actual = json.loads(text)
     if "record" in item:
-        return actual == item["record"]
-    return all(select(actual, key) == value for key, value in item["fields"].items())
+        return same_json(actual, item["record"])
+    return all(same_json(select(actual, key), value) for key, value in item["fields"].items())
 
 
 def main():
