@@ -1,4 +1,5 @@
 using Kurrent.Agent.Schema.Events;
+using Kurrent.AgentFramework.ChatHistory;
 using Kurrent.AgentFramework.Serialization;
 using Microsoft.Extensions.AI;
 
@@ -33,6 +34,28 @@ public class ChatMessageConverterApprovalTests {
         await Assert.That(call.Arguments).IsNotNull();
         await Assert.That(call.Arguments!.Count).IsEqualTo(0);
         await Assert.That(((FunctionCallContent)request.ToolCall).Arguments!["to"]?.ToString()).IsEqualTo("original");
+    }
+
+    [Test]
+    public async Task Scoped_pair_survives_a_new_response_and_a_carrier_message() {
+        var child = new InterruptIssued { AgentId = "child", RequestId = "r", CallId = "c", Kind = "approval", ToolName = "send", MessageId = "m" };
+        var index = new[] { child }.ToDictionary(x => (x.AgentId, x.RequestId));
+        var carrier = new AssistantTextGenerated { Content = "please confirm", MessageId = "m" };
+        var root = new InterruptIssued { RequestId = "r", Kind = "approval", MessageId = "m" };
+        await Assert.That(KurrentDBChatHistoryProvider.GroupMessages([carrier, child, root]).Count).IsEqualTo(3);
+        var group = KurrentDBChatHistoryProvider.GroupMessages([carrier, child]).Single();
+        var message = ChatMessageConverter.MergeScoped(group, index)!;
+        var request = message.Contents.OfType<ToolApprovalRequestContent>().Single();
+        await Assert.That(message.Text).IsEqualTo("please confirm");
+        var reply = new ToolApprovalResponseContent(request.RequestId, true, request.ToolCall);
+        var saved = ChatMessageConverter.ToEvents(new ChatMessage(ChatRole.User, [reply]), 1, Ts).OfType<InterruptResolved>().Single();
+        await Assert.That(saved.AgentId).IsEqualTo("child");
+        await Assert.That(saved.RequestId).IsEqualTo("r");
+        var replay = ChatMessageConverter.MergeScoped([saved], index)!.Contents.OfType<ToolApprovalResponseContent>().Single();
+        await Assert.That(replay.RequestId).IsEqualTo(request.RequestId);
+        var savedRequest = ChatMessageConverter.ToEvents(message, 0, Ts).OfType<InterruptIssued>().Single();
+        await Assert.That(savedRequest.AgentId).IsEqualTo("child");
+        await Assert.That(savedRequest.RequestId).IsEqualTo("r");
     }
 
     [Test]

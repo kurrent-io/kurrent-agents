@@ -121,16 +121,18 @@ public static class ChatMessageConverter {
         // ToolCallContent subtype here, fail loudly rather than silently emit a
         // schema-invalid event with an empty extensions.afw struct.
         var fc = (FunctionCallContent)ta.ToolCall;
+        var identity = ApprovalIdentity(ta.RequestId, fc.CallId ?? "");
 
         var evt = new InterruptIssued {
-            RequestId = fc.CallId ?? "",
+            RequestId = identity.Request,
             Kind      = "approval",
             Prompt    = BuildApprovalPrompt(fc),
             Timestamp = Timestamp.FromDateTimeOffset(ts),
         };
         if (!string.IsNullOrEmpty(fc.Name)) evt.ToolName = fc.Name;
         if (carrier.MessageId is { } mid) evt.MessageId  = mid;
-        evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, ta.RequestId);
+        if (identity.Agent.Length > 0) evt.AgentId = identity.Agent;
+        evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, identity.Pair, identity.Request);
 
         return evt;
     }
@@ -138,15 +140,17 @@ public static class ChatMessageConverter {
     static InterruptResolved BuildInterruptResolved(ToolApprovalResponseContent tr, ChatMessage carrier, DateTimeOffset ts) {
         // Hard cast: MAF's approval flow always wraps a FunctionCallContent here. See BuildInterruptIssued for rationale.
         var fc = (FunctionCallContent)tr.ToolCall;
+        var identity = ApprovalIdentity(tr.RequestId, fc.CallId ?? "");
 
         var evt = new InterruptResolved {
-            RequestId = fc.CallId ?? "",
+            RequestId = identity.Request,
             Outcome   = tr.Approved ? "allow" : "deny",
             Timestamp = Timestamp.FromDateTimeOffset(ts),
         };
         if (carrier.MessageId is { } mid) evt.MessageId         = mid;
         if (!string.IsNullOrWhiteSpace(tr.Reason)) evt.Response = tr.Reason;
-        evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, tr.RequestId);
+        if (identity.Agent.Length > 0) evt.AgentId = identity.Agent;
+        evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, identity.Pair, identity.Request);
 
         return evt;
     }
@@ -264,7 +268,7 @@ public static class ChatMessageConverter {
     static ToolApprovalRequestContent BuildApprovalRequestContent(InterruptIssued request) {
         var (call, properties) = ReadProposal(request, null);
         var pair = ReadApprovalPairId(request.Extensions) ?? request.RequestId;
-        return new(ScopedPairId(request.AgentId, pair), call) { AdditionalProperties = properties };
+        return new(ScopedPairId(request.AgentId, request.RequestId, pair, call.CallId), call) { AdditionalProperties = properties };
     }
 
     static ToolApprovalResponseContent? BuildApprovalResponseContent(InterruptResolved reply, InterruptIssued? request) {
@@ -273,17 +277,29 @@ public static class ChatMessageConverter {
         var pair = (request is null ? null : ReadApprovalPairId(request.Extensions))
             ?? ReadApprovalPairId(reply.Extensions) ?? reply.RequestId;
         var allowed = reply.Outcome is "allow" or "allow_once" or "allow_always";
-        var response = new ToolApprovalResponseContent(ScopedPairId(reply.AgentId, pair), allowed, call) {
+        var response = new ToolApprovalResponseContent(ScopedPairId(reply.AgentId, reply.RequestId, pair, call.CallId), allowed, call) {
             AdditionalProperties = properties
         };
         if (reply.HasResponse) response.Reason = reply.Response;
         return response;
     }
 
-    static string ScopedPairId(string agent, string pair) =>
-        agent.Length == 0 && !pair.StartsWith("kcap:", StringComparison.Ordinal)
-            ? pair
-            : $"kcap:{Convert.ToBase64String(Encoding.UTF8.GetBytes(agent))}:{pair}";
+    // A newly constructed framework response carries only the pair ID and tool call.
+    static string ScopedPairId(string agent, string request, string pair, string callId) {
+        if (agent.Length == 0 && request == callId && !pair.StartsWith("kcap:", StringComparison.Ordinal)) return pair;
+        static string Encode(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value));
+        return $"kcap:{Encode(agent)}:{Encode(request)}:{pair}";
+    }
+
+    static (string Agent, string Request, string Pair) ApprovalIdentity(string pair, string callId) {
+        if (pair.Split(':', 4) is ["kcap", var agent, var request, var original]) {
+            try {
+                static string Decode(string encoded) => Encoding.UTF8.GetString(Convert.FromBase64String(encoded));
+                return (Decode(agent), Decode(request), original);
+            } catch (FormatException) { }
+        }
+        return ("", callId, pair);
+    }
 
     static (FunctionCallContent Call, AdditionalPropertiesDictionary Properties) ReadProposal(
             InterruptIssued? request, InterruptResolved? reply
@@ -439,7 +455,7 @@ public static class ChatMessageConverter {
         _                    => Value.ForNull(),
     };
 
-    internal static Struct BuildAfwInterruptExtension(FunctionCallContent fc, string? approvalPairId) {
+    internal static Struct BuildAfwInterruptExtension(FunctionCallContent fc, string? approvalPairId, string? requestId = null) {
         var proposed = new Struct();
         proposed.Fields["id"]   = Value.ForString(fc.CallId ?? "");
         proposed.Fields["name"] = Value.ForString(fc.Name   ?? "");
@@ -456,7 +472,7 @@ public static class ChatMessageConverter {
             }
         };
 
-        if (!string.IsNullOrEmpty(approvalPairId) && approvalPairId != fc.CallId) {
+        if (!string.IsNullOrEmpty(approvalPairId) && approvalPairId != (requestId ?? fc.CallId)) {
             interrupt.Fields["approval_pair_id"] = Value.ForString(approvalPairId);
         }
 

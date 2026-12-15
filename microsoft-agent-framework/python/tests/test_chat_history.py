@@ -754,3 +754,45 @@ async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replace
     assert response.function_call.call_id == "c"
     assert response.function_call.name == "send"
     assert response.function_call.arguments == ({"to": "original"} if replacement is None else replacement)
+
+
+async def test_scoped_pair_survives_a_new_response_and_a_carrier_message():
+    from agent_framework import Content
+    from kurrent_agent_schema import AssistantTextGenerated, InterruptIssued
+
+    from kurrent_agent_framework import serialization
+    from kurrent_agent_framework.chat_history import _build_interrupt_issued, _build_interrupt_resolved
+
+    client = FakeClient()
+    child = InterruptIssued(
+        agent_id="child", request_id="r", call_id="c", kind="approval", tool_name="send", message_id="m",
+    )
+    carrier = AssistantTextGenerated(content="please confirm", message_id="m")
+    await client.append_to_stream(
+        stream_name="AgentSession-child", current_version=None,
+        events=[serialization.serialize(event) for event in (carrier, child)],
+    )
+    provider = KurrentDBHistoryProvider(client)
+    message, = await provider.get_messages("child")
+    assert message.text == "please confirm"
+    request = message.contents[1]
+    now = datetime.now(UTC)
+    saved_request = _build_interrupt_issued(request, "m", now)
+    assert (saved_request.agent_id, saved_request.request_id) == ("child", "r")
+    reply = Content.from_function_approval_response(approved=True, id=request.id, function_call=request.function_call)
+    saved = _build_interrupt_resolved(reply, "answer", now)
+    assert (saved.agent_id, saved.request_id) == ("child", "r")
+    await client.append_to_stream(
+        stream_name="AgentSession-child", current_version=None, events=[serialization.serialize(saved)],
+    )
+    _, answer = await provider.get_messages("child")
+    assert answer.contents[0].id == request.id
+
+    root = InterruptIssued(request_id="r", tool_name="other", kind="approval", message_id="m")
+    await client.append_to_stream(
+        stream_name="AgentSession-child", current_version=None, events=[serialization.serialize(root)],
+    )
+    messages = await provider.get_messages("child")
+    assert len(messages) == 4
+    assert messages[0].text == "please confirm"
+    assert all(len(message.contents) == 1 for message in messages)

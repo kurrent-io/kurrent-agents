@@ -48,8 +48,7 @@ public sealed class KurrentDBChatHistoryProvider(
         var messages = new List<ChatMessage>();
         var maxIndex = -1;
 
-        var groups        = new List<List<object>>();
-        var byMessageId   = new Dictionary<(string Agent, string Message), int>();
+        var history = new List<object>();
         var issuedByReqId = new Dictionary<(string Agent, string Request), InterruptIssued>();
 
         try {
@@ -72,25 +71,13 @@ public sealed class KurrentDBChatHistoryProvider(
 
                 if (domainEvent is InterruptIssued ii) issuedByReqId[(ii.AgentId, ii.RequestId)] = ii;
 
-                var agent = domainEvent switch {
-                    InterruptIssued issued => issued.AgentId,
-                    InterruptResolved resolved => resolved.AgentId,
-                    _ => string.Empty
-                };
-                var key = GetGroupingKey(domainEvent);
-
-                if (key != null && byMessageId.TryGetValue((agent, key), out var gi)) {
-                    groups[gi].Add(domainEvent);
-                } else {
-                    groups.Add([domainEvent]);
-                    if (key is not null) byMessageId[(agent, key)] = groups.Count - 1;
-                }
+                history.Add(domainEvent);
             }
         } catch (StreamNotFoundException) {
             // First interaction — no history yet
         }
 
-        foreach (var group in groups) {
+        foreach (var group in GroupMessages(history)) {
             if (ChatMessageConverter.MergeScoped(group, issuedByReqId) is { } chatMessage) {
                 messages.Add(chatMessage);
             }
@@ -234,6 +221,37 @@ public sealed class KurrentDBChatHistoryProvider(
         ToolResultReceived x          => x.MessageIndex,
         _                             => -1,
     };
+
+    internal static List<List<object>> GroupMessages(IReadOnlyList<object> history) {
+        static string? Origin(object evt) => evt switch {
+            InterruptIssued issued => issued.AgentId,
+            InterruptResolved resolved => resolved.AgentId,
+            _ => null
+        };
+
+        // A carrier has no agent field. A reused message ID cannot choose between two origins.
+        var origins = new Dictionary<string, string?>();
+        foreach (var evt in history) {
+            if (Origin(evt) is not { } origin || GetGroupingKey(evt) is not { } key) continue;
+            if (!origins.TryAdd(key, origin) && origins[key] != origin) origins[key] = null;
+        }
+        var groups = new List<List<object>>();
+        var byId = new Dictionary<(string? Agent, string Message), List<object>>();
+        foreach (var evt in history) {
+            var key = GetGroupingKey(evt);
+            if (string.IsNullOrEmpty(key)) {
+                groups.Add([evt]);
+                continue;
+            }
+            var scope = Origin(evt) ?? origins.GetValueOrDefault(key);
+            if (!byId.TryGetValue((scope, key), out var group)) {
+                byId[(scope, key)] = group = [];
+                groups.Add(group);
+            }
+            group.Add(evt);
+        }
+        return groups;
+    }
 
     static string? GetGroupingKey(object domainEvent) => domainEvent switch {
         UserMessageReceived x         => x.HasMessageId ? x.MessageId : null,

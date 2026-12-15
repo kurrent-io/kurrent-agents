@@ -95,8 +95,7 @@ class KurrentDBHistoryProvider(HistoryProvider):
 
         stream = agent_session_stream(session_id)
         messages: list[Message] = []
-        groups: list[list[ProtoMessage]] = []
-        by_message_id: dict[tuple[str, str], int] = {}
+        history: list[ProtoMessage] = []
         issued_by_request_id: dict[tuple[str, str], InterruptIssued] = {}
 
         try:
@@ -126,17 +125,30 @@ class KurrentDBHistoryProvider(HistoryProvider):
                 if isinstance(event, InterruptIssued):
                     issued_by_request_id[event.agent_id, event.request_id] = event
 
-                agent = event.agent_id if isinstance(event, (InterruptIssued, InterruptResolved)) else ""
-                key = _grouping_key(event)
-                if key and (agent, key) in by_message_id:
-                    groups[by_message_id[agent, key]].append(event)
-                else:
-                    groups.append([event])
-                    if key:
-                        by_message_id[agent, key] = len(groups) - 1
+                history.append(event)
         except NotFoundError:
             # First interaction — no history yet.
             pass
+
+        origins: dict[str, str | None] = {}
+        for event in history:
+            key = _grouping_key(event)
+            if key and isinstance(event, (InterruptIssued, InterruptResolved)):
+                if origins.setdefault(key, event.agent_id) != event.agent_id:
+                    origins[key] = None
+
+        groups: list[list[ProtoMessage]] = []
+        by_id: dict[tuple[str | None, str], list[ProtoMessage]] = {}
+        for event in history:
+            key = _grouping_key(event)
+            if not key:
+                groups.append([event])
+                continue
+            scope = event.agent_id if isinstance(event, (InterruptIssued, InterruptResolved)) else origins.get(key)
+            if (scope, key) not in by_id:
+                by_id[scope, key] = []
+                groups.append(by_id[scope, key])
+            by_id[scope, key].append(event)
 
         for group in groups:
             msg = _merge_events_into_message(group, issued_by_request_id)
@@ -400,18 +412,32 @@ def _merge_events_into_message(
     return Message(role=role, contents=contents, message_id=msg_id, author_name=author)
 
 
-def _scoped_pair_id(agent: str, pair: str) -> str:
-    if not agent and not pair.startswith("kcap:"):
+def _scoped_pair_id(agent: str, request: str, pair: str, call_id: str | None) -> str:
+    if not agent and request == call_id and not pair.startswith("kcap:"):
         return pair
     scope = base64.b64encode(agent.encode()).decode("ascii")
-    return f"kcap:{scope}:{pair}"
+    key = base64.b64encode(request.encode()).decode("ascii")
+    return f"kcap:{scope}:{key}:{pair}"
+
+
+def _approval_identity(pair: str | None, call_id: str) -> tuple[str, str, str | None]:
+    if pair and pair.startswith("kcap:"):
+        try:
+            _, scope, key, original = pair.split(":", 3)
+            agent = base64.b64decode(scope, validate=True).decode()
+            request = base64.b64decode(key, validate=True).decode()
+            return agent, request, original
+        except ValueError:
+            pass
+    return "", call_id, pair
 
 
 def _build_approval_request_content(ii: InterruptIssued) -> Content:
     call, properties = _read_proposal(ii)
     pair = _read_approval_pair_id(ii.extensions) or ii.request_id
     return Content.from_function_approval_request(
-        id=_scoped_pair_id(ii.agent_id, pair), function_call=call, additional_properties=properties,
+        id=_scoped_pair_id(ii.agent_id, ii.request_id, pair, call.call_id),
+        function_call=call, additional_properties=properties,
     )
 
 
@@ -427,7 +453,8 @@ def _build_approval_response_content(
     pair = pair or _read_approval_pair_id(ir.extensions) or ir.request_id
     return Content.from_function_approval_response(
         approved=ir.outcome in {"allow", "allow_once", "allow_always"},
-        id=_scoped_pair_id(ir.agent_id, pair), function_call=call, additional_properties=properties,
+        id=_scoped_pair_id(ir.agent_id, ir.request_id, pair, call.call_id),
+        function_call=call, additional_properties=properties,
     )
 
 
@@ -501,8 +528,10 @@ def _build_tool_call_info(content: Any) -> ToolCallInfo:
 def _build_interrupt_issued(approval: Any, carrier_message_id: str, timestamp: datetime) -> InterruptIssued:
     fc = approval.function_call
     args = _coerce_arguments(fc.arguments)
+    agent, request, pair = _approval_identity(approval.id, fc.call_id or "")
     event = InterruptIssued(
-        request_id=fc.call_id or "",
+        request_id=request,
+        agent_id=agent or None,
         kind="approval",
         tool_name=fc.name or None,
         prompt=_build_approval_prompt(name=fc.name or "", arguments=args),
@@ -513,7 +542,8 @@ def _build_interrupt_issued(approval: Any, carrier_message_id: str, timestamp: d
         call_id=fc.call_id or "",
         name=fc.name or "",
         arguments=args,
-        approval_pair_id=approval.id,
+        approval_pair_id=pair,
+        request_id=request,
     )
     _set_afw_extension(event, afw)
     return event
@@ -522,8 +552,10 @@ def _build_interrupt_issued(approval: Any, carrier_message_id: str, timestamp: d
 def _build_interrupt_resolved(response: Any, carrier_message_id: str, timestamp: datetime) -> InterruptResolved:
     fc = response.function_call
     args = _coerce_arguments(fc.arguments)
+    agent, request, pair = _approval_identity(response.id, fc.call_id or "")
     event = InterruptResolved(
-        request_id=fc.call_id or "",
+        request_id=request,
+        agent_id=agent or None,
         outcome="allow" if response.approved else "deny",
         message_id=carrier_message_id,
         timestamp=timestamp,
@@ -532,7 +564,8 @@ def _build_interrupt_resolved(response: Any, carrier_message_id: str, timestamp:
         call_id=fc.call_id or "",
         name=fc.name or "",
         arguments=args,
-        approval_pair_id=response.id,
+        approval_pair_id=pair,
+        request_id=request,
     )
     _set_afw_extension(event, afw)
     return event
@@ -671,12 +704,12 @@ def _build_afw_interrupt_extension(
     name: str,
     arguments: dict[str, Any] | None,
     approval_pair_id: str | None,
+    request_id: str | None = None,
 ) -> dict[str, Any]:
     """Build the ``extensions["afw"]`` block for InterruptIssued/Resolved events.
 
     Mirrors :py:func:`Kurrent.AgentFramework.Serialization.ChatMessageConverter.BuildAfwInterruptExtension`
-    on the .NET side. ``approval_pair_id`` is omitted when it equals ``call_id``
-    (the common case in MAF where the wrapper threads the call id through unchanged).
+    on the .NET side. The request ID is the default pair ID.
 
     The returned dict gets converted to a ``google.protobuf.Struct`` later via
     ``ParseDict`` when stamped on the event's ``extensions`` map.
@@ -687,7 +720,7 @@ def _build_afw_interrupt_extension(
         "arguments": arguments if arguments is not None else {},
     }
     interrupt: dict[str, Any] = {"proposed_call": proposed}
-    if approval_pair_id and approval_pair_id != call_id:
+    if approval_pair_id and approval_pair_id != (request_id or call_id):
         interrupt["approval_pair_id"] = approval_pair_id
     return {"interrupt": interrupt}
 
