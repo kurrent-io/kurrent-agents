@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import struct_pb2 as google_dot_protobuf_dot_struct__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\"kurrent/agent/v2/value_types.proto\x12\x10kurrent.agent.v2\x1a\x1cgoogle/protobuf/struct.proto\"\x94\x01\n\x08ToolSpec\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12 \n\x0b\x64\x65scription\x18\x02 \x01(\tR\x0b\x64\x65scription\x12:\n\x0cinput_schema\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\x0binputSchema\x12\x16\n\x06source\x18\x04 \x01(\tR\x06source\"\xe9\x01\n\x0b\x41gentConfig\x12\x30\n\x05tools\x18\x01 \x03(\x0b\x32\x1a.kurrent.agent.v2.ToolSpecR\x05tools\x12\x18\n\x07plugins\x18\x02 \x03(\tR\x07plugins\x12J\n\x14\x63onversation_manager\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\x13\x63onversationManager\x12\x42\n\x10model_parameters\x18\x04 \x01(\x0b\x32\x17.google.protobuf.StructR\x0fmodelParameters\"\x98\x01\n\x0cToolCallInfo\x12\x17\n\x07\x63\x61ll_id\x18\x01 \x01(\tR\x06\x63\x61llId\x12\x1b\n\ttool_name\x18\x02 \x01(\tR\x08toolName\x12\x35\n\targuments\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\targuments\x12\x1b\n\ttool_kind\x18\x04 \x01(\tR\x08toolKindB\x1e\xaa\x02\x1bKurrent.Agent.Schema.Eventsb\x08\x65\x64itionsp\xe9\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\"kurrent/agent/v2/value_types.proto\x12\x10kurrent.agent.v2\x1a\x1cgoogle/protobuf/struct.proto\"\x94\x01\n\x08ToolSpec\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12 \n\x0b\x64\x65scription\x18\x02 \x01(\tR\x0b\x64\x65scription\x12:\n\x0cinput_schema\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\x0binputSchema\x12\x16\n\x06source\x18\x04 \x01(\tR\x06source\"\xe9\x01\n\x0b\x41gentConfig\x12\x30\n\x05tools\x18\x01 \x03(\x0b\x32\x1a.kurrent.agent.v2.ToolSpecR\x05tools\x12\x18\n\x07plugins\x18\x02 \x03(\tR\x07plugins\x12J\n\x14\x63onversation_manager\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\x13\x63onversationManager\x12\x42\n\x10model_parameters\x18\x04 \x01(\x0b\x32\x17.google.protobuf.StructR\x0fmodelParameters\"\x98\x01\n\x0cToolCallInfo\x12\x17\n\x07\x63\x61ll_id\x18\x01 \x01(\tR\x06\x63\x61llId\x12\x1b\n\ttool_name\x18\x02 \x01(\tR\x08toolName\x12\x35\n\targuments\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\targuments\x12\x1b\n\ttool_kind\x18\x04 \x01(\tR\x08toolKind\"Y\n\x0fInterruptOption\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n\x05label\x18\x02 \x01(\tR\x05label\x12 \n\x0b\x64\x65scription\x18\x03 \x01(\tR\x0b\x64\x65scription\"\x9b\x01\n\x11InterruptQuestion\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n\x06prompt\x18\x02 \x01(\tR\x06prompt\x12;\n\x07options\x18\x03 \x03(\x0b\x32!.kurrent.agent.v2.InterruptOptionR\x07options\x12!\n\x0cmulti_select\x18\x04 \x01(\x08R\x0bmultiSelect\"e\n\x0fInterruptAnswer\x12\x1f\n\x0bquestion_id\x18\x01 \x01(\tR\nquestionId\x12\x1d\n\noption_ids\x18\x02 \x03(\tR\toptionIds\x12\x12\n\x04text\x18\x03 \x01(\tR\x04text\"L\n\x16UsageAttributionTarget\x12\x19\n\x08\x65vent_id\x18\x01 \x01(\tR\x07\x65ventId\x12\x17\n\x07is_echo\x18\x02 \x01(\x08R\x06isEchoB\x1e\xaa\x02\x1bKurrent.Agent.Schema.Eventsb\x08\x65\x64itionsp\xe9\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -39,4 +39,12 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_AGENTCONFIG']._serialized_end=471
   _globals['_TOOLCALLINFO']._serialized_start=474
   _globals['_TOOLCALLINFO']._serialized_end=626
+  _globals['_INTERRUPTOPTION']._serialized_start=628
+  _globals['_INTERRUPTOPTION']._serialized_end=717
+  _globals['_INTERRUPTQUESTION']._serialized_start=720
+  _globals['_INTERRUPTQUESTION']._serialized_end=875
+  _globals['_INTERRUPTANSWER']._serialized_start=877
+  _globals['_INTERRUPTANSWER']._serialized_end=978
+  _globals['_USAGEATTRIBUTIONTARGET']._serialized_start=980
+  _globals['_USAGEATTRIBUTIONTARGET']._serialized_end=1056
 # @@protoc_insertion_point(module_scope)

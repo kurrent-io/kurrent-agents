@@ -1,0 +1,10 @@
+{
+  "call_id": "call-001",
+  "content": "Looking up the forecast",
+  "timestamp": "2026-04-21T10:00:06.500Z",
+  "extensions": {
+    "strands": {
+      "step": 1
+    }
+  }
+}

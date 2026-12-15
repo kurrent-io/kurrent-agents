@@ -45,8 +45,7 @@ namespace Kurrent.Agent.Schema {
   }
   #region Messages
   /// <summary>
-  /// Token-usage record placed on KurrentDB event metadata under the $usage key.
-  /// See SCHEMA_v2.md §3.6.
+  /// Use either inline $usage metadata or a targeted UsageApplied event per charge.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class TokenUsage : pb::IMessage<TokenUsage>

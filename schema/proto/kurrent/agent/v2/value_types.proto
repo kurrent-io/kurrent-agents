@@ -45,3 +45,28 @@ message ToolCallInfo {
   // gives this field explicit presence, and unset is omitted from JSON.
   string tool_kind = 4;
 }
+
+message InterruptOption {
+  string id = 1;
+  string label = 2;
+  string description = 3;
+}
+
+message InterruptQuestion {
+  string id = 1;
+  string prompt = 2;
+  repeated InterruptOption options = 3;
+  bool multi_select = 4;
+}
+
+message InterruptAnswer {
+  string question_id = 1;
+  repeated string option_ids = 2;
+  string text = 3;
+}
+
+message UsageAttributionTarget {
+  string event_id = 1;
+  // Echoes show the same counts without contributing another charge.
+  bool is_echo = 2;
+}

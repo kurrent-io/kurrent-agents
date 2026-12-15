@@ -20,6 +20,9 @@ from kurrent_agent_schema._generated.kurrent.agent.v2.events_pb2 import (
     SubagentCompleted,
     SubagentStarted,
     ToolResultReceived,
+    ToolProgressReported,
+    ToolResultAmended,
+    UsageApplied,
     TurnScored,
     UserMessageReceived,
 )
@@ -27,6 +30,10 @@ from kurrent_agent_schema._generated.kurrent.agent.v2.usage_pb2 import TokenUsag
 from kurrent_agent_schema._generated.kurrent.agent.v2.value_types_pb2 import (
     AgentConfig,
     ToolCallInfo,
+    InterruptOption,
+    InterruptQuestion,
+    InterruptAnswer,
+    UsageAttributionTarget,
     ToolSpec,
 )
 from kurrent_agent_schema.json import from_json, to_json
@@ -46,6 +53,10 @@ __all__ = [
     "AgentConfig",
     "ToolSpec",
     "ToolCallInfo",
+    "InterruptOption",
+    "InterruptQuestion",
+    "InterruptAnswer",
+    "UsageAttributionTarget",
     "TokenUsage",
     # Session lifecycle
     "SessionStarted",
@@ -57,6 +68,9 @@ __all__ = [
     "AssistantToolCallsGenerated",
     "AssistantThinkingGenerated",
     "ToolResultReceived",
+    "ToolProgressReported",
+    "ToolResultAmended",
+    "UsageApplied",
     # Interrupts
     "InterruptIssued",
     "InterruptResolved",

@@ -2,6 +2,7 @@ import datetime
 
 from google.protobuf import struct_pb2 as _struct_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
+from kurrent.agent.v2 import usage_pb2 as _usage_pb2
 from kurrent.agent.v2 import value_types_pb2 as _value_types_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf import descriptor as _descriptor
@@ -183,7 +184,7 @@ class AssistantThinkingGenerated(_message.Message):
     def __init__(self, content: _Optional[str] = ..., encrypted: _Optional[bool] = ..., signature: _Optional[str] = ..., message_id: _Optional[str] = ..., author_name: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., message_index: _Optional[int] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
 
 class ToolResultReceived(_message.Message):
-    __slots__ = ("call_id", "tool_name", "result", "message_id", "author_name", "created_at", "message_index", "timestamp", "extensions")
+    __slots__ = ("call_id", "tool_name", "result", "message_id", "author_name", "created_at", "message_index", "timestamp", "extensions", "outcome", "origin")
     class ExtensionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -200,6 +201,8 @@ class ToolResultReceived(_message.Message):
     MESSAGE_INDEX_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
     EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    OUTCOME_FIELD_NUMBER: _ClassVar[int]
+    ORIGIN_FIELD_NUMBER: _ClassVar[int]
     call_id: str
     tool_name: str
     result: str
@@ -209,10 +212,71 @@ class ToolResultReceived(_message.Message):
     message_index: int
     timestamp: _timestamp_pb2.Timestamp
     extensions: _containers.MessageMap[str, _struct_pb2.Struct]
-    def __init__(self, call_id: _Optional[str] = ..., tool_name: _Optional[str] = ..., result: _Optional[str] = ..., message_id: _Optional[str] = ..., author_name: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., message_index: _Optional[int] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+    outcome: str
+    origin: str
+    def __init__(self, call_id: _Optional[str] = ..., tool_name: _Optional[str] = ..., result: _Optional[str] = ..., message_id: _Optional[str] = ..., author_name: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., message_index: _Optional[int] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ..., outcome: _Optional[str] = ..., origin: _Optional[str] = ...) -> None: ...
+
+class ToolProgressReported(_message.Message):
+    __slots__ = ("call_id", "content", "timestamp", "extensions")
+    class ExtensionsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _struct_pb2.Struct
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
+    CALL_ID_FIELD_NUMBER: _ClassVar[int]
+    CONTENT_FIELD_NUMBER: _ClassVar[int]
+    TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
+    EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    call_id: str
+    content: str
+    timestamp: _timestamp_pb2.Timestamp
+    extensions: _containers.MessageMap[str, _struct_pb2.Struct]
+    def __init__(self, call_id: _Optional[str] = ..., content: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+
+class ToolResultAmended(_message.Message):
+    __slots__ = ("target_event_id", "outcome", "timestamp", "extensions")
+    class ExtensionsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _struct_pb2.Struct
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
+    TARGET_EVENT_ID_FIELD_NUMBER: _ClassVar[int]
+    OUTCOME_FIELD_NUMBER: _ClassVar[int]
+    TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
+    EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    target_event_id: str
+    outcome: str
+    timestamp: _timestamp_pb2.Timestamp
+    extensions: _containers.MessageMap[str, _struct_pb2.Struct]
+    def __init__(self, target_event_id: _Optional[str] = ..., outcome: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+
+class UsageApplied(_message.Message):
+    __slots__ = ("anchor_event_id", "usage", "targets", "timestamp", "extensions")
+    class ExtensionsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _struct_pb2.Struct
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
+    ANCHOR_EVENT_ID_FIELD_NUMBER: _ClassVar[int]
+    USAGE_FIELD_NUMBER: _ClassVar[int]
+    TARGETS_FIELD_NUMBER: _ClassVar[int]
+    TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
+    EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    anchor_event_id: str
+    usage: _usage_pb2.TokenUsage
+    targets: _containers.RepeatedCompositeFieldContainer[_value_types_pb2.UsageAttributionTarget]
+    timestamp: _timestamp_pb2.Timestamp
+    extensions: _containers.MessageMap[str, _struct_pb2.Struct]
+    def __init__(self, anchor_event_id: _Optional[str] = ..., usage: _Optional[_Union[_usage_pb2.TokenUsage, _Mapping]] = ..., targets: _Optional[_Iterable[_Union[_value_types_pb2.UsageAttributionTarget, _Mapping]]] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
 
 class InterruptIssued(_message.Message):
-    __slots__ = ("request_id", "kind", "tool_name", "prompt", "message_id", "timestamp", "extensions")
+    __slots__ = ("request_id", "kind", "tool_name", "prompt", "message_id", "timestamp", "extensions", "call_id", "proposed_arguments", "questions", "agent_id", "call_event_id", "call_index", "evidence_limited")
     class ExtensionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -227,6 +291,13 @@ class InterruptIssued(_message.Message):
     MESSAGE_ID_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
     EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    CALL_ID_FIELD_NUMBER: _ClassVar[int]
+    PROPOSED_ARGUMENTS_FIELD_NUMBER: _ClassVar[int]
+    QUESTIONS_FIELD_NUMBER: _ClassVar[int]
+    AGENT_ID_FIELD_NUMBER: _ClassVar[int]
+    CALL_EVENT_ID_FIELD_NUMBER: _ClassVar[int]
+    CALL_INDEX_FIELD_NUMBER: _ClassVar[int]
+    EVIDENCE_LIMITED_FIELD_NUMBER: _ClassVar[int]
     request_id: str
     kind: str
     tool_name: str
@@ -234,10 +305,17 @@ class InterruptIssued(_message.Message):
     message_id: str
     timestamp: _timestamp_pb2.Timestamp
     extensions: _containers.MessageMap[str, _struct_pb2.Struct]
-    def __init__(self, request_id: _Optional[str] = ..., kind: _Optional[str] = ..., tool_name: _Optional[str] = ..., prompt: _Optional[str] = ..., message_id: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+    call_id: str
+    proposed_arguments: _struct_pb2.Struct
+    questions: _containers.RepeatedCompositeFieldContainer[_value_types_pb2.InterruptQuestion]
+    agent_id: str
+    call_event_id: str
+    call_index: int
+    evidence_limited: bool
+    def __init__(self, request_id: _Optional[str] = ..., kind: _Optional[str] = ..., tool_name: _Optional[str] = ..., prompt: _Optional[str] = ..., message_id: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ..., call_id: _Optional[str] = ..., proposed_arguments: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., questions: _Optional[_Iterable[_Union[_value_types_pb2.InterruptQuestion, _Mapping]]] = ..., agent_id: _Optional[str] = ..., call_event_id: _Optional[str] = ..., call_index: _Optional[int] = ..., evidence_limited: _Optional[bool] = ...) -> None: ...
 
 class InterruptResolved(_message.Message):
-    __slots__ = ("request_id", "outcome", "response", "message_id", "timestamp", "extensions")
+    __slots__ = ("request_id", "outcome", "response", "message_id", "timestamp", "extensions", "responder_id", "decision_source", "updated_arguments", "answers", "agent_id", "evidence_limited")
     class ExtensionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -251,13 +329,25 @@ class InterruptResolved(_message.Message):
     MESSAGE_ID_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
     EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    RESPONDER_ID_FIELD_NUMBER: _ClassVar[int]
+    DECISION_SOURCE_FIELD_NUMBER: _ClassVar[int]
+    UPDATED_ARGUMENTS_FIELD_NUMBER: _ClassVar[int]
+    ANSWERS_FIELD_NUMBER: _ClassVar[int]
+    AGENT_ID_FIELD_NUMBER: _ClassVar[int]
+    EVIDENCE_LIMITED_FIELD_NUMBER: _ClassVar[int]
     request_id: str
     outcome: str
     response: str
     message_id: str
     timestamp: _timestamp_pb2.Timestamp
     extensions: _containers.MessageMap[str, _struct_pb2.Struct]
-    def __init__(self, request_id: _Optional[str] = ..., outcome: _Optional[str] = ..., response: _Optional[str] = ..., message_id: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+    responder_id: str
+    decision_source: str
+    updated_arguments: _struct_pb2.Struct
+    answers: _containers.RepeatedCompositeFieldContainer[_value_types_pb2.InterruptAnswer]
+    agent_id: str
+    evidence_limited: bool
+    def __init__(self, request_id: _Optional[str] = ..., outcome: _Optional[str] = ..., response: _Optional[str] = ..., message_id: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ..., responder_id: _Optional[str] = ..., decision_source: _Optional[str] = ..., updated_arguments: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., answers: _Optional[_Iterable[_Union[_value_types_pb2.InterruptAnswer, _Mapping]]] = ..., agent_id: _Optional[str] = ..., evidence_limited: _Optional[bool] = ...) -> None: ...
 
 class SubagentStarted(_message.Message):
     __slots__ = ("agent_id", "agent_type", "prompt", "subsession_stream", "timestamp", "extensions")

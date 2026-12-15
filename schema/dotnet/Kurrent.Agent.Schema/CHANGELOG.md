@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+- Preserve the proposed and approved arguments, call reference, structured
+  questions and answers, decision source and authenticated responder on
+  the interrupt pair. Existing records can omit these fields.
+- Add optional outcome and origin to `ToolResultReceived`. Progress and
+  corrections have their own events, `ToolProgressReported` and `ToolResultAmended`.
+- Add `UsageApplied` to associate one charge with several assistant events.
+  Use either inline `$usage` or a targeted event for each attribution.
+- Schema version remains 2. Upgrade readers before relying on the new
+  events for authoritative totals, outcomes or decision audits.
+
 ## 0.5.0
 
 - Add `ToolCallInfo.ToolKind` (field 4, `string`) — a vendor-neutral

@@ -1,0 +1,32 @@
+{
+  "anchor_event_id": "thinking-001",
+  "usage": {
+    "input_tokens": "1507",
+    "output_tokens": "203",
+    "total_tokens": "1710",
+    "model": "claude-sonnet-4-6",
+    "additional_counts": {
+      "cache_creation_input_tokens": 40136
+    }
+  },
+  "targets": [
+    {
+      "event_id": "thinking-001",
+      "is_echo": true
+    },
+    {
+      "event_id": "text-002",
+      "is_echo": false
+    },
+    {
+      "event_id": "calls-003",
+      "is_echo": true
+    }
+  ],
+  "timestamp": "2026-04-21T10:00:11Z",
+  "extensions": {
+    "claude_code": {
+      "request_id": "req-1"
+    }
+  }
+}
