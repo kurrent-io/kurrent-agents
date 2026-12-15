@@ -17,7 +17,7 @@ This document describes the shared event vocabulary for Google ADK, Microsoft Ag
 7. **Hosted-agent runtime** as a distinct non-canonical concern. `AgentRun-{agent_id}` streams model daemon-managed CLI processes — orthogonal to the conversational session model, with late-bound `session_id` linking. (§2.3)
 8. **`ToolCallInfo.tool_kind`** — new optional field carrying a vendor-neutral classification of what a tool call does, drawn from ACP's `ToolKind` vocabulary. Lets a consumer read one closed set instead of maintaining a per-vendor tool-name table. Absent stays distinguishable from `other`. (§3.4.1)
 
-This revision adds decision evidence to interrupts (§3.3), tool progress, outcomes and amendments (§3.4), and targeted usage (§3.6). The existing event names and fields retain their meanings. A reader can display the conversation while skipping an unfamiliar event. Computing a total or answering who authorised an action requires understanding all the relevant evidence.
+This revision adds decision evidence to interrupts (§3.3), ordered tool operations, progress, outcomes and amendments (§3.4), and targeted usage (§3.6). The existing event names and fields retain their meanings. A reader can display the conversation while skipping an unfamiliar event. Computing a total or answering who authorised an action requires understanding all the relevant evidence.
 
 ---
 
@@ -221,22 +221,21 @@ The control path can proceed while transcript replication is disconnected or pro
 
 ### 3.4 Conversation events
 
-The v1 conversation events retain their existing fields. `ToolCallInfo` adds a classification. `ToolResultReceived` adds optional outcome and origin (§3.4.2).
+`AssistantToolCallsGenerated.tool_calls` contains one `ToolCallInfo` per invocation. Each invocation can request several operations. A pipeline with two operations and one result still has one call ID. Two independent invocations in the same assistant message have two call IDs.
 
-**`ToolCallInfo`** = `{ call_id: string, tool_name: string, arguments: object?, tool_kind: string? }`
-
-| Field | Type | Req | Notes |
+| `ToolCallInfo` field | Type | Req | Meaning |
 |---|---|---|---|
-| `call_id` | string | yes | Correlates with `ToolResultReceived.call_id`. |
-| `tool_name` | string | yes | Raw vendor name, verbatim. Never normalised. |
-| `arguments` | object? | no | Free-form JSON. An empty object is preserved as `{}`, not dropped. |
-| `tool_kind` | string? | no | Vendor-neutral classification of what the call *does*. New in v2. |
+| `call_id` | string | yes | Correlates the invocation with progress, interrupts when linked, and its result. |
+| `tool_name` | string | yes | Recorded name, preserved for inspection and replay. |
+| `arguments` | object | no | Original arguments subject to capture policy. An empty object remains `{}`. |
+| `tool_kind` | string | no | Single ACP classification for the whole call (§3.4.1). |
+| `invocation` | `ToolInvocation` | no | How the operation was requested, including the mechanism and references to inputs. |
+| `operations` | `ToolOperation[]` | no | Ordered, repeatable descriptions of the requested work (§3.4.4). |
+| `extensions` | map | no | Producer-specific detail for this call only (§5.4). |
 
 #### 3.4.1 `tool_kind`
 
-`tool_name` is raw vendor fidelity: `Bash`, `shell`, `apply_patch`, `str_replace_editor` all mean "run a command" or "edit a file" but share no vocabulary. `tool_kind` is the vendor-neutral counterpart, so a consumer that wants to know what a call *did* — a trace UI picking an icon, an eval counting file writes, a policy engine gating execution — reads one closed set instead of maintaining its own per-vendor name table.
-
-The vocabulary is [ACP](https://agentclientprotocol.com)'s `ToolKind`, reused verbatim so ACP-native agents pass their own kind straight through:
+Use the [ACP](https://agentclientprotocol.com) `ToolKind` vocabulary for both the whole call and individual operations. Classify what the request asks for. A native file read and a literal `cat a.cs` both request a `read`, even if the harness reports the latter as `execute`. Keep the shell mechanism in `invocation.via` and the exact command in `arguments`. The original harness classification can go under its own extension slug when it differs.
 
 | Value | Meaning |
 |---|---|
@@ -251,16 +250,14 @@ The vocabulary is [ACP](https://agentclientprotocol.com)'s `ToolKind`, reused ve
 | `switch_mode` | Changes the agent's operating mode. |
 | `other` | Classified, and none of the above. |
 
-**Absent and `other` are different answers and MUST stay distinguishable.**
+**Preserve the difference between absent and `other`.** Omit the field if no classification is available. Use `other` for a classified call outside the vocabulary, such as an opaque MCP invocation. Readers can display an unfamiliar token as `other` while retaining the recorded value. Never substitute an empty string.
 
-- **absent** — nobody classified this call. The producing integration has no mapping table for this framework yet, or an ACP agent sent no kind. "We don't know."
-- **`other`** — classified, and deliberately none of the above: a subagent invocation, a skill, an MCP tool. "We know, and it's none of these."
+Choose the whole-call kind conservatively so a reader that knows only this field gets a useful answer.
 
-Collapsing the two is what would stop a consumer trusting the field: a reader counting unclassified calls to decide whether a mapping table is missing cannot tell the cases apart. Producers therefore **omit the field entirely** when they have no classification — never `""`, and never `"other"` as a stand-in for "unknown". Edition-2024 explicit presence plus the `formatDefaultValues: false` / `always_print_fields_with_no_presence=False` writer settings make absence the JSON default; a producer has to go out of its way to emit an empty string.
-
-Unrecognised values are not an error. A reader that receives a token outside the ten above SHOULD treat it as `other` rather than dropping the call — the same normalisation the producing side applies.
-
-`tool_kind` classifies the call, not its outcome. A `read` that failed is still `read`; failure lives on the matching `ToolResultReceived`.
+* A fully understood single operation uses its kind. Several operations of the same kind can use that kind. Preserve every occurrence in `operations`.
+* A shell pipeline mixing reads and writes stays `execute`. A native multi-file patch that mixes edits, moves and deletes stays `edit`. Keep each constituent kind and target in request order. Never promote the first operation to describe a mixed call.
+* If a shell command cannot be understood in full, use `execute` and omit uncertain operations. A script mentioning a file, a conditional invocation or a display title provides insufficient evidence. Do not execute code or inspect the filesystem to infer intent.
+* Previously recorded calls retain their original fields and identities. A failed read is still a read. A requested edit cannot establish a change to disk. Permission checks always use the actual invocation and trusted policy inputs.
 
 #### 3.4.2 Calls and results
 
@@ -269,8 +266,8 @@ A producer can append `AssistantToolCallsGenerated` as soon as it knows the call
 | Event | Fields added in 0.6.0 | Semantics |
 |---|---|---|
 | `ToolProgressReported` | `call_id`, optional `content`, `timestamp`, `extensions` | Nonterminal observation. Never closes a call or supersedes a result. |
-| `ToolResultReceived` | Optional `outcome` and `origin` | Terminal response even when its outcome is unknown. |
-| `ToolResultAmended` | `target_event_id`, optional `outcome`, `timestamp`, `extensions` | Additional evidence for a particular result in the same source. Never a second result. |
+| `ToolResultReceived` | Optional `outcome`, `origin` and `details` | Terminal response even when its outcome is unknown. |
+| `ToolResultAmended` | `target_event_id`, optional `outcome` and `details`, `timestamp`, `extensions` | Additional evidence for a particular result in the same source. Never a second result. |
 
 Use `succeeded`, `failed`, `denied`, `cancelled` or `unknown` for `outcome`. Use `reported` or `synthetic` for `origin`. Both are open strings. Absent or unfamiliar values convey no positive evidence of success. Preserve the original `result` and vendor detail. An interrupt can explain why a call is waiting or why no execution followed. It cannot stand in for a result.
 
@@ -280,7 +277,45 @@ Identify a call occurrence by session, root or child source, call event ID and z
 
 Append `ToolResultAmended` when late evidence such as an exit code clarifies a result. Its target is the original `ToolResultReceived` event ID, even when another amendment intervenes. Apply each amendment once in source order. Keep unresolved references until the target arrives. Reject a target of the wrong type or source.
 
-An amendment must supply an outcome or extension detail. The latest supplied outcome replaces the effective outcome. Each supplied extension block replaces that slug's effective value. Preserve omitted values and all earlier records. Identity, the original body, origin, decision evidence and charges remain unchanged. An amendment cannot create a result for a missing target. Turn timing outside a tool result remains an integration concern.
+Supply at least one outcome, detail or extension. In source order replace the effective outcome when present, replace each supplied top-level `details` field as a whole, and replace each supplied extension slug as a whole. For example, a late exit code leaves an earlier duration intact. A supplied `applied_changes` replaces the complete list. Preserve omitted values and all earlier records. An amendment cannot change identity, body, origin, decision evidence or charges, or create a result for a missing target.
+
+#### 3.4.4 Requested operations
+
+A [`ToolOperation`](./proto/kurrent/agent/v2/value_types.proto) carries its own `tool_kind` and at most one typed target. Use the following combinations. A kind may stand alone when the target is unavailable or inapplicable. Never manufacture a target to fill a field. Repeated targets and repeated kinds are meaningful. Neither operation order nor the number of operations proves execution order or creates additional calls, approvals, results or charges.
+
+| Kind | Target | Normalisation |
+|---|---|---|
+| `read` | `file_read` | One recorded `path` per operation. Optional one-based `first_line` and line count `limit`. Omit ranges in unknown units. |
+| `edit` | `file_change` | `op` is `write`, `create` or `edit` with a `path`. A write alone does not prove creation. |
+| `delete` | `file_change` | `op: delete` and the path to remove. |
+| `move` | `file_change` | `op: move` with source `path` and destination `to`. Only moves carry `to`. |
+| `search` | `file_search` or `file_list` | Content search requires `query`. Enumeration omits it. Both can constrain `path` and filename `pattern`. |
+| `search` | `web_search_query` or `tool_search_query` | Query text for a web search or tool discovery. Distinguish search from opening a URL. |
+| `fetch` | `web_fetch_url` | The recorded URL. Omit when only an opaque reference exists. |
+| `execute` | Usually none | Use invocation language and input references for commands and code. |
+| `think` | None | An explicit reasoning tool. Model reasoning text has its own event. |
+| `switch_mode` | `target_mode` | Requested mode when known. |
+| `other` | `skill_name` or none | A skill requires an explicit invocation. Reading its instructions remains a read. An opaque MCP call can still identify its endpoint. |
+
+An absent or empty `operations` list means that no decomposition is available. The call itself remains visible. A producer that cannot describe all requested targets marks `invocation.partial` when it returns a subset. A partial list must never turn a potentially mutating command into a read.
+
+**Invocation.** `via` names a mechanism such as `native`, `shell`, `code`, `mcp` or `other`. Optional `actor` (`agent` or `user`), `language` and `working_directory` record known context. `mcp` holds an explicit `server` and `tool`, even when a known endpoint can be normalised to a more specific operation. Never infer an endpoint from ambiguous underscores in a tool name.
+
+**Large inputs.** Use `invocation.inputs` to identify a command, code, patch, before/after text, content or prompt without copying it. Each `ToolInputRef` has a `role` and an `argument_pointer`. This is a JSON Pointer rooted strictly in this call's visible `arguments`. For instance, `/edits/0/oldText` selects the first edit's original text. Escape `~` as `~0` and `/` as `~1` within a key. The optional zero-based `operation_index` selects an operation. Omit it for the entire invocation. Resolve only after access filtering and preserve argv boundaries. Invalid or unavailable references convey no text.
+
+#### 3.4.5 Result details
+
+`ToolResultReceived.details` and `ToolResultAmended.details` share `ToolResultDetails`. Each field is optional. Zero remains distinct from unknown.
+
+| Field | Meaning |
+|---|---|
+| `exit_code`, `duration_ms` | Signed process exit code and elapsed milliseconds when reported. |
+| `lines`, `matches` | Reported line and match counts. |
+| `output_truncated`, `partial` | The captured body was cut, or the structured description omits information, respectively. |
+| `mcp` | Explicit endpoint learned from the response. Do not overwrite a conflicting call identity. |
+| `applied_changes` | A `ToolFileChanges` object whose `items` are reported changes in the same shape as `file_change`. Omission means unknown. `{}` explicitly reports no changes. |
+
+Keep the original `result`. A failed command can still have changed a file. Never copy requested changes into `applied_changes` without independent confirmation. Report the call's overall outcome even when individual effects remain unknown.
 
 ### 3.5 Subagents (new)
 
@@ -402,7 +437,7 @@ Paths, effort and other launch details belong to this runtime vocabulary. The sa
 
 ### 5.1 Extension-envelope semantics
 
-Each event has an `extensions` map from a slug to a JSON object (`google.protobuf.Struct`). Writers use a slug they own. Readers preserve unknown blocks when forwarding events. Apply the same capture, redaction and access rules to derived values and originals.
+Each event and each `ToolCallInfo` has an `extensions` map from a slug to a JSON object (`google.protobuf.Struct`). Writers use a slug they own. Readers preserve unknown blocks when forwarding events. Apply the same capture, redaction and access rules to derived values and originals.
 
 ### 5.2 Documented extension slugs
 
@@ -415,7 +450,6 @@ Each event has an `extensions` map from a slug to a JSON object (`google.protobu
 | `claude_sdk` | Claude Agent SDK integration (verbatim entries) | v1 |
 | `claude_code` | Claude Code details | v2 |
 | `acp` | Agent Client Protocol interaction details in kcap | v2 |
-| `kcap_tool` | kcap tool interpretation across harnesses (§5.4) | Proposed, extension version 1 |
 
 Additional slugs do not need registration.
 
@@ -498,37 +532,50 @@ On `ToolResultReceived` for coding-specific tools:
 
 This is a non-exhaustive catalogue. Adding fields under `extensions.claude_code.*` is non-breaking within v2. Removing or renaming is breaking.
 
-### 5.4 Proposed for kcap · `extensions.kcap_tool` version 1
+### 5.4 What belongs in a tool extension
 
-This optional block uses the existing **event** extension map. `ToolCallInfo` has no extension map of its own. Preserve `tool_name`, `tool_kind`, arguments, result body and IDs. The version inside this block is independent of the event schema and replication protocol versions. The kcap writer schema defines field limits and validation. These examples illustrate the mapping.
+A reader should understand the operation without knowing the harness. Put a deviation specific to one call under `tool_calls[i].extensions.<slug>`. Reserve the event's `extensions` for details that describe the whole event. Examples include native IDs, a differing native classification, provider-specific flags or tentative hints from code inspection. Keep ordinary operation data in the typed fields. A second array of descriptions aligned by call index is unnecessary.
 
-For a call with `call_id` of `c7` and `arguments.cmd` of `"cat a.cs"`, the following block describes the request on `AssistantToolCallsGenerated`.
+These examples show two different commands. In the first case, the same `file_read` target and kind apply to a native `Read(file_path="a.cs")`, an OpenCode `read(filePath="a.cs")` or the shell invocation below.
 
 ```json
 {
-  "v": 1,
-  "calls": [{
+  "call_id": "c7",
+  "tool_name": "Bash",
+  "tool_kind": "read",
+  "arguments": { "command": "cat a.cs" },
+  "invocation": {
     "via": "shell",
-    "action": { "kind": "file.read", "path": "a.cs" },
-    "input": [{ "role": "command", "arg": ["cmd"] }]
-  }]
+    "inputs": [{ "role": "command", "argument_pointer": "/command" }]
+  },
+  "operations": [
+    { "tool_kind": "read", "file_read": { "path": "a.cs" } }
+  ]
 }
 ```
 
-The writer can describe the `ToolResultReceived` for `c7` independently.
+For a fully recognised literal pipeline, the writer can identify both targets. The legacy whole-call kind preserves the fact that this command can write. The list retains the order of the request, even though pipeline processes can run concurrently.
 
 ```json
 {
-  "v": 1,
-  "result": { "origin": "reported", "outcome": "failed", "exit_code": 2 }
+  "call_id": "c8",
+  "tool_name": "Bash",
+  "tool_kind": "execute",
+  "arguments": { "command": "cat a.cs | tee copy" },
+  "invocation": {
+    "via": "shell",
+    "inputs": [{ "role": "command", "argument_pointer": "/command" }]
+  },
+  "operations": [
+    { "tool_kind": "read", "file_read": { "path": "a.cs" } },
+    { "tool_kind": "edit", "file_change": { "op": "write", "path": "copy" } }
+  ]
 }
 ```
 
-* `calls[i]` describes `tool_calls[i]` in that same event. The lengths must agree. Preserve a slot for every call, including unrecognised ones. Never shift slots. Argument references are relative to that call's visible arguments.
-* `via` describes how the operation was requested. `action.kind` describes the intended operation. A shell invocation can request a read and still fail. Neither a label nor an inferred hint grants permission, proves execution or adds a call.
-* For version 1 of the kcap block, copy `result.origin` and `result.outcome` from the canonical fields when producing a result. For a legacy payload lacking those fields a reader may use the extension as a fallback. Ignore conflicting extension data. Canonical values take precedence.
-* Translate the tool normaliser's `terminal: false` observation to `ToolProgressReported`. Never emit it as `ToolResultReceived`. A reader of the base event can skip progress safely even if it ignores every extension.
-* An invalid or unrecognised block leaves the original event readable. Ignore it without dropping the event or inferring success.
+A recogniser that only understands the first command must leave the second as `execute` without a decomposition. Even a complete interpretation cannot determine whether `copy` was actually written. The result records that information (§3.4.5).
+
+**Proposed for kcap.** The earlier `extensions.kcap_tool` draft is unnecessary for new writers. If encountered, its validated call slot and result data can supply missing fields when unambiguous. Never shift an unmatched slot to another call. Typed fields take precedence. Treat `terminal: false` as progress, keep speculative script hints separate from requested operations and never use them as permission evidence.
 
 ---
 
@@ -597,7 +644,7 @@ Writers stamp `$schema_version = 2` on event metadata for the published v2 schem
 
 | Change | What a pre-0.6 v2 reader can do | What needs agreement before rollout |
 |---|---|---|
-| `extensions.kcap_tool` | Preserve the block and read the original calls and results | Validate version, slots and input references. Use typed outcomes and distinct progress events (§5.4). |
+| Structured tool calls and results | Read existing names, arguments, whole-call kind and body | Admit typed fields and validate kinds, operation references and targets. Use §5.4 for producer-specific detail. |
 | Complete interrupt audit | Read the pair, prompts and free-text responses | Deploy the additional evidence fields, validate responder authority and map control and transcript identities (§3.3). |
 | Progress, result amendments and `UsageApplied` | Older readers can display the original response and inline usage | Upgrade readers and registries before depending on amended outcomes or exact totals. |
 | Local recording and replication | Read the same canonical events after admission | Negotiate recording and delivery separately. Preserve source IDs, routing and run boundaries (§2.5). |

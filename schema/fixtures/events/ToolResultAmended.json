@@ -2,9 +2,15 @@
   "target_event_id": "result-003",
   "outcome": "failed",
   "timestamp": "2026-04-21T10:00:10Z",
-  "extensions": {
-    "claude_code": {
-      "exit_code": 2
+  "details": {
+    "exit_code": 2,
+    "applied_changes": {
+      "items": [
+        {
+          "op": "write",
+          "path": "copy"
+        }
+      ]
     }
   }
 }

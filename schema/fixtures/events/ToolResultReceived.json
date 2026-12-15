@@ -9,6 +9,10 @@
   "timestamp": "2026-04-21T10:00:07Z",
   "outcome": "succeeded",
   "origin": "reported",
+  "details": {
+    "duration_ms": 17,
+    "output_truncated": false
+  },
   "extensions": {
     "strands": {
       "status": "success"

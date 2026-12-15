@@ -103,6 +103,7 @@ message ToolResultReceived {
   // A terminal response can still have an unknown outcome.
   string outcome = 10;
   string origin = 11;
+  ToolResultDetails details = 12;
 }
 
 // A consumer that skips progress must still see exactly one final response.
@@ -118,6 +119,7 @@ message ToolResultAmended {
   string outcome = 2;
   google.protobuf.Timestamp timestamp = 3;
   map<string, google.protobuf.Struct> extensions = 4;
+  ToolResultDetails details = 5;
 }
 
 // The event ID identifies one charge. The anchor can itself be an echo.

@@ -32,16 +32,145 @@ class AgentConfig(_message.Message):
     def __init__(self, tools: _Optional[_Iterable[_Union[ToolSpec, _Mapping]]] = ..., plugins: _Optional[_Iterable[str]] = ..., conversation_manager: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., model_parameters: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
 
 class ToolCallInfo(_message.Message):
-    __slots__ = ("call_id", "tool_name", "arguments", "tool_kind")
+    __slots__ = ("call_id", "tool_name", "arguments", "tool_kind", "invocation", "operations", "extensions")
+    class ExtensionsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _struct_pb2.Struct
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
     CALL_ID_FIELD_NUMBER: _ClassVar[int]
     TOOL_NAME_FIELD_NUMBER: _ClassVar[int]
     ARGUMENTS_FIELD_NUMBER: _ClassVar[int]
     TOOL_KIND_FIELD_NUMBER: _ClassVar[int]
+    INVOCATION_FIELD_NUMBER: _ClassVar[int]
+    OPERATIONS_FIELD_NUMBER: _ClassVar[int]
+    EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
     call_id: str
     tool_name: str
     arguments: _struct_pb2.Struct
     tool_kind: str
-    def __init__(self, call_id: _Optional[str] = ..., tool_name: _Optional[str] = ..., arguments: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., tool_kind: _Optional[str] = ...) -> None: ...
+    invocation: ToolInvocation
+    operations: _containers.RepeatedCompositeFieldContainer[ToolOperation]
+    extensions: _containers.MessageMap[str, _struct_pb2.Struct]
+    def __init__(self, call_id: _Optional[str] = ..., tool_name: _Optional[str] = ..., arguments: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., tool_kind: _Optional[str] = ..., invocation: _Optional[_Union[ToolInvocation, _Mapping]] = ..., operations: _Optional[_Iterable[_Union[ToolOperation, _Mapping]]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+
+class ToolInvocation(_message.Message):
+    __slots__ = ("via", "actor", "language", "working_directory", "mcp", "inputs", "partial")
+    VIA_FIELD_NUMBER: _ClassVar[int]
+    ACTOR_FIELD_NUMBER: _ClassVar[int]
+    LANGUAGE_FIELD_NUMBER: _ClassVar[int]
+    WORKING_DIRECTORY_FIELD_NUMBER: _ClassVar[int]
+    MCP_FIELD_NUMBER: _ClassVar[int]
+    INPUTS_FIELD_NUMBER: _ClassVar[int]
+    PARTIAL_FIELD_NUMBER: _ClassVar[int]
+    via: str
+    actor: str
+    language: str
+    working_directory: str
+    mcp: ToolMcpEndpoint
+    inputs: _containers.RepeatedCompositeFieldContainer[ToolInputRef]
+    partial: bool
+    def __init__(self, via: _Optional[str] = ..., actor: _Optional[str] = ..., language: _Optional[str] = ..., working_directory: _Optional[str] = ..., mcp: _Optional[_Union[ToolMcpEndpoint, _Mapping]] = ..., inputs: _Optional[_Iterable[_Union[ToolInputRef, _Mapping]]] = ..., partial: _Optional[bool] = ...) -> None: ...
+
+class ToolMcpEndpoint(_message.Message):
+    __slots__ = ("server", "tool")
+    SERVER_FIELD_NUMBER: _ClassVar[int]
+    TOOL_FIELD_NUMBER: _ClassVar[int]
+    server: str
+    tool: str
+    def __init__(self, server: _Optional[str] = ..., tool: _Optional[str] = ...) -> None: ...
+
+class ToolInputRef(_message.Message):
+    __slots__ = ("role", "argument_pointer", "operation_index")
+    ROLE_FIELD_NUMBER: _ClassVar[int]
+    ARGUMENT_POINTER_FIELD_NUMBER: _ClassVar[int]
+    OPERATION_INDEX_FIELD_NUMBER: _ClassVar[int]
+    role: str
+    argument_pointer: str
+    operation_index: int
+    def __init__(self, role: _Optional[str] = ..., argument_pointer: _Optional[str] = ..., operation_index: _Optional[int] = ...) -> None: ...
+
+class ToolOperation(_message.Message):
+    __slots__ = ("tool_kind", "file_read", "file_change", "file_search", "file_list", "web_search_query", "web_fetch_url", "tool_search_query", "skill_name", "target_mode")
+    TOOL_KIND_FIELD_NUMBER: _ClassVar[int]
+    FILE_READ_FIELD_NUMBER: _ClassVar[int]
+    FILE_CHANGE_FIELD_NUMBER: _ClassVar[int]
+    FILE_SEARCH_FIELD_NUMBER: _ClassVar[int]
+    FILE_LIST_FIELD_NUMBER: _ClassVar[int]
+    WEB_SEARCH_QUERY_FIELD_NUMBER: _ClassVar[int]
+    WEB_FETCH_URL_FIELD_NUMBER: _ClassVar[int]
+    TOOL_SEARCH_QUERY_FIELD_NUMBER: _ClassVar[int]
+    SKILL_NAME_FIELD_NUMBER: _ClassVar[int]
+    TARGET_MODE_FIELD_NUMBER: _ClassVar[int]
+    tool_kind: str
+    file_read: ToolFileRead
+    file_change: ToolFileChange
+    file_search: ToolFileQuery
+    file_list: ToolFileQuery
+    web_search_query: str
+    web_fetch_url: str
+    tool_search_query: str
+    skill_name: str
+    target_mode: str
+    def __init__(self, tool_kind: _Optional[str] = ..., file_read: _Optional[_Union[ToolFileRead, _Mapping]] = ..., file_change: _Optional[_Union[ToolFileChange, _Mapping]] = ..., file_search: _Optional[_Union[ToolFileQuery, _Mapping]] = ..., file_list: _Optional[_Union[ToolFileQuery, _Mapping]] = ..., web_search_query: _Optional[str] = ..., web_fetch_url: _Optional[str] = ..., tool_search_query: _Optional[str] = ..., skill_name: _Optional[str] = ..., target_mode: _Optional[str] = ...) -> None: ...
+
+class ToolFileRead(_message.Message):
+    __slots__ = ("path", "first_line", "limit")
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    FIRST_LINE_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_FIELD_NUMBER: _ClassVar[int]
+    path: str
+    first_line: int
+    limit: int
+    def __init__(self, path: _Optional[str] = ..., first_line: _Optional[int] = ..., limit: _Optional[int] = ...) -> None: ...
+
+class ToolFileQuery(_message.Message):
+    __slots__ = ("query", "path", "pattern")
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    PATTERN_FIELD_NUMBER: _ClassVar[int]
+    query: str
+    path: str
+    pattern: str
+    def __init__(self, query: _Optional[str] = ..., path: _Optional[str] = ..., pattern: _Optional[str] = ...) -> None: ...
+
+class ToolFileChange(_message.Message):
+    __slots__ = ("op", "path", "to")
+    OP_FIELD_NUMBER: _ClassVar[int]
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    TO_FIELD_NUMBER: _ClassVar[int]
+    op: str
+    path: str
+    to: str
+    def __init__(self, op: _Optional[str] = ..., path: _Optional[str] = ..., to: _Optional[str] = ...) -> None: ...
+
+class ToolFileChanges(_message.Message):
+    __slots__ = ("items",)
+    ITEMS_FIELD_NUMBER: _ClassVar[int]
+    items: _containers.RepeatedCompositeFieldContainer[ToolFileChange]
+    def __init__(self, items: _Optional[_Iterable[_Union[ToolFileChange, _Mapping]]] = ...) -> None: ...
+
+class ToolResultDetails(_message.Message):
+    __slots__ = ("exit_code", "duration_ms", "lines", "matches", "output_truncated", "applied_changes", "mcp", "partial")
+    EXIT_CODE_FIELD_NUMBER: _ClassVar[int]
+    DURATION_MS_FIELD_NUMBER: _ClassVar[int]
+    LINES_FIELD_NUMBER: _ClassVar[int]
+    MATCHES_FIELD_NUMBER: _ClassVar[int]
+    OUTPUT_TRUNCATED_FIELD_NUMBER: _ClassVar[int]
+    APPLIED_CHANGES_FIELD_NUMBER: _ClassVar[int]
+    MCP_FIELD_NUMBER: _ClassVar[int]
+    PARTIAL_FIELD_NUMBER: _ClassVar[int]
+    exit_code: int
+    duration_ms: int
+    lines: int
+    matches: int
+    output_truncated: bool
+    applied_changes: ToolFileChanges
+    mcp: ToolMcpEndpoint
+    partial: bool
+    def __init__(self, exit_code: _Optional[int] = ..., duration_ms: _Optional[int] = ..., lines: _Optional[int] = ..., matches: _Optional[int] = ..., output_truncated: _Optional[bool] = ..., applied_changes: _Optional[_Union[ToolFileChanges, _Mapping]] = ..., mcp: _Optional[_Union[ToolMcpEndpoint, _Mapping]] = ..., partial: _Optional[bool] = ...) -> None: ...
 
 class InterruptOption(_message.Message):
     __slots__ = ("id", "label", "description")

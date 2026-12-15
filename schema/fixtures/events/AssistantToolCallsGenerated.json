@@ -6,12 +6,84 @@
       "arguments": {
         "query": "weather Oslo"
       },
-      "tool_kind": "search"
+      "tool_kind": "search",
+      "invocation": {
+        "via": "native"
+      },
+      "operations": [
+        {
+          "tool_kind": "search",
+          "web_search_query": "weather Oslo"
+        }
+      ]
     },
     {
       "call_id": "call-002",
       "tool_name": "unmapped_vendor_tool",
-      "arguments": {}
+      "arguments": {},
+      "extensions": {
+        "openai": {
+          "item_id": "fc_002"
+        }
+      }
+    },
+    {
+      "call_id": "call-003",
+      "tool_name": "Bash",
+      "arguments": {
+        "command": "cat a.cs | tee copy"
+      },
+      "tool_kind": "execute",
+      "invocation": {
+        "via": "shell",
+        "actor": "agent",
+        "language": "bash",
+        "working_directory": "/work",
+        "inputs": [
+          {
+            "role": "command",
+            "argument_pointer": "/command"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "tool_kind": "read",
+          "file_read": {
+            "path": "a.cs"
+          }
+        },
+        {
+          "tool_kind": "edit",
+          "file_change": {
+            "op": "write",
+            "path": "copy"
+          }
+        }
+      ]
+    },
+    {
+      "call_id": "call-004",
+      "tool_name": "Read",
+      "arguments": {
+        "file_path": "a.cs",
+        "offset": 1,
+        "limit": 20
+      },
+      "tool_kind": "read",
+      "invocation": {
+        "via": "native"
+      },
+      "operations": [
+        {
+          "tool_kind": "read",
+          "file_read": {
+            "path": "a.cs",
+            "first_line": 1,
+            "limit": 20
+          }
+        }
+      ]
     }
   ],
   "content": "Let me look that up.",

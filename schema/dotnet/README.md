@@ -11,7 +11,7 @@ Backed by Protobuf codegen from [`schema/proto/`](../proto/). The JSON wire form
 ## What's here
 
 - **Canonical event message classes** (`Kurrent.Agent.Schema.Events`, generated from Protobuf): `SessionStarted`, `SessionEnded`, `SessionContinuedAs`, `UserMessageReceived`, `AssistantTextGenerated`, `AssistantToolCallsGenerated`, `AssistantThinkingGenerated`, `ToolProgressReported`, `ToolResultReceived`, `ToolResultAmended`, `UsageApplied`, `InterruptIssued`, `InterruptResolved`, `SubagentStarted`, `SubagentCompleted`, `FactRetained`, `ArtifactVersionCreated`, `EvalRunStarted`, `TurnScored`, `SessionScored`, `EvalRunCompleted`.
-- **Value types**: `AgentConfig`, `ToolSpec`, `ToolCallInfo`, `InterruptQuestion`, `InterruptOption`, `InterruptAnswer`, `UsageAttributionTarget`.
+- **Value types**: `AgentConfig`, `ToolSpec`, `ToolCallInfo`, `ToolInvocation`, `ToolOperation`, `ToolInputRef`, `ToolMcpEndpoint`, `ToolFileRead`, `ToolFileQuery`, `ToolFileChange`, `ToolFileChanges`, `ToolResultDetails`, `InterruptQuestion`, `InterruptOption`, `InterruptAnswer`, `UsageAttributionTarget`.
 - **Usage metadata**: `TokenUsage` on `$usage` metadata or in `UsageApplied`, once per charge.
 - **Stream-name builders**: `StreamNames.AgentSession`, `AgentSubsession`, `AgentMemory`, `AgentArtifact`, `EvalRun`.
 - **JSON helpers**: `SchemaJsonOptions.ToJson(message)` / `SchemaJsonOptions.FromJson<T>(src)` wrap `Google.Protobuf.JsonFormatter` / `JsonParser` with `preserve_proto_field_name` and tolerant-read settings.
@@ -39,6 +39,10 @@ var roundTripped = SchemaJsonOptions.FromJson<UserMessageReceived>(json);
 var stream = StreamNames.AgentSession("sess-0001"); // "AgentSession-sess-0001"
 var eventType = EventTypeMap.All["UserMessageReceived"]; // "UserMessageReceived"
 ```
+
+## Tool calls
+
+Read `tool_kind` for a whole-call summary and `operations` for the ordered targets. A native read and a literal shell read can both have kind `read`. A pipeline that also writes stays `execute` and can describe both operations under one call ID. Preserve the recorded arguments. Only `details.applied_changes` on a result or amendment reports actual changes. See [the schema](../SCHEMA_v2.md) sections 3.4 and 5.4.
 
 ## Drift guard
 

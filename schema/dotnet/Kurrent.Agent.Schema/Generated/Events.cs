@@ -94,7 +94,7 @@ namespace Kurrent.Agent.Schema.Events {
             "ZW5zaW9ucxgJIAMoCzI8Lmt1cnJlbnQuYWdlbnQudjIuQXNzaXN0YW50VGhp",
             "bmtpbmdHZW5lcmF0ZWQuRXh0ZW5zaW9uc0VudHJ5UgpleHRlbnNpb25zGlYK",
             "D0V4dGVuc2lvbnNFbnRyeRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1ZRgC",
-            "IAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASKcBAoS",
+            "IAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASLbBAoS",
             "VG9vbFJlc3VsdFJlY2VpdmVkEhcKB2NhbGxfaWQYASABKAlSBmNhbGxJZBIb",
             "Cgl0b29sX25hbWUYAiABKAlSCHRvb2xOYW1lEhYKBnJlc3VsdBgDIAEoCVIG",
             "cmVzdWx0Eh0KCm1lc3NhZ2VfaWQYBCABKAlSCW1lc3NhZ2VJZBIfCgthdXRo",
@@ -105,127 +105,130 @@ namespace Kurrent.Agent.Schema.Events {
             "VAoKZXh0ZW5zaW9ucxgJIAMoCzI0Lmt1cnJlbnQuYWdlbnQudjIuVG9vbFJl",
             "c3VsdFJlY2VpdmVkLkV4dGVuc2lvbnNFbnRyeVIKZXh0ZW5zaW9ucxIYCgdv",
             "dXRjb21lGAogASgJUgdvdXRjb21lEhYKBm9yaWdpbhgLIAEoCVIGb3JpZ2lu",
-            "GlYKD0V4dGVuc2lvbnNFbnRyeRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1",
-            "ZRgCIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASKz",
-            "AgoUVG9vbFByb2dyZXNzUmVwb3J0ZWQSFwoHY2FsbF9pZBgBIAEoCVIGY2Fs",
-            "bElkEhgKB2NvbnRlbnQYAiABKAlSB2NvbnRlbnQSOAoJdGltZXN0YW1wGAMg",
-            "ASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJdGltZXN0YW1wElYK",
-            "CmV4dGVuc2lvbnMYBCADKAsyNi5rdXJyZW50LmFnZW50LnYyLlRvb2xQcm9n",
-            "cmVzc1JlcG9ydGVkLkV4dGVuc2lvbnNFbnRyeVIKZXh0ZW5zaW9ucxpWCg9F",
-            "eHRlbnNpb25zRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSLQoFdmFsdWUYAiAB",
-            "KAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0UgV2YWx1ZToCOAEivAIKEVRv",
-            "b2xSZXN1bHRBbWVuZGVkEiYKD3RhcmdldF9ldmVudF9pZBgBIAEoCVINdGFy",
-            "Z2V0RXZlbnRJZBIYCgdvdXRjb21lGAIgASgJUgdvdXRjb21lEjgKCXRpbWVz",
-            "dGFtcBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVz",
-            "dGFtcBJTCgpleHRlbnNpb25zGAQgAygLMjMua3VycmVudC5hZ2VudC52Mi5U",
-            "b29sUmVzdWx0QW1lbmRlZC5FeHRlbnNpb25zRW50cnlSCmV4dGVuc2lvbnMa",
-            "VgoPRXh0ZW5zaW9uc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5Ei0KBXZhbHVl",
-            "GAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIFdmFsdWU6AjgBIpAD",
-            "CgxVc2FnZUFwcGxpZWQSJgoPYW5jaG9yX2V2ZW50X2lkGAEgASgJUg1hbmNo",
-            "b3JFdmVudElkEjIKBXVzYWdlGAIgASgLMhwua3VycmVudC5hZ2VudC52Mi5U",
-            "b2tlblVzYWdlUgV1c2FnZRJCCgd0YXJnZXRzGAMgAygLMigua3VycmVudC5h",
-            "Z2VudC52Mi5Vc2FnZUF0dHJpYnV0aW9uVGFyZ2V0Ugd0YXJnZXRzEjgKCXRp",
-            "bWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRp",
-            "bWVzdGFtcBJOCgpleHRlbnNpb25zGAUgAygLMi4ua3VycmVudC5hZ2VudC52",
-            "Mi5Vc2FnZUFwcGxpZWQuRXh0ZW5zaW9uc0VudHJ5UgpleHRlbnNpb25zGlYK",
-            "D0V4dGVuc2lvbnNFbnRyeRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1ZRgC",
-            "IAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASKqBQoP",
-            "SW50ZXJydXB0SXNzdWVkEh0KCnJlcXVlc3RfaWQYASABKAlSCXJlcXVlc3RJ",
-            "ZBISCgRraW5kGAIgASgJUgRraW5kEhsKCXRvb2xfbmFtZRgDIAEoCVIIdG9v",
-            "bE5hbWUSFgoGcHJvbXB0GAQgASgJUgZwcm9tcHQSHQoKbWVzc2FnZV9pZBgF",
-            "IAEoCVIJbWVzc2FnZUlkEjgKCXRpbWVzdGFtcBgGIAEoCzIaLmdvb2dsZS5w",
-            "cm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJRCgpleHRlbnNpb25zGAcg",
-            "AygLMjEua3VycmVudC5hZ2VudC52Mi5JbnRlcnJ1cHRJc3N1ZWQuRXh0ZW5z",
-            "aW9uc0VudHJ5UgpleHRlbnNpb25zEhcKB2NhbGxfaWQYCCABKAlSBmNhbGxJ",
-            "ZBJGChJwcm9wb3NlZF9hcmd1bWVudHMYCSABKAsyFy5nb29nbGUucHJvdG9i",
-            "dWYuU3RydWN0UhFwcm9wb3NlZEFyZ3VtZW50cxJBCglxdWVzdGlvbnMYCiAD",
-            "KAsyIy5rdXJyZW50LmFnZW50LnYyLkludGVycnVwdFF1ZXN0aW9uUglxdWVz",
-            "dGlvbnMSGQoIYWdlbnRfaWQYCyABKAlSB2FnZW50SWQSIgoNY2FsbF9ldmVu",
-            "dF9pZBgMIAEoCVILY2FsbEV2ZW50SWQSHQoKY2FsbF9pbmRleBgNIAEoDVIJ",
-            "Y2FsbEluZGV4EikKEGV2aWRlbmNlX2xpbWl0ZWQYDiABKAhSD2V2aWRlbmNl",
-            "TGltaXRlZBpWCg9FeHRlbnNpb25zRW50cnkSEAoDa2V5GAEgASgJUgNrZXkS",
-            "LQoFdmFsdWUYAiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0UgV2YWx1",
-            "ZToCOAEigwUKEUludGVycnVwdFJlc29sdmVkEh0KCnJlcXVlc3RfaWQYASAB",
-            "KAlSCXJlcXVlc3RJZBIYCgdvdXRjb21lGAIgASgJUgdvdXRjb21lEhoKCHJl",
-            "c3BvbnNlGAMgASgJUghyZXNwb25zZRIdCgptZXNzYWdlX2lkGAQgASgJUglt",
-            "ZXNzYWdlSWQSOAoJdGltZXN0YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVm",
-            "LlRpbWVzdGFtcFIJdGltZXN0YW1wElMKCmV4dGVuc2lvbnMYBiADKAsyMy5r",
-            "dXJyZW50LmFnZW50LnYyLkludGVycnVwdFJlc29sdmVkLkV4dGVuc2lvbnNF",
-            "bnRyeVIKZXh0ZW5zaW9ucxIhCgxyZXNwb25kZXJfaWQYByABKAlSC3Jlc3Bv",
-            "bmRlcklkEicKD2RlY2lzaW9uX3NvdXJjZRgIIAEoCVIOZGVjaXNpb25Tb3Vy",
-            "Y2USRAoRdXBkYXRlZF9hcmd1bWVudHMYCSABKAsyFy5nb29nbGUucHJvdG9i",
-            "dWYuU3RydWN0UhB1cGRhdGVkQXJndW1lbnRzEjsKB2Fuc3dlcnMYCiADKAsy",
-            "IS5rdXJyZW50LmFnZW50LnYyLkludGVycnVwdEFuc3dlclIHYW5zd2VycxIZ",
-            "CghhZ2VudF9pZBgLIAEoCVIHYWdlbnRJZBIpChBldmlkZW5jZV9saW1pdGVk",
-            "GAwgASgIUg9ldmlkZW5jZUxpbWl0ZWQaVgoPRXh0ZW5zaW9uc0VudHJ5EhAK",
-            "A2tleRgBIAEoCVIDa2V5Ei0KBXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3Rv",
-            "YnVmLlN0cnVjdFIFdmFsdWU6AjgBIvUCCg9TdWJhZ2VudFN0YXJ0ZWQSGQoI",
-            "YWdlbnRfaWQYASABKAlSB2FnZW50SWQSHQoKYWdlbnRfdHlwZRgCIAEoCVIJ",
-            "YWdlbnRUeXBlEhYKBnByb21wdBgDIAEoCVIGcHJvbXB0EisKEXN1YnNlc3Np",
-            "b25fc3RyZWFtGAQgASgJUhBzdWJzZXNzaW9uU3RyZWFtEjgKCXRpbWVzdGFt",
-            "cBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFt",
-            "cBJRCgpleHRlbnNpb25zGAYgAygLMjEua3VycmVudC5hZ2VudC52Mi5TdWJh",
-            "Z2VudFN0YXJ0ZWQuRXh0ZW5zaW9uc0VudHJ5UgpleHRlbnNpb25zGlYKD0V4",
-            "dGVuc2lvbnNFbnRyeRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1ZRgCIAEo",
-            "CzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASLJAgoRU3Vi",
-            "YWdlbnRDb21wbGV0ZWQSGQoIYWdlbnRfaWQYASABKAlSB2FnZW50SWQSGAoH",
-            "b3V0Y29tZRgCIAEoCVIHb3V0Y29tZRIYCgdzdW1tYXJ5GAMgASgJUgdzdW1t",
-            "YXJ5EjgKCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1l",
-            "c3RhbXBSCXRpbWVzdGFtcBJTCgpleHRlbnNpb25zGAUgAygLMjMua3VycmVu",
-            "dC5hZ2VudC52Mi5TdWJhZ2VudENvbXBsZXRlZC5FeHRlbnNpb25zRW50cnlS",
-            "CmV4dGVuc2lvbnMaVgoPRXh0ZW5zaW9uc0VudHJ5EhAKA2tleRgBIAEoCVID",
-            "a2V5Ei0KBXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIF",
-            "dmFsdWU6AjgBIocCCgxGYWN0UmV0YWluZWQSEgoEZmFjdBgBIAEoCVIEZmFj",
-            "dBI7CgtyZXRhaW5lZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1l",
-            "c3RhbXBSCnJldGFpbmVkQXQSTgoKZXh0ZW5zaW9ucxgDIAMoCzIuLmt1cnJl",
-            "bnQuYWdlbnQudjIuRmFjdFJldGFpbmVkLkV4dGVuc2lvbnNFbnRyeVIKZXh0",
-            "ZW5zaW9ucxpWCg9FeHRlbnNpb25zRW50cnkSEAoDa2V5GAEgASgJUgNrZXkS",
-            "LQoFdmFsdWUYAiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0UgV2YWx1",
-            "ZToCOAEixgMKFkFydGlmYWN0VmVyc2lvbkNyZWF0ZWQSGAoHdmVyc2lvbhgB",
-            "IAEoBVIHdmVyc2lvbhIbCgltaW1lX3R5cGUYAiABKAlSCG1pbWVUeXBlEiEK",
-            "DGlubGluZV9ieXRlcxgDIAEoDFILaW5saW5lQnl0ZXMSIwoNY2Fub25pY2Fs",
-            "X3VyaRgEIAEoCVIMY2Fub25pY2FsVXJpEkAKD2N1c3RvbV9tZXRhZGF0YRgF",
-            "IAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSDmN1c3RvbU1ldGFkYXRh",
-            "EjkKCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0",
-            "YW1wUgljcmVhdGVkQXQSWAoKZXh0ZW5zaW9ucxgHIAMoCzI4Lmt1cnJlbnQu",
-            "YWdlbnQudjIuQXJ0aWZhY3RWZXJzaW9uQ3JlYXRlZC5FeHRlbnNpb25zRW50",
-            "cnlSCmV4dGVuc2lvbnMaVgoPRXh0ZW5zaW9uc0VudHJ5EhAKA2tleRgBIAEo",
+            "Ej0KB2RldGFpbHMYDCABKAsyIy5rdXJyZW50LmFnZW50LnYyLlRvb2xSZXN1",
+            "bHREZXRhaWxzUgdkZXRhaWxzGlYKD0V4dGVuc2lvbnNFbnRyeRIQCgNrZXkY",
+            "ASABKAlSA2tleRItCgV2YWx1ZRgCIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5T",
+            "dHJ1Y3RSBXZhbHVlOgI4ASKzAgoUVG9vbFByb2dyZXNzUmVwb3J0ZWQSFwoH",
+            "Y2FsbF9pZBgBIAEoCVIGY2FsbElkEhgKB2NvbnRlbnQYAiABKAlSB2NvbnRl",
+            "bnQSOAoJdGltZXN0YW1wGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVz",
+            "dGFtcFIJdGltZXN0YW1wElYKCmV4dGVuc2lvbnMYBCADKAsyNi5rdXJyZW50",
+            "LmFnZW50LnYyLlRvb2xQcm9ncmVzc1JlcG9ydGVkLkV4dGVuc2lvbnNFbnRy",
+            "eVIKZXh0ZW5zaW9ucxpWCg9FeHRlbnNpb25zRW50cnkSEAoDa2V5GAEgASgJ",
+            "UgNrZXkSLQoFdmFsdWUYAiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0",
+            "UgV2YWx1ZToCOAEi+wIKEVRvb2xSZXN1bHRBbWVuZGVkEiYKD3RhcmdldF9l",
+            "dmVudF9pZBgBIAEoCVINdGFyZ2V0RXZlbnRJZBIYCgdvdXRjb21lGAIgASgJ",
+            "UgdvdXRjb21lEjgKCXRpbWVzdGFtcBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1",
+            "Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJTCgpleHRlbnNpb25zGAQgAygLMjMu",
+            "a3VycmVudC5hZ2VudC52Mi5Ub29sUmVzdWx0QW1lbmRlZC5FeHRlbnNpb25z",
+            "RW50cnlSCmV4dGVuc2lvbnMSPQoHZGV0YWlscxgFIAEoCzIjLmt1cnJlbnQu",
+            "YWdlbnQudjIuVG9vbFJlc3VsdERldGFpbHNSB2RldGFpbHMaVgoPRXh0ZW5z",
+            "aW9uc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5Ei0KBXZhbHVlGAIgASgLMhcu",
+            "Z29vZ2xlLnByb3RvYnVmLlN0cnVjdFIFdmFsdWU6AjgBIpADCgxVc2FnZUFw",
+            "cGxpZWQSJgoPYW5jaG9yX2V2ZW50X2lkGAEgASgJUg1hbmNob3JFdmVudElk",
+            "EjIKBXVzYWdlGAIgASgLMhwua3VycmVudC5hZ2VudC52Mi5Ub2tlblVzYWdl",
+            "UgV1c2FnZRJCCgd0YXJnZXRzGAMgAygLMigua3VycmVudC5hZ2VudC52Mi5V",
+            "c2FnZUF0dHJpYnV0aW9uVGFyZ2V0Ugd0YXJnZXRzEjgKCXRpbWVzdGFtcBgE",
+            "IAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJO",
+            "CgpleHRlbnNpb25zGAUgAygLMi4ua3VycmVudC5hZ2VudC52Mi5Vc2FnZUFw",
+            "cGxpZWQuRXh0ZW5zaW9uc0VudHJ5UgpleHRlbnNpb25zGlYKD0V4dGVuc2lv",
+            "bnNFbnRyeRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1ZRgCIAEoCzIXLmdv",
+            "b2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASKqBQoPSW50ZXJydXB0",
+            "SXNzdWVkEh0KCnJlcXVlc3RfaWQYASABKAlSCXJlcXVlc3RJZBISCgRraW5k",
+            "GAIgASgJUgRraW5kEhsKCXRvb2xfbmFtZRgDIAEoCVIIdG9vbE5hbWUSFgoG",
+            "cHJvbXB0GAQgASgJUgZwcm9tcHQSHQoKbWVzc2FnZV9pZBgFIAEoCVIJbWVz",
+            "c2FnZUlkEjgKCXRpbWVzdGFtcBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5U",
+            "aW1lc3RhbXBSCXRpbWVzdGFtcBJRCgpleHRlbnNpb25zGAcgAygLMjEua3Vy",
+            "cmVudC5hZ2VudC52Mi5JbnRlcnJ1cHRJc3N1ZWQuRXh0ZW5zaW9uc0VudHJ5",
+            "UgpleHRlbnNpb25zEhcKB2NhbGxfaWQYCCABKAlSBmNhbGxJZBJGChJwcm9w",
+            "b3NlZF9hcmd1bWVudHMYCSABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0",
+            "UhFwcm9wb3NlZEFyZ3VtZW50cxJBCglxdWVzdGlvbnMYCiADKAsyIy5rdXJy",
+            "ZW50LmFnZW50LnYyLkludGVycnVwdFF1ZXN0aW9uUglxdWVzdGlvbnMSGQoI",
+            "YWdlbnRfaWQYCyABKAlSB2FnZW50SWQSIgoNY2FsbF9ldmVudF9pZBgMIAEo",
+            "CVILY2FsbEV2ZW50SWQSHQoKY2FsbF9pbmRleBgNIAEoDVIJY2FsbEluZGV4",
+            "EikKEGV2aWRlbmNlX2xpbWl0ZWQYDiABKAhSD2V2aWRlbmNlTGltaXRlZBpW",
+            "Cg9FeHRlbnNpb25zRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSLQoFdmFsdWUY",
+            "AiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0UgV2YWx1ZToCOAEigwUK",
+            "EUludGVycnVwdFJlc29sdmVkEh0KCnJlcXVlc3RfaWQYASABKAlSCXJlcXVl",
+            "c3RJZBIYCgdvdXRjb21lGAIgASgJUgdvdXRjb21lEhoKCHJlc3BvbnNlGAMg",
+            "ASgJUghyZXNwb25zZRIdCgptZXNzYWdlX2lkGAQgASgJUgltZXNzYWdlSWQS",
+            "OAoJdGltZXN0YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFt",
+            "cFIJdGltZXN0YW1wElMKCmV4dGVuc2lvbnMYBiADKAsyMy5rdXJyZW50LmFn",
+            "ZW50LnYyLkludGVycnVwdFJlc29sdmVkLkV4dGVuc2lvbnNFbnRyeVIKZXh0",
+            "ZW5zaW9ucxIhCgxyZXNwb25kZXJfaWQYByABKAlSC3Jlc3BvbmRlcklkEicK",
+            "D2RlY2lzaW9uX3NvdXJjZRgIIAEoCVIOZGVjaXNpb25Tb3VyY2USRAoRdXBk",
+            "YXRlZF9hcmd1bWVudHMYCSABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0",
+            "UhB1cGRhdGVkQXJndW1lbnRzEjsKB2Fuc3dlcnMYCiADKAsyIS5rdXJyZW50",
+            "LmFnZW50LnYyLkludGVycnVwdEFuc3dlclIHYW5zd2VycxIZCghhZ2VudF9p",
+            "ZBgLIAEoCVIHYWdlbnRJZBIpChBldmlkZW5jZV9saW1pdGVkGAwgASgIUg9l",
+            "dmlkZW5jZUxpbWl0ZWQaVgoPRXh0ZW5zaW9uc0VudHJ5EhAKA2tleRgBIAEo",
             "CVIDa2V5Ei0KBXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVj",
-            "dFIFdmFsdWU6AjgBIscCCg5FdmFsUnVuU3RhcnRlZBIdCgpzZXNzaW9uX2lk",
-            "GAEgASgJUglzZXNzaW9uSWQSFgoGc2NvcmVyGAIgASgJUgZzY29yZXISGgoI",
-            "Y3JpdGVyaWEYAyABKAlSCGNyaXRlcmlhEjgKCXRpbWVzdGFtcBgEIAEoCzIa",
-            "Lmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJQCgpleHRl",
-            "bnNpb25zGAUgAygLMjAua3VycmVudC5hZ2VudC52Mi5FdmFsUnVuU3RhcnRl",
-            "ZC5FeHRlbnNpb25zRW50cnlSCmV4dGVuc2lvbnMaVgoPRXh0ZW5zaW9uc0Vu",
-            "dHJ5EhAKA2tleRgBIAEoCVIDa2V5Ei0KBXZhbHVlGAIgASgLMhcuZ29vZ2xl",
-            "LnByb3RvYnVmLlN0cnVjdFIFdmFsdWU6AjgBIqcDCgpUdXJuU2NvcmVkEh0K",
-            "CnNlc3Npb25faWQYASABKAlSCXNlc3Npb25JZBIdCgp0dXJuX2luZGV4GAIg",
-            "ASgFUgl0dXJuSW5kZXgSFAoFaW5wdXQYAyABKAlSBWlucHV0EhYKBm91dHB1",
-            "dBgEIAEoCVIGb3V0cHV0EhQKBXNjb3JlGAUgASgBUgVzY29yZRIfCgtzY29y",
-            "ZV9sYWJlbBgGIAEoCVIKc2NvcmVMYWJlbBIWCgZyZWFzb24YByABKAlSBnJl",
-            "YXNvbhI4Cgl0aW1lc3RhbXAYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGlt",
-            "ZXN0YW1wUgl0aW1lc3RhbXASTAoKZXh0ZW5zaW9ucxgJIAMoCzIsLmt1cnJl",
-            "bnQuYWdlbnQudjIuVHVyblNjb3JlZC5FeHRlbnNpb25zRW50cnlSCmV4dGVu",
+            "dFIFdmFsdWU6AjgBIvUCCg9TdWJhZ2VudFN0YXJ0ZWQSGQoIYWdlbnRfaWQY",
+            "ASABKAlSB2FnZW50SWQSHQoKYWdlbnRfdHlwZRgCIAEoCVIJYWdlbnRUeXBl",
+            "EhYKBnByb21wdBgDIAEoCVIGcHJvbXB0EisKEXN1YnNlc3Npb25fc3RyZWFt",
+            "GAQgASgJUhBzdWJzZXNzaW9uU3RyZWFtEjgKCXRpbWVzdGFtcBgFIAEoCzIa",
+            "Lmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJRCgpleHRl",
+            "bnNpb25zGAYgAygLMjEua3VycmVudC5hZ2VudC52Mi5TdWJhZ2VudFN0YXJ0",
+            "ZWQuRXh0ZW5zaW9uc0VudHJ5UgpleHRlbnNpb25zGlYKD0V4dGVuc2lvbnNF",
+            "bnRyeRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1ZRgCIAEoCzIXLmdvb2ds",
+            "ZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASLJAgoRU3ViYWdlbnRDb21w",
+            "bGV0ZWQSGQoIYWdlbnRfaWQYASABKAlSB2FnZW50SWQSGAoHb3V0Y29tZRgC",
+            "IAEoCVIHb3V0Y29tZRIYCgdzdW1tYXJ5GAMgASgJUgdzdW1tYXJ5EjgKCXRp",
+            "bWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRp",
+            "bWVzdGFtcBJTCgpleHRlbnNpb25zGAUgAygLMjMua3VycmVudC5hZ2VudC52",
+            "Mi5TdWJhZ2VudENvbXBsZXRlZC5FeHRlbnNpb25zRW50cnlSCmV4dGVuc2lv",
+            "bnMaVgoPRXh0ZW5zaW9uc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5Ei0KBXZh",
+            "bHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIFdmFsdWU6AjgB",
+            "IocCCgxGYWN0UmV0YWluZWQSEgoEZmFjdBgBIAEoCVIEZmFjdBI7CgtyZXRh",
+            "aW5lZF9hdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCnJl",
+            "dGFpbmVkQXQSTgoKZXh0ZW5zaW9ucxgDIAMoCzIuLmt1cnJlbnQuYWdlbnQu",
+            "djIuRmFjdFJldGFpbmVkLkV4dGVuc2lvbnNFbnRyeVIKZXh0ZW5zaW9ucxpW",
+            "Cg9FeHRlbnNpb25zRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSLQoFdmFsdWUY",
+            "AiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0UgV2YWx1ZToCOAEixgMK",
+            "FkFydGlmYWN0VmVyc2lvbkNyZWF0ZWQSGAoHdmVyc2lvbhgBIAEoBVIHdmVy",
+            "c2lvbhIbCgltaW1lX3R5cGUYAiABKAlSCG1pbWVUeXBlEiEKDGlubGluZV9i",
+            "eXRlcxgDIAEoDFILaW5saW5lQnl0ZXMSIwoNY2Fub25pY2FsX3VyaRgEIAEo",
+            "CVIMY2Fub25pY2FsVXJpEkAKD2N1c3RvbV9tZXRhZGF0YRgFIAEoCzIXLmdv",
+            "b2dsZS5wcm90b2J1Zi5TdHJ1Y3RSDmN1c3RvbU1ldGFkYXRhEjkKCmNyZWF0",
+            "ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgljcmVh",
+            "dGVkQXQSWAoKZXh0ZW5zaW9ucxgHIAMoCzI4Lmt1cnJlbnQuYWdlbnQudjIu",
+            "QXJ0aWZhY3RWZXJzaW9uQ3JlYXRlZC5FeHRlbnNpb25zRW50cnlSCmV4dGVu",
             "c2lvbnMaVgoPRXh0ZW5zaW9uc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5Ei0K",
             "BXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIFdmFsdWU6",
-            "AjgBIuACCg1TZXNzaW9uU2NvcmVkEh0KCnNlc3Npb25faWQYASABKAlSCXNl",
-            "c3Npb25JZBIUCgVzY29yZRgCIAEoAVIFc2NvcmUSHwoLc2NvcmVfbGFiZWwY",
-            "AyABKAlSCnNjb3JlTGFiZWwSFgoGcmVhc29uGAQgASgJUgZyZWFzb24SOAoJ",
-            "dGltZXN0YW1wGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJ",
-            "dGltZXN0YW1wEk8KCmV4dGVuc2lvbnMYBiADKAsyLy5rdXJyZW50LmFnZW50",
-            "LnYyLlNlc3Npb25TY29yZWQuRXh0ZW5zaW9uc0VudHJ5UgpleHRlbnNpb25z",
-            "GlYKD0V4dGVuc2lvbnNFbnRyeRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1",
-            "ZRgCIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASL+",
-            "AgoQRXZhbFJ1bkNvbXBsZXRlZBIdCgpzZXNzaW9uX2lkGAEgASgJUglzZXNz",
-            "aW9uSWQSIQoMdHVybnNfc2NvcmVkGAIgASgFUgt0dXJuc1Njb3JlZBIjCg1h",
-            "dmVyYWdlX3Njb3JlGAMgASgBUgxhdmVyYWdlU2NvcmUSHQoKdG90YWxfY29z",
-            "dBgEIAEoAVIJdG90YWxDb3N0EjgKCXRpbWVzdGFtcBgFIAEoCzIaLmdvb2ds",
-            "ZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJSCgpleHRlbnNpb25z",
-            "GAYgAygLMjIua3VycmVudC5hZ2VudC52Mi5FdmFsUnVuQ29tcGxldGVkLkV4",
-            "dGVuc2lvbnNFbnRyeVIKZXh0ZW5zaW9ucxpWCg9FeHRlbnNpb25zRW50cnkS",
-            "EAoDa2V5GAEgASgJUgNrZXkSLQoFdmFsdWUYAiABKAsyFy5nb29nbGUucHJv",
-            "dG9idWYuU3RydWN0UgV2YWx1ZToCOAFCHqoCG0t1cnJlbnQuQWdlbnQuU2No",
-            "ZW1hLkV2ZW50c2IIZWRpdGlvbnNw6Qc="));
+            "AjgBIscCCg5FdmFsUnVuU3RhcnRlZBIdCgpzZXNzaW9uX2lkGAEgASgJUglz",
+            "ZXNzaW9uSWQSFgoGc2NvcmVyGAIgASgJUgZzY29yZXISGgoIY3JpdGVyaWEY",
+            "AyABKAlSCGNyaXRlcmlhEjgKCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5w",
+            "cm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJQCgpleHRlbnNpb25zGAUg",
+            "AygLMjAua3VycmVudC5hZ2VudC52Mi5FdmFsUnVuU3RhcnRlZC5FeHRlbnNp",
+            "b25zRW50cnlSCmV4dGVuc2lvbnMaVgoPRXh0ZW5zaW9uc0VudHJ5EhAKA2tl",
+            "eRgBIAEoCVIDa2V5Ei0KBXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVm",
+            "LlN0cnVjdFIFdmFsdWU6AjgBIqcDCgpUdXJuU2NvcmVkEh0KCnNlc3Npb25f",
+            "aWQYASABKAlSCXNlc3Npb25JZBIdCgp0dXJuX2luZGV4GAIgASgFUgl0dXJu",
+            "SW5kZXgSFAoFaW5wdXQYAyABKAlSBWlucHV0EhYKBm91dHB1dBgEIAEoCVIG",
+            "b3V0cHV0EhQKBXNjb3JlGAUgASgBUgVzY29yZRIfCgtzY29yZV9sYWJlbBgG",
+            "IAEoCVIKc2NvcmVMYWJlbBIWCgZyZWFzb24YByABKAlSBnJlYXNvbhI4Cgl0",
+            "aW1lc3RhbXAYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgl0",
+            "aW1lc3RhbXASTAoKZXh0ZW5zaW9ucxgJIAMoCzIsLmt1cnJlbnQuYWdlbnQu",
+            "djIuVHVyblNjb3JlZC5FeHRlbnNpb25zRW50cnlSCmV4dGVuc2lvbnMaVgoP",
+            "RXh0ZW5zaW9uc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5Ei0KBXZhbHVlGAIg",
+            "ASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIFdmFsdWU6AjgBIuACCg1T",
+            "ZXNzaW9uU2NvcmVkEh0KCnNlc3Npb25faWQYASABKAlSCXNlc3Npb25JZBIU",
+            "CgVzY29yZRgCIAEoAVIFc2NvcmUSHwoLc2NvcmVfbGFiZWwYAyABKAlSCnNj",
+            "b3JlTGFiZWwSFgoGcmVhc29uGAQgASgJUgZyZWFzb24SOAoJdGltZXN0YW1w",
+            "GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJdGltZXN0YW1w",
+            "Ek8KCmV4dGVuc2lvbnMYBiADKAsyLy5rdXJyZW50LmFnZW50LnYyLlNlc3Np",
+            "b25TY29yZWQuRXh0ZW5zaW9uc0VudHJ5UgpleHRlbnNpb25zGlYKD0V4dGVu",
+            "c2lvbnNFbnRyeRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1ZRgCIAEoCzIX",
+            "Lmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASL+AgoQRXZhbFJ1",
+            "bkNvbXBsZXRlZBIdCgpzZXNzaW9uX2lkGAEgASgJUglzZXNzaW9uSWQSIQoM",
+            "dHVybnNfc2NvcmVkGAIgASgFUgt0dXJuc1Njb3JlZBIjCg1hdmVyYWdlX3Nj",
+            "b3JlGAMgASgBUgxhdmVyYWdlU2NvcmUSHQoKdG90YWxfY29zdBgEIAEoAVIJ",
+            "dG90YWxDb3N0EjgKCXRpbWVzdGFtcBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1",
+            "Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJSCgpleHRlbnNpb25zGAYgAygLMjIu",
+            "a3VycmVudC5hZ2VudC52Mi5FdmFsUnVuQ29tcGxldGVkLkV4dGVuc2lvbnNF",
+            "bnRyeVIKZXh0ZW5zaW9ucxpWCg9FeHRlbnNpb25zRW50cnkSEAoDa2V5GAEg",
+            "ASgJUgNrZXkSLQoFdmFsdWUYAiABKAsyFy5nb29nbGUucHJvdG9idWYuU3Ry",
+            "dWN0UgV2YWx1ZToCOAFCHqoCG0t1cnJlbnQuQWdlbnQuU2NoZW1hLkV2ZW50",
+            "c2IIZWRpdGlvbnNw6Qc="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.StructReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Kurrent.Agent.Schema.UsageReflection.Descriptor, global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -236,9 +239,9 @@ namespace Kurrent.Agent.Schema.Events {
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.AssistantTextGenerated), global::Kurrent.Agent.Schema.Events.AssistantTextGenerated.Parser, new[]{ "Content", "MessageId", "AuthorName", "CreatedAt", "MessageIndex", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.AssistantToolCallsGenerated), global::Kurrent.Agent.Schema.Events.AssistantToolCallsGenerated.Parser, new[]{ "ToolCalls", "Content", "MessageId", "AuthorName", "CreatedAt", "MessageIndex", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.AssistantThinkingGenerated), global::Kurrent.Agent.Schema.Events.AssistantThinkingGenerated.Parser, new[]{ "Content", "Encrypted", "Signature", "MessageId", "AuthorName", "CreatedAt", "MessageIndex", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolResultReceived), global::Kurrent.Agent.Schema.Events.ToolResultReceived.Parser, new[]{ "CallId", "ToolName", "Result", "MessageId", "AuthorName", "CreatedAt", "MessageIndex", "Timestamp", "Extensions", "Outcome", "Origin" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolResultReceived), global::Kurrent.Agent.Schema.Events.ToolResultReceived.Parser, new[]{ "CallId", "ToolName", "Result", "MessageId", "AuthorName", "CreatedAt", "MessageIndex", "Timestamp", "Extensions", "Outcome", "Origin", "Details" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolProgressReported), global::Kurrent.Agent.Schema.Events.ToolProgressReported.Parser, new[]{ "CallId", "Content", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolResultAmended), global::Kurrent.Agent.Schema.Events.ToolResultAmended.Parser, new[]{ "TargetEventId", "Outcome", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolResultAmended), global::Kurrent.Agent.Schema.Events.ToolResultAmended.Parser, new[]{ "TargetEventId", "Outcome", "Timestamp", "Extensions", "Details" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.UsageApplied), global::Kurrent.Agent.Schema.Events.UsageApplied.Parser, new[]{ "AnchorEventId", "Usage", "Targets", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.InterruptIssued), global::Kurrent.Agent.Schema.Events.InterruptIssued.Parser, new[]{ "RequestId", "Kind", "ToolName", "Prompt", "MessageId", "Timestamp", "Extensions", "CallId", "ProposedArguments", "Questions", "AgentId", "CallEventId", "CallIndex", "EvidenceLimited" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.InterruptResolved), global::Kurrent.Agent.Schema.Events.InterruptResolved.Parser, new[]{ "RequestId", "Outcome", "Response", "MessageId", "Timestamp", "Extensions", "ResponderId", "DecisionSource", "UpdatedArguments", "Answers", "AgentId", "EvidenceLimited" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
@@ -3589,6 +3592,7 @@ namespace Kurrent.Agent.Schema.Events {
       extensions_ = other.extensions_.Clone();
       outcome_ = other.outcome_;
       origin_ = other.origin_;
+      details_ = other.details_ != null ? other.details_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3845,6 +3849,18 @@ namespace Kurrent.Agent.Schema.Events {
       origin_ = null;
     }
 
+    /// <summary>Field number for the "details" field.</summary>
+    public const int DetailsFieldNumber = 12;
+    private global::Kurrent.Agent.Schema.Events.ToolResultDetails details_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Kurrent.Agent.Schema.Events.ToolResultDetails Details {
+      get { return details_; }
+      set {
+        details_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3871,6 +3887,7 @@ namespace Kurrent.Agent.Schema.Events {
       if (!Extensions.Equals(other.Extensions)) return false;
       if (Outcome != other.Outcome) return false;
       if (Origin != other.Origin) return false;
+      if (!object.Equals(Details, other.Details)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3889,6 +3906,7 @@ namespace Kurrent.Agent.Schema.Events {
       hash ^= Extensions.GetHashCode();
       if (HasOutcome) hash ^= Outcome.GetHashCode();
       if (HasOrigin) hash ^= Origin.GetHashCode();
+      if (details_ != null) hash ^= Details.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3948,6 +3966,10 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(90);
         output.WriteString(Origin);
       }
+      if (details_ != null) {
+        output.WriteRawTag(98);
+        output.WriteMessage(Details);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3999,6 +4021,10 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(90);
         output.WriteString(Origin);
       }
+      if (details_ != null) {
+        output.WriteRawTag(98);
+        output.WriteMessage(Details);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4039,6 +4065,9 @@ namespace Kurrent.Agent.Schema.Events {
       }
       if (HasOrigin) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Origin);
+      }
+      if (details_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Details);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -4088,6 +4117,12 @@ namespace Kurrent.Agent.Schema.Events {
       }
       if (other.HasOrigin) {
         Origin = other.Origin;
+      }
+      if (other.details_ != null) {
+        if (details_ == null) {
+          Details = new global::Kurrent.Agent.Schema.Events.ToolResultDetails();
+        }
+        Details.MergeFrom(other.Details);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -4158,6 +4193,13 @@ namespace Kurrent.Agent.Schema.Events {
             Origin = input.ReadString();
             break;
           }
+          case 98: {
+            if (details_ == null) {
+              Details = new global::Kurrent.Agent.Schema.Events.ToolResultDetails();
+            }
+            input.ReadMessage(Details);
+            break;
+          }
         }
       }
     #endif
@@ -4225,6 +4267,13 @@ namespace Kurrent.Agent.Schema.Events {
           }
           case 90: {
             Origin = input.ReadString();
+            break;
+          }
+          case 98: {
+            if (details_ == null) {
+              Details = new global::Kurrent.Agent.Schema.Events.ToolResultDetails();
+            }
+            input.ReadMessage(Details);
             break;
           }
         }
@@ -4611,6 +4660,7 @@ namespace Kurrent.Agent.Schema.Events {
       outcome_ = other.outcome_;
       timestamp_ = other.timestamp_ != null ? other.timestamp_.Clone() : null;
       extensions_ = other.extensions_.Clone();
+      details_ = other.details_ != null ? other.details_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -4695,6 +4745,18 @@ namespace Kurrent.Agent.Schema.Events {
       get { return extensions_; }
     }
 
+    /// <summary>Field number for the "details" field.</summary>
+    public const int DetailsFieldNumber = 5;
+    private global::Kurrent.Agent.Schema.Events.ToolResultDetails details_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Kurrent.Agent.Schema.Events.ToolResultDetails Details {
+      get { return details_; }
+      set {
+        details_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -4714,6 +4776,7 @@ namespace Kurrent.Agent.Schema.Events {
       if (Outcome != other.Outcome) return false;
       if (!object.Equals(Timestamp, other.Timestamp)) return false;
       if (!Extensions.Equals(other.Extensions)) return false;
+      if (!object.Equals(Details, other.Details)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4725,6 +4788,7 @@ namespace Kurrent.Agent.Schema.Events {
       if (HasOutcome) hash ^= Outcome.GetHashCode();
       if (timestamp_ != null) hash ^= Timestamp.GetHashCode();
       hash ^= Extensions.GetHashCode();
+      if (details_ != null) hash ^= Details.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4756,6 +4820,10 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteMessage(Timestamp);
       }
       extensions_.WriteTo(output, _map_extensions_codec);
+      if (details_ != null) {
+        output.WriteRawTag(42);
+        output.WriteMessage(Details);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -4779,6 +4847,10 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteMessage(Timestamp);
       }
       extensions_.WriteTo(ref output, _map_extensions_codec);
+      if (details_ != null) {
+        output.WriteRawTag(42);
+        output.WriteMessage(Details);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4799,6 +4871,9 @@ namespace Kurrent.Agent.Schema.Events {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Timestamp);
       }
       size += extensions_.CalculateSize(_map_extensions_codec);
+      if (details_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Details);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -4824,6 +4899,12 @@ namespace Kurrent.Agent.Schema.Events {
         Timestamp.MergeFrom(other.Timestamp);
       }
       extensions_.MergeFrom(other.extensions_);
+      if (other.details_ != null) {
+        if (details_ == null) {
+          Details = new global::Kurrent.Agent.Schema.Events.ToolResultDetails();
+        }
+        Details.MergeFrom(other.Details);
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -4862,6 +4943,13 @@ namespace Kurrent.Agent.Schema.Events {
             extensions_.AddEntriesFrom(input, _map_extensions_codec);
             break;
           }
+          case 42: {
+            if (details_ == null) {
+              Details = new global::Kurrent.Agent.Schema.Events.ToolResultDetails();
+            }
+            input.ReadMessage(Details);
+            break;
+          }
         }
       }
     #endif
@@ -4898,6 +4986,13 @@ namespace Kurrent.Agent.Schema.Events {
           }
           case 34: {
             extensions_.AddEntriesFrom(ref input, _map_extensions_codec);
+            break;
+          }
+          case 42: {
+            if (details_ == null) {
+              Details = new global::Kurrent.Agent.Schema.Events.ToolResultDetails();
+            }
+            input.ReadMessage(Details);
             break;
           }
         }

@@ -2,6 +2,10 @@
 
 ## 0.6.0
 
+- Keep the scalar ACP `tool_kind` and add ordered `operations`, invocation
+  details and a per-call extension map to `ToolCallInfo`. Record observed
+  effects and measurements in result and amendment `details`.
+
 - Preserve the proposed and approved arguments, call reference, structured
   questions and answers, decision source and authenticated responder on
   the interrupt pair. Existing records can omit these fields.

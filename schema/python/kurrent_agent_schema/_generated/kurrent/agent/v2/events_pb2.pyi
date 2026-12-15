@@ -184,7 +184,7 @@ class AssistantThinkingGenerated(_message.Message):
     def __init__(self, content: _Optional[str] = ..., encrypted: _Optional[bool] = ..., signature: _Optional[str] = ..., message_id: _Optional[str] = ..., author_name: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., message_index: _Optional[int] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
 
 class ToolResultReceived(_message.Message):
-    __slots__ = ("call_id", "tool_name", "result", "message_id", "author_name", "created_at", "message_index", "timestamp", "extensions", "outcome", "origin")
+    __slots__ = ("call_id", "tool_name", "result", "message_id", "author_name", "created_at", "message_index", "timestamp", "extensions", "outcome", "origin", "details")
     class ExtensionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -203,6 +203,7 @@ class ToolResultReceived(_message.Message):
     EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
     OUTCOME_FIELD_NUMBER: _ClassVar[int]
     ORIGIN_FIELD_NUMBER: _ClassVar[int]
+    DETAILS_FIELD_NUMBER: _ClassVar[int]
     call_id: str
     tool_name: str
     result: str
@@ -214,7 +215,8 @@ class ToolResultReceived(_message.Message):
     extensions: _containers.MessageMap[str, _struct_pb2.Struct]
     outcome: str
     origin: str
-    def __init__(self, call_id: _Optional[str] = ..., tool_name: _Optional[str] = ..., result: _Optional[str] = ..., message_id: _Optional[str] = ..., author_name: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., message_index: _Optional[int] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ..., outcome: _Optional[str] = ..., origin: _Optional[str] = ...) -> None: ...
+    details: _value_types_pb2.ToolResultDetails
+    def __init__(self, call_id: _Optional[str] = ..., tool_name: _Optional[str] = ..., result: _Optional[str] = ..., message_id: _Optional[str] = ..., author_name: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., message_index: _Optional[int] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ..., outcome: _Optional[str] = ..., origin: _Optional[str] = ..., details: _Optional[_Union[_value_types_pb2.ToolResultDetails, _Mapping]] = ...) -> None: ...
 
 class ToolProgressReported(_message.Message):
     __slots__ = ("call_id", "content", "timestamp", "extensions")
@@ -236,7 +238,7 @@ class ToolProgressReported(_message.Message):
     def __init__(self, call_id: _Optional[str] = ..., content: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
 
 class ToolResultAmended(_message.Message):
-    __slots__ = ("target_event_id", "outcome", "timestamp", "extensions")
+    __slots__ = ("target_event_id", "outcome", "timestamp", "extensions", "details")
     class ExtensionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -248,11 +250,13 @@ class ToolResultAmended(_message.Message):
     OUTCOME_FIELD_NUMBER: _ClassVar[int]
     TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
     EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    DETAILS_FIELD_NUMBER: _ClassVar[int]
     target_event_id: str
     outcome: str
     timestamp: _timestamp_pb2.Timestamp
     extensions: _containers.MessageMap[str, _struct_pb2.Struct]
-    def __init__(self, target_event_id: _Optional[str] = ..., outcome: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+    details: _value_types_pb2.ToolResultDetails
+    def __init__(self, target_event_id: _Optional[str] = ..., outcome: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ..., details: _Optional[_Union[_value_types_pb2.ToolResultDetails, _Mapping]] = ...) -> None: ...
 
 class UsageApplied(_message.Message):
     __slots__ = ("anchor_event_id", "usage", "targets", "timestamp", "extensions")
