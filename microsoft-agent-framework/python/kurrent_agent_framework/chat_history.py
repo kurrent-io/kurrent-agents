@@ -9,6 +9,7 @@ to the MAF .NET mirror.
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 from collections.abc import Iterable, Sequence
@@ -399,14 +400,18 @@ def _merge_events_into_message(
     return Message(role=role, contents=contents, message_id=msg_id, author_name=author)
 
 
+def _scoped_pair_id(agent: str, pair: str) -> str:
+    if not agent and not pair.startswith("kcap:"):
+        return pair
+    scope = base64.b64encode(agent.encode()).decode("ascii")
+    return f"kcap:{scope}:{pair}"
+
+
 def _build_approval_request_content(ii: InterruptIssued) -> Content:
-    """Reconstruct a ``function_approval_request`` Content block from an
-    ``InterruptIssued`` event."""
-    call_id, name, arguments = _read_proposed_call(ii)
-    pair_id = _read_approval_pair_id(ii.extensions) or ii.request_id
+    call, properties = _read_proposal(ii)
+    pair = _read_approval_pair_id(ii.extensions) or ii.request_id
     return Content.from_function_approval_request(
-        id=pair_id,
-        function_call=Content(type="function_call", call_id=call_id, name=name or "", arguments=arguments),
+        id=_scoped_pair_id(ii.agent_id, pair), function_call=call, additional_properties=properties,
     )
 
 
@@ -414,79 +419,59 @@ def _build_approval_response_content(
     ir: InterruptResolved,
     issued_by_request_id: dict[tuple[str, str], InterruptIssued],
 ) -> Content | None:
-    """Reconstruct a ``function_approval_response`` Content block from an
-    ``InterruptResolved`` event, looking up the matching ``InterruptIssued``
-    for proposed-call details when available."""
     matched = issued_by_request_id.get((ir.agent_id, ir.request_id))
-    if matched is not None:
-        call_id, name, arguments = _read_proposed_call(matched)
-    else:
-        call_id, name, arguments, found = _read_proposed_call_explicit(
-            ir.extensions, fallback_call_id=ir.request_id, fallback_name=None,
-        )
-        if not found:
-            # Pathological — no Issued, no proposed_call on the Resolved either.
-            logger.debug(
-                "Skipping InterruptResolved %s with no matching Issued and no proposed_call.",
-                ir.request_id,
-            )
-            return None
-
-    if ir.HasField("updated_arguments"):
-        arguments = MessageToDict(ir.updated_arguments)
-    pair_id = _read_approval_pair_id(ir.extensions)
-    if not pair_id and matched is not None:
-        pair_id = _read_approval_pair_id(matched.extensions)
+    if matched is None and _legacy_proposal(ir.extensions) is None:
+        return None
+    call, properties = _read_proposal(matched, ir)
+    pair = _read_approval_pair_id(matched.extensions) if matched is not None else None
+    pair = pair or _read_approval_pair_id(ir.extensions) or ir.request_id
     return Content.from_function_approval_response(
         approved=ir.outcome in {"allow", "allow_once", "allow_always"},
-        id=pair_id or ir.request_id,
-        function_call=Content(type="function_call", call_id=call_id, name=name or "", arguments=arguments),
+        id=_scoped_pair_id(ir.agent_id, pair), function_call=call, additional_properties=properties,
     )
 
 
-def _read_proposed_call(request: InterruptIssued) -> tuple[str, str | None, dict[str, Any] | None]:
-    call_id, name, arguments, _ = _read_proposed_call_explicit(
-        request.extensions, fallback_call_id=request.request_id, fallback_name=None,
-    )
-    if request.HasField("proposed_arguments"):
-        arguments = MessageToDict(request.proposed_arguments)
-    return request.call_id or call_id, request.tool_name or name, arguments
-
-
-def _extract_arguments(proposed: dict[str, Any]) -> dict[str, Any] | None:
-    """Read ``proposed_call.arguments``, preserving an empty dict ``{}`` when present.
-
-    The write path emits ``arguments`` as an empty object for zero-argument calls;
-    the naive ``proposed.get("arguments") or None`` collapses ``{}`` to ``None`` and
-    breaks round-trip. This helper keeps the empty case distinguishable from "absent".
-    """
-    if "arguments" not in proposed:
-        return None
-    args = proposed["arguments"]
-    return args if isinstance(args, dict) else None
-
-
-def _read_proposed_call_explicit(
-    extensions: Any,
-    *,
-    fallback_call_id: str,
-    fallback_name: str | None,
-) -> tuple[str, str | None, dict[str, Any] | None, bool]:
-    """Like ``_read_proposed_call`` but also returns whether the proposed_call
-    was actually found in the extensions block. Used by the response-side
-    reconstruction to distinguish "fallback used" from "proposed_call present"."""
+def _legacy_proposal(extensions: Any) -> Struct | None:
     if "afw" not in extensions:
-        return fallback_call_id, fallback_name, None, False
-    afw = MessageToDict(extensions["afw"], preserving_proto_field_name=True)
-    proposed = afw.get("interrupt", {}).get("proposed_call")
-    if not isinstance(proposed, dict):
-        return fallback_call_id, fallback_name, None, False
-    return (
-        proposed.get("id", fallback_call_id),
-        proposed.get("name", fallback_name),
-        _extract_arguments(proposed),
-        True,
-    )
+        return None
+    interrupt = extensions["afw"].fields.get("interrupt")
+    if interrupt is None or not interrupt.HasField("struct_value"):
+        return None
+    proposal = interrupt.struct_value.fields.get("proposed_call")
+    return proposal.struct_value if proposal is not None and proposal.HasField("struct_value") else None
+
+
+def _read_proposal(
+    request: InterruptIssued | None, reply: InterruptResolved | None = None,
+) -> tuple[Content, dict[str, Any]]:
+    source = request if request is not None else reply
+    assert source is not None
+    legacy = _legacy_proposal(source.extensions)
+    raw = MessageToDict(legacy) if legacy is not None else {}
+    call_id, name, args = raw.get("id"), raw.get("name"), raw.get("arguments")
+    properties: dict[str, Any] = {}
+    if source.agent_id:
+        properties["agent_id"] = source.agent_id
+    if request is not None:
+        if (
+            (request.HasField("call_id") and call_id is not None and request.call_id != call_id)
+            or (request.HasField("tool_name") and name is not None and request.tool_name != name)
+            or (
+                request.HasField("proposed_arguments") and isinstance(args, dict)
+                and legacy is not None and request.proposed_arguments != legacy.fields["arguments"].struct_value
+            )
+        ):
+            properties["proposal_conflict"] = True
+        if request.HasField("call_id"):
+            call_id = request.call_id
+        if request.HasField("tool_name"):
+            name = request.tool_name
+        if request.HasField("proposed_arguments"):
+            args = MessageToDict(request.proposed_arguments)
+    if reply is not None and reply.HasField("updated_arguments"):
+        args = MessageToDict(reply.updated_arguments)
+    call = Content(type="function_call", call_id=call_id or source.request_id, name=name or "", arguments=args)
+    return call, properties
 
 
 def _read_approval_pair_id(extensions: Any) -> str | None:

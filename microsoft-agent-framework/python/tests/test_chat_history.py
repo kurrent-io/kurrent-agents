@@ -718,7 +718,8 @@ def test_message_to_events_approval_with_empty_args_round_trips():
 
 
 @pytest.mark.parametrize("replacement", [{}, {"to": "edited"}, None])
-async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replacement):
+@pytest.mark.parametrize("legacy", ["original", "conflicting"])
+async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replacement, legacy):
     from kurrent_agent_schema import InterruptIssued, InterruptResolved
 
     from kurrent_agent_framework import serialization
@@ -728,6 +729,9 @@ async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replace
         request_id="r", agent_id="child", kind="approval", tool_name="send", call_id="c",
         proposed_arguments={"to": "original"}, message_id="ask",
     )
+    first.extensions["afw"].update({
+        "interrupt": {"proposed_call": {"id": "c", "name": "send", "arguments": {"to": legacy}}}
+    })
     other = InterruptIssued(request_id="r", kind="approval", tool_name="other", message_id="ask")
     decision = InterruptResolved(request_id="r", agent_id="child", outcome="allow_once")
     if replacement is not None:
@@ -740,7 +744,11 @@ async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replace
 
     messages = await KurrentDBHistoryProvider(client).get_messages("scoped")
     assert len(messages) == 3
-    request, _, response = [message.contents[0] for message in messages]
+    request, root, response = [message.contents[0] for message in messages]
+    assert request.id == response.id != root.id
+    assert request.additional_properties["agent_id"] == "child"
+    for content in (request, response):
+        assert content.additional_properties.get("proposal_conflict", False) == (legacy != "original")
     assert request.function_call.arguments == {"to": "original"}
     assert response.approved is True
     assert response.function_call.call_id == "c"

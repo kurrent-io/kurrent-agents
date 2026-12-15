@@ -13,12 +13,19 @@ public class ChatMessageConverterApprovalTests {
             AgentId = "child", RequestId = "r", CallId = "c", Kind = "approval", ToolName = "send",
             ProposedArguments = new() { Fields = { ["to"] = Google.Protobuf.WellKnownTypes.Value.ForString("original") } }
         };
+        child.Extensions["afw"] = Google.Protobuf.WellKnownTypes.Struct.Parser.ParseJson(
+            """{"interrupt":{"proposed_call":{"id":"c","name":"send","arguments":{"to":"conflicting"}}}}""");
         var root = new InterruptIssued { RequestId = "r", Kind = "approval", ToolName = "other" };
         var reply = new InterruptResolved { RequestId = "r", AgentId = "child", Outcome = "allow_once", UpdatedArguments = new() };
         var index = new[] { child, root }.ToDictionary(x => (x.AgentId, x.RequestId));
 
         var answer = ChatMessageConverter.MergeScoped([reply], index)!.Contents.OfType<ToolApprovalResponseContent>().Single();
         var request = ChatMessageConverter.MergeScoped([child], index)!.Contents.OfType<ToolApprovalRequestContent>().Single();
+        var other = ChatMessageConverter.MergeScoped([root], index)!.Contents.OfType<ToolApprovalRequestContent>().Single();
+        await Assert.That(request.RequestId).IsNotEqualTo(other.RequestId);
+        await Assert.That(answer.RequestId).IsEqualTo(request.RequestId);
+        await Assert.That(request.AdditionalProperties!["agent_id"]).IsEqualTo("child");
+        await Assert.That(answer.AdditionalProperties!["proposal_conflict"] is true).IsTrue();
         var call = (FunctionCallContent)answer.ToolCall;
         await Assert.That(answer.Approved).IsTrue();
         await Assert.That(call.CallId).IsEqualTo("c");
@@ -26,6 +33,24 @@ public class ChatMessageConverterApprovalTests {
         await Assert.That(call.Arguments).IsNotNull();
         await Assert.That(call.Arguments!.Count).IsEqualTo(0);
         await Assert.That(((FunctionCallContent)request.ToolCall).Arguments!["to"]?.ToString()).IsEqualTo("original");
+    }
+
+    [Test]
+    public async Task Approved_edits_do_not_conflict_with_matching_proposals() {
+        var request = new InterruptIssued {
+            RequestId = "r", ToolName = "send", Kind = "approval", CallId = "c",
+            ProposedArguments = Google.Protobuf.WellKnownTypes.Struct.Parser.ParseJson("""{"to":"original"}""")
+        };
+        request.Extensions["afw"] = Google.Protobuf.WellKnownTypes.Struct.Parser.ParseJson(
+            """{"interrupt":{"proposed_call":{"id":"c","name":"send","arguments":{"to":"original"}}}}""");
+        var reply = new InterruptResolved {
+            RequestId = "r", Outcome = "allow",
+            UpdatedArguments = Google.Protobuf.WellKnownTypes.Struct.Parser.ParseJson("""{"to":"edited"}""")
+        };
+        var index = new Dictionary<string, InterruptIssued> { ["r"] = request };
+        var answer = ChatMessageConverter.MergeIntoChatMessage([reply], index)!.Contents.OfType<ToolApprovalResponseContent>().Single();
+        await Assert.That(answer.AdditionalProperties!.ContainsKey("proposal_conflict")).IsFalse();
+        await Assert.That(((FunctionCallContent)answer.ToolCall).Arguments!["to"]?.ToString()).IsEqualTo("edited");
     }
 
     [Test]
