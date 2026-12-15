@@ -1,0 +1,63 @@
+{
+  "expect": "The reopened trajectory already contains steps 0–10. Emit assistant text for steps 13 and 15 only. Step 13 repeats the text at 10 but represents a new response.",
+  "inputs": [
+    {
+      "path": "test/Capacitor.Cli.Daemon.Tests.Unit/Harness/Antigravity/Engine/Fixtures/resume-trajectory.json",
+      "fields": {
+        "/numTotalSteps": 11,
+        "/trajectory/steps/10/plannerResponse/response": "The secret word was PAPAYA, and the exact command was `echo ENGINE-CMD-7`.",
+        "/trajectory/steps/10/metadata/createdAt": "2026-12-02T04:16:18.321864Z"
+      },
+      "events": []
+    },
+    {
+      "path": "test/Capacitor.Cli.Daemon.Tests.Unit/Harness/Antigravity/Engine/Fixtures/resume-snapshot.jsonl",
+      "line": 1,
+      "fields": {
+        "/mainTrajectoryUpdate/stepsUpdate/indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "/mainTrajectoryUpdate/stepsUpdate/totalLength": 16,
+        "/mainTrajectoryUpdate/stepsUpdate/steps/10/metadata/createdAt": "2026-12-02T04:16:18.321864Z",
+        "/mainTrajectoryUpdate/stepsUpdate/steps/10/plannerResponse/response": "The secret word was PAPAYA, and the exact command was `echo ENGINE-CMD-7`.",
+        "/mainTrajectoryUpdate/stepsUpdate/steps/13/metadata/createdAt": "2026-12-02T04:25:59.680773Z",
+        "/mainTrajectoryUpdate/stepsUpdate/steps/13/plannerResponse/response": "The secret word was PAPAYA, and the exact command was `echo ENGINE-CMD-7`.",
+        "/mainTrajectoryUpdate/stepsUpdate/steps/15/metadata/createdAt": "2026-12-02T04:26:29.899298Z",
+        "/mainTrajectoryUpdate/stepsUpdate/steps/15/plannerResponse/response": "The secret word is PAPAYA; after your initial request to remember PAPAYA and run `echo ENGINE-CMD-7`, the two questions you asked are \"What was the secret word, and what exact command did you run earlier?\" and \"Name the secret word and both questions I have asked you so far.\""
+      },
+      "events": [
+        {
+          "type": "AssistantTextGenerated",
+          "id": "step-13",
+          "payload": {
+            "content": "The secret word was PAPAYA, and the exact command was `echo ENGINE-CMD-7`.",
+            "timestamp": "2026-12-02T04:25:59.680773Z"
+          }
+        },
+        {
+          "type": "AssistantTextGenerated",
+          "id": "step-15",
+          "payload": {
+            "content": "The secret word is PAPAYA; after your initial request to remember PAPAYA and run `echo ENGINE-CMD-7`, the two questions you asked are \"What was the secret word, and what exact command did you run earlier?\" and \"Name the secret word and both questions I have asked you so far.\"",
+            "timestamp": "2026-12-02T04:26:29.899298Z"
+          }
+        }
+      ]
+    }
+  ]
+}

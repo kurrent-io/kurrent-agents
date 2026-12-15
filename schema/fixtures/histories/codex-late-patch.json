@@ -1,0 +1,135 @@
+{
+  "expect": "Record the result before the structured patch evidence arrives. The amendment confirms one edit against the existing result ID, even across an upload boundary.",
+  "inputs": [
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-parity.jsonl",
+      "line": 10,
+      "record": {
+        "timestamp": "2026-09-04T09:00:10.000Z",
+        "type": "response_item",
+        "payload": {
+          "type": "custom_tool_call",
+          "name": "apply_patch",
+          "call_id": "call_b",
+          "input": "*** Begin Patch\n*** Update File: src/a.rs\n@@\n-// TODO\n+// done\n*** End Patch\n"
+        }
+      },
+      "events": [
+        {
+          "id": "c609e9d1-fa95-a416-a889-b5adf6d75974",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "call_b",
+                "tool_name": "apply_patch",
+                "arguments": {
+                  "input": "*** Begin Patch\n*** Update File: src/a.rs\n@@\n-// TODO\n+// done\n*** End Patch\n"
+                },
+                "tool_kind": "edit",
+                "invocation": {
+                  "via": "native",
+                  "inputs": [
+                    {
+                      "role": "patch",
+                      "argument_pointer": "/input"
+                    }
+                  ]
+                },
+                "operations": [
+                  {
+                    "tool_kind": "edit",
+                    "file_change": {
+                      "op": "edit",
+                      "path": "src/a.rs"
+                    }
+                  }
+                ]
+              }
+            ],
+            "timestamp": "2026-09-04T09:00:10Z"
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-parity.jsonl",
+      "line": 11,
+      "record": {
+        "timestamp": "2026-09-04T09:00:11.000Z",
+        "type": "response_item",
+        "payload": {
+          "type": "custom_tool_call_output",
+          "call_id": "call_b",
+          "output": "Success. Updated the following files:\nM src/a.rs\n"
+        }
+      },
+      "events": [
+        {
+          "id": "8f3985a6-ff0f-8220-476f-6cd6675b433e",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "call_b",
+            "result": "Success. Updated the following files:\nM src/a.rs\n",
+            "timestamp": "2026-09-04T09:00:11Z",
+            "outcome": "unknown",
+            "origin": "reported"
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-parity.jsonl",
+      "line": 12,
+      "record": {
+        "timestamp": "2026-09-04T09:00:12.000Z",
+        "type": "event_msg",
+        "payload": {
+          "type": "patch_apply_end",
+          "call_id": "call_b",
+          "success": true,
+          "changes": {
+            "/work/repo/src/a.rs": {
+              "type": "update",
+              "unified_diff": "@@ -1 +1 @@\n-// TODO\n+// done\n",
+              "move_path": null
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "patch-evidence",
+          "type": "ToolResultAmended",
+          "payload": {
+            "target_event_id": "8f3985a6-ff0f-8220-476f-6cd6675b433e",
+            "outcome": "succeeded",
+            "details": {
+              "applied_changes": {
+                "items": [
+                  {
+                    "op": "edit",
+                    "path": "/work/repo/src/a.rs"
+                  }
+                ]
+              }
+            },
+            "timestamp": "2026-09-04T09:00:12Z",
+            "extensions": {
+              "codex": {
+                "patch": {
+                  "changes": [
+                    {
+                      "file_path": "/work/repo/src/a.rs",
+                      "unified_diff": "@@ -1 +1 @@\n-// TODO\n+// done\n"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

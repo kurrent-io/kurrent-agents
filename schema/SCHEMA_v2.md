@@ -1,6 +1,6 @@
 # Kurrent Agent Event Schema v2
 
-This document describes the shared event vocabulary for Google ADK, Microsoft Agent Framework, Strands, OpenAI Agents, Claude Agent SDK and kcap (Capacitor). It extends [v1](./SCHEMA.md). The [Protobuf definitions](./proto/kurrent/agent/v2/) define the wire shapes. The [fixtures](./fixtures/) exercise them in Python and .NET.
+This document describes the shared event vocabulary for Google ADK, Microsoft Agent Framework, Strands, OpenAI Agents, Claude Agent SDK and kcap (Capacitor). It extends [v1](./SCHEMA.md). The [Protobuf definitions](./proto/kurrent/agent/v2/) define the wire shapes. The [fixtures](./fixtures/) exercise them in Python and .NET. [Client histories](./fixtures/README.md#from-client-input-to-shared-events) pair transcript, rollout and trajectory inputs with proposed canonical payloads. See the [delayed search](./fixtures/histories/codex-search-resume.json) and [resumed trajectory](./fixtures/histories/antigravity-resumed-trajectory.json) for examples of input boundaries that differ from event boundaries.
 
 **Draft revision for package 0.6.0.** The new messages and fields are additive within schema v2. Sections marked **Proposed for kcap** describe producer and replay behaviour that requires adoption in kcap. No deployment can assume that an older writer captured this evidence. See §9 for compatibility.
 
@@ -463,24 +463,24 @@ On `SessionStarted`:
 ```json
 {
   "claude_code": {
-    "cwd": "/Users/alexey/dev/eventstore/kurrent-agents",
-    "home_dir": "/Users/alexey",
-    "transcript_path": "/Users/alexey/.claude/projects/-Users-alexey.../conversation.jsonl",
+    "cwd": "/Users/alice/dev/example",
+    "home_dir": "/Users/alice",
+    "transcript_path": "/Users/alice/.claude/projects/-Users-alice-dev-example/conversation.jsonl",
     "source": "cli",
     "version": "2.0.1",
     "git_branch": "main",
-    "git_user_name": "Alexey Zimarev",
-    "git_user_email": "az.admin@kurrent.io",
+    "git_user_name": "Alice Example",
+    "git_user_email": "alice@example.com",
     "is_sidechain": false,
     "plan_content": "## Goal\n...",
     "owner_github_id": 123456,
     "repo": {
-      "owner": "eventstore",
-      "name": "kurrent-agents",
+      "owner": "example",
+      "name": "example",
       "branch": "main",
       "pr_number": 42,
       "pr_title": "...",
-      "pr_url": "https://github.com/eventstore/kurrent-agents/pull/42"
+      "pr_url": "https://example.com/example/example/pull/42"
     }
   }
 }
@@ -490,8 +490,8 @@ On `SubagentStarted`:
 ```json
 {
   "claude_code": {
-    "repo_path": "/Users/alexey/dev/eventstore/kurrent-agents",
-    "worktree_path": "/Users/alexey/dev/eventstore/kurrent-agents-wt-42",
+    "repo_path": "/Users/alice/dev/example",
+    "worktree_path": "/Users/alice/dev/example-wt-42",
     "effort": "medium"
   }
 }

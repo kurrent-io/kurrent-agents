@@ -1,0 +1,79 @@
+{
+  "expect": "The first observation queues ws_1 and emits nothing. After restart the ID-less search emits a call and a synthetic result. The completion status supplies no hits.",
+  "inputs": [
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-parity.jsonl",
+      "line": 28,
+      "record": {
+        "timestamp": "2026-09-04T09:00:26.000Z",
+        "type": "event_msg",
+        "payload": {
+          "type": "web_search_end",
+          "call_id": "ws_1",
+          "query": "codex rollout",
+          "action": {
+            "type": "search",
+            "query": "codex rollout"
+          }
+        }
+      },
+      "events": []
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-parity.jsonl",
+      "line": 34,
+      "record": {
+        "timestamp": "2026-09-04T09:00:31.000Z",
+        "type": "response_item",
+        "payload": {
+          "type": "web_search_call",
+          "status": "completed",
+          "action": {
+            "type": "search",
+            "query": "codex rollout"
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "9412d789-550f-fdd4-5612-a9435a5d4df5",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "ws_1",
+                "tool_name": "web_search",
+                "arguments": {
+                  "type": "search",
+                  "query": "codex rollout"
+                },
+                "tool_kind": "search",
+                "invocation": {
+                  "via": "native"
+                },
+                "operations": [
+                  {
+                    "tool_kind": "search",
+                    "web_search_query": "codex rollout"
+                  }
+                ]
+              }
+            ],
+            "timestamp": "2026-09-04T09:00:31Z"
+          }
+        },
+        {
+          "id": "ee7717ae-20bc-f0df-4d52-fd3b6cd699d3",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "ws_1",
+            "result": "completed",
+            "timestamp": "2026-09-04T09:00:31.000000100Z",
+            "outcome": "succeeded",
+            "origin": "synthetic"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -67,3 +67,22 @@ def test_usage_metadata_round_trip() -> None:
     parsed = from_json(TokenUsage, fixture_path.read_text())
     serialised = json.loads(to_json(parsed))
     assert _normalise(serialised) == _normalise(original)
+
+
+@pytest.mark.parametrize("path", sorted((FIXTURES_ROOT / "histories").glob("*.json")), ids=lambda p: p.stem)
+def test_history_payloads(path: Path) -> None:
+    events = [event for item in _load(path)["inputs"] for event in item["events"]]
+    types = {event["id"]: event["type"] for event in events}
+    assert events and len(types) == len(events)
+    for event in events:
+        payload = event["payload"]
+        cls = EVENT_TYPE_BY_NAME[event["type"]]
+        parsed = from_json(cls, json.dumps(payload))
+        assert json.loads(to_json(parsed)) == payload, event["id"]
+        if event["type"] == "ToolResultAmended":
+            assert types[payload["target_event_id"]] == "ToolResultReceived"
+        if event["type"] == "UsageApplied":
+            targets = payload["targets"]
+            assert payload["anchor_event_id"] in {t["event_id"] for t in targets}
+            assert sum(not t["is_echo"] for t in targets) == 1
+            assert all(types[t["event_id"]].startswith("Assistant") for t in targets)
