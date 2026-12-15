@@ -79,6 +79,48 @@ public class SessionEvalRunnerTests(KurrentDbFixture db) {
     }
 
     [Test]
+    public async Task Retried_members_keep_their_turn_and_amendments_apply_to_the_original_result() {
+        await using var client = db.CreateClient();
+        var session = Guid.NewGuid().ToString("N");
+        var owner = Uuid.NewUuid();
+        var result = Uuid.NewUuid();
+        var assistant = EventSerializer.Serialize(AsstText("first answer", "a1", 3), owner);
+        var thinking = EventFor(new AssistantThinkingGenerated { Content = "thought" },
+            new Dictionary<string, object?> { ["$usage"] = new { input_tokens = 6 } });
+        var early = EventFor(new ToolResultAmended { TargetEventId = result.ToString(), Outcome = "succeeded" });
+        await SeedSessionAsync(client, session,
+            EventFor(UserMsg("one", "u1", 0)), thinking,
+            EventFor(new AssistantToolCallsGenerated {
+                ToolCalls = {
+                    new ToolCallInfo { CallId = "c", ToolName = "first" },
+                    new ToolCallInfo { CallId = "d", ToolName = "second" }
+                }
+            }),
+            EventSerializer.Serialize(new ToolResultReceived { CallId = "c", Result = "output" }, result),
+            assistant, early, EventFor(UserMsg("two", "u2", 4)), assistant, thinking,
+            EventFor(new UsageApplied {
+                AnchorEventId = owner.ToString(),
+                Usage = new() { InputTokens = 10 },
+                Targets = { new UsageAttributionTarget { EventId = owner.ToString(), IsEcho = false } }
+            }),
+            EventFor(new ToolResultAmended { TargetEventId = result.ToString(), Outcome = "failed" }), early);
+
+        var turns = await SessionTurnReader.ReadTurnsAsync(client, session);
+        await Assert.That(turns[0].InputTokens).IsEqualTo(16L);
+        await Assert.That(turns[1].InputTokens).IsNull();
+        await Assert.That(turns[1].AssistantOutput).IsNull();
+        await Assert.That(turns[0].ToolCalls[0].Result).IsEqualTo("output");
+        await Assert.That(turns[0].ToolCalls[0].IsError).IsTrue();
+        await Assert.That(turns[0].ToolCalls[1].Result).IsNull();
+        var evaluator = new FixedSessionEvaluator(1.0, "Helpfulness");
+        var score = await new EvalRunner(client).RunSessionAsync(session, "test", "test", evaluator);
+        await Assert.That(score.TotalInputTokens).IsEqualTo(16L);
+        var tool = evaluator.LastMessages!.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Single();
+        await Assert.That(tool.Exception).IsNotNull();
+        await Assert.That(tool.Result).IsEqualTo("output");
+    }
+
+    [Test]
     public async Task Unresolved_usage_withholds_the_subtotal_until_the_member_arrives() {
         await using var client = db.CreateClient();
         var session = Guid.NewGuid().ToString("N");

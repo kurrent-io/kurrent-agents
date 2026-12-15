@@ -676,3 +676,35 @@ async def test_incomplete_usage_withholds_the_subtotal_until_the_member_arrives(
     turn, = await read_session_turns(client, "early")
     assert turn.input_tokens == 20
     assert turn.output_tokens is None
+
+
+async def test_retry_keeps_original_turn_and_amendment_follows_result_identity():
+    from kurrent_agent_schema import TokenUsage, ToolResultAmended, UsageApplied, UsageAttributionTarget
+
+    client = FakeClient()
+    await _seed_session(
+        client, "retry", UserMessageReceived(content="one"), AssistantThinkingGenerated(content="thought"),
+        AssistantToolCallsGenerated(tool_calls=[ToolCallInfo(call_id="c", tool_name="first")]),
+        ToolResultReceived(call_id="c", result="output"), AssistantTextGenerated(content="answer"),
+        metadata=[None, _usage(6, 2), None, None, None],
+    )
+    stream = client.streams["AgentSession-retry"]
+    target, owner = str(stream[3].id), str(stream[4].id)
+    await _seed_session(client, "retry", ToolResultAmended(target_event_id=target, outcome="succeeded"))
+    early = stream[-1]
+    await _seed_session(client, "retry", UserMessageReceived(content="two"))
+    stream.extend([stream[1], stream[4]])
+    await _seed_session(
+        client, "retry",
+        UsageApplied(
+            anchor_event_id=owner, usage=TokenUsage(input_tokens=10),
+            targets=[UsageAttributionTarget(event_id=owner, is_echo=False)],
+        ),
+        ToolResultAmended(target_event_id=target, outcome="failed"),
+    )
+    stream.append(early)
+    first, second = await read_session_turns(client, "retry")
+    assert (first.input_tokens, first.output_tokens) == (16, 2)
+    assert second.input_tokens is second.assistant_output is None
+    assert first.tool_calls[0].result == "output"
+    assert first.tool_calls[0].is_error

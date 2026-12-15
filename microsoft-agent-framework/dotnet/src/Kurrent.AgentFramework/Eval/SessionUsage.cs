@@ -19,7 +19,7 @@ internal sealed class SessionUsage {
         }
 
         if (evt is not (AssistantThinkingGenerated or AssistantTextGenerated or AssistantToolCallsGenerated)) return;
-        members[record.EventId.ToString()] = turn;
+        if (!members.TryAdd(record.EventId.ToString(), turn)) return;
         if (record.Metadata.IsEmpty) return;
 
         try {

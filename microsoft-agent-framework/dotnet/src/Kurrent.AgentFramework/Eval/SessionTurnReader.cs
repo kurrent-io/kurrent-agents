@@ -1,92 +1,66 @@
 using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
-using Kurrent.Agent.Schema;
 using Kurrent.Agent.Schema.Events;
-using Kurrent.AgentFramework.Serialization;
 using KurrentDB.Client;
 
 namespace Kurrent.AgentFramework.Eval;
 
-/// <summary>
-/// Reads an agent session stream and groups events into conversation turns.
-/// Each turn: user input → [tool calls] → assistant output.
-/// </summary>
+/// <summary>Reads an agent session stream and groups events into conversation turns.</summary>
 public static class SessionTurnReader {
     public static async Task<IReadOnlyList<Turn>> ReadTurnsAsync(KurrentDBClient client, string sessionId, CancellationToken ct = default) {
-        var streamName = StreamNames.AgentSession(sessionId);
-        var turns      = new List<Turn>();
-
-        string? currentInput  = null;
-        string? currentOutput = null;
-        var     currentTools  = new List<ToolCall>();
-        var     usage         = new SessionUsage();
-        var     turnOpen      = false;
-
-        try {
-            var events = client.ReadStreamAsync(Direction.Forwards, streamName, StreamPosition.Start, cancellationToken: ct);
-
-            await foreach (var resolved in events.ConfigureAwait(false)) {
-                var domainEvent = EventSerializer.Deserialize(resolved);
-
-                if (domainEvent is null) continue;
-
-                usage.Observe(resolved, domainEvent, turns.Count);
-                switch (domainEvent) {
-                    case UserMessageReceived userMsg:
-                        if (turnOpen) {
-                            turns.Add(new Turn(turns.Count, currentInput, currentOutput, currentTools.ToList(), null, null));
-                            currentOutput = null;
-                            currentTools.Clear();
+        var turns = new List<Turn>();
+        var usage = new SessionUsage();
+        var history = await SessionReplay.ReadAsync(client, sessionId, usage, perTurn: true, ct).ConfigureAwait(false);
+        var open = new Dictionary<string, (List<ToolCall> Calls, int Index)?>();
+        var early = new Dictionary<string, ToolResultReceived?>();
+        var tools = new List<ToolCall>();
+        foreach (var evt in history) {
+            switch (evt) {
+                case UserMessageReceived user:
+                    tools = [];
+                    turns.Add(new Turn(turns.Count, user.HasContent ? user.Content : null, null, tools, null, null));
+                    break;
+                case AssistantToolCallsGenerated calls:
+                    foreach (var call in calls.ToolCalls) {
+                        var slot = (tools, tools.Count);
+                        tools.Add(new ToolCall(call.ToolName, StructToJson(call.Arguments), null, false));
+                        if (call.CallId.Length == 0) continue;
+                        if (early.Remove(call.CallId, out var result)) {
+                            if (result is not null) Attach(slot, result);
+                        } else if (!open.TryAdd(call.CallId, slot)) {
+                            open[call.CallId] = null;
                         }
-
-                        turnOpen = true;
-                        currentInput = userMsg.HasContent ? userMsg.Content : null;
-
-                        break;
-
-                    case AssistantToolCallsGenerated toolCalls:
-                        currentTools.AddRange(
-                            toolCalls.ToolCalls.Select(tc => new ToolCall(
-                                    tc.ToolName,
-                                    StructToJson(tc.Arguments),
-                                    null,
-                                    false
-                                )
-                            )
-                        );
-
-                        break;
-
-                    case ToolResultReceived toolResult:
-                        // Find the matching tool call and set its result
-                        for (var i = currentTools.Count - 1; i >= 0; i--) {
-                            if (currentTools[i].Result is null) {
-                                currentTools[i] = currentTools[i] with { Result = toolResult.HasResult ? toolResult.Result : null };
-
-                                break;
-                            }
+                    }
+                    break;
+                case ToolResultReceived result when result.CallId.Length > 0:
+                    if (open.TryGetValue(result.CallId, out var pending)) {
+                        if (pending is { } slot) {
+                            Attach(slot, result);
+                            open.Remove(result.CallId);
                         }
-
-                        break;
-
-                    case AssistantTextGenerated assistantMsg:
-                        currentOutput = assistantMsg.HasContent ? assistantMsg.Content : null;
-
-                        break;
-                }
+                    } else if (!early.TryAdd(result.CallId, result)) {
+                        early[result.CallId] = null;
+                    }
+                    break;
+                case AssistantTextGenerated text when turns.Count > 0:
+                    turns[^1] = turns[^1] with { AssistantOutput = text.HasContent ? text.Content : null };
+                    break;
             }
-
-            if (turnOpen) {
-                turns.Add(new Turn(turns.Count, currentInput, currentOutput, currentTools.ToList(), null, null));
-            }
-        } catch (StreamNotFoundException) { }
+        }
 
         if (turns.Count == 0) return turns;
         foreach (var (index, totals) in usage.Finish()) {
             turns[index] = turns[index] with { InputTokens = totals.Input, OutputTokens = totals.Output };
         }
-
         return turns;
+    }
+
+    static void Attach((List<ToolCall> Calls, int Index) slot, ToolResultReceived result) {
+        var (calls, index) = slot;
+        calls[index] = calls[index] with {
+            Result = result.HasResult ? result.Result : null,
+            IsError = SessionReplay.IsError(result)
+        };
     }
 
     static string? StructToJson(Struct? args) =>

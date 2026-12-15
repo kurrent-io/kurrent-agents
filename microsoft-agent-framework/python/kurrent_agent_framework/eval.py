@@ -32,6 +32,7 @@ from kurrent_agent_schema import (
     AssistantToolCallsGenerated,
     EvalRunCompleted,
     EvalRunStarted,
+    ToolResultAmended,
     ToolResultReceived,
     TurnScored,
     UsageApplied,
@@ -115,6 +116,12 @@ async def read_session_turns(
     """
     stream = agent_session_stream(session_id)
     turns: list[Turn] = []
+    seen: set[uuid.UUID] = set()
+    results: dict[str, ToolResultReceived] = {}
+    amendments: dict[str, str] = {}
+    open_calls: dict[str, tuple[int, int] | None] = {}
+    early: dict[str, str | None] = {}
+    bindings: dict[tuple[int, int], str] = {}
     members: dict[str, int] = {}
     charges: dict[uuid.UUID, UsageApplied] = {}
 
@@ -169,6 +176,9 @@ async def read_session_turns(
                 if charges.setdefault(recorded.id, event) != event:
                     raise ValueError("Conflicting usage attribution for one event ID")
                 continue
+            if recorded.id in seen:
+                continue
+            seen.add(recorded.id)
             if isinstance(event, (AssistantThinkingGenerated, AssistantTextGenerated, AssistantToolCallsGenerated)):
                 members[str(recorded.id)] = turn_index
                 input_tokens, output_tokens = _accumulate_usage(recorded, input_tokens, output_tokens)
@@ -182,18 +192,35 @@ async def read_session_turns(
                 turn_open = True
                 current_input = event.content if event.HasField("content") else None
             elif isinstance(event, AssistantToolCallsGenerated):
-                current_tools.extend(
-                    ToolCall(
+                for tc in event.tool_calls:
+                    slot = (turn_index, len(current_tools))
+                    current_tools.append(ToolCall(
                         name=tc.tool_name,
                         arguments=_arguments_to_str(tc.arguments) if tc.HasField("arguments") else None,
-                        result=None,
-                        is_error=False,
-                        call_id=tc.call_id or None,
-                    )
-                    for tc in event.tool_calls
-                )
+                        result=None, is_error=False, call_id=tc.call_id or None,
+                    ))
+                    if not tc.call_id:
+                        continue
+                    if tc.call_id in early:
+                        pending = early.pop(tc.call_id)
+                        if pending is not None:
+                            bindings[slot] = pending
+                    else:
+                        open_calls[tc.call_id] = None if tc.call_id in open_calls else slot
             elif isinstance(event, ToolResultReceived):
-                _attach_tool_result(current_tools, event)
+                result_id = str(recorded.id)
+                results[result_id] = event
+                if not event.call_id:
+                    continue
+                if event.call_id in open_calls:
+                    match = open_calls[event.call_id]
+                    if match is not None:
+                        bindings[match] = result_id
+                        del open_calls[event.call_id]
+                else:
+                    early[event.call_id] = None if event.call_id in early else result_id
+            elif isinstance(event, ToolResultAmended) and event.HasField("outcome"):
+                amendments[event.target_event_id] = event.outcome
             elif isinstance(event, AssistantTextGenerated):
                 current_output = event.content if event.HasField("content") else None
     except NotFoundError:
@@ -201,6 +228,22 @@ async def read_session_turns(
 
     if turn_open:
         flush()
+
+    if amendments.keys() - results.keys():
+        logger.warning("Tool amendment has no matching result in %s", stream)
+    for turn in turns:
+        tools = list(turn.tool_calls)
+        for index, call in enumerate(tools):
+            target = bindings.get((turn.index, index))
+            if target is None:
+                continue
+            result = results[target]
+            outcome = amendments.get(target, result.outcome)
+            tools[index] = replace(
+                call, result=result.result if result.HasField("result") else None,
+                is_error=outcome in {"failed", "denied", "cancelled"},
+            )
+        turns[turn.index] = replace(turn, tool_calls=tuple(tools))
 
     # Attribution can arrive on either side of its owner, even after another turn starts.
     for charge in charges.values():
@@ -228,26 +271,6 @@ async def read_session_turns(
             if usage.HasField("output_tokens") else turn.output_tokens,
         )
     return turns
-
-
-def _attach_tool_result(current_tools: list[ToolCall], event: ToolResultReceived) -> None:
-    """Attach a ``ToolResultReceived`` to its originating ``ToolCall``.
-
-    Prefers the schema-level ``call_id`` correlation key so out-of-order
-    results land on the right call. Falls back to the most recent unresolved
-    call only when ``call_id`` is missing on either side (older streams or
-    integrations that didn't populate it).
-    """
-    result = event.result if event.HasField("result") else None
-    if event.call_id:
-        for i in range(len(current_tools) - 1, -1, -1):
-            if current_tools[i].call_id == event.call_id and current_tools[i].result is None:
-                current_tools[i] = replace(current_tools[i], result=result)
-                return
-    for i in range(len(current_tools) - 1, -1, -1):
-        if current_tools[i].result is None and not current_tools[i].call_id:
-            current_tools[i] = replace(current_tools[i], result=result)
-            return
 
 
 def _arguments_to_str(arguments: Struct) -> str | None:

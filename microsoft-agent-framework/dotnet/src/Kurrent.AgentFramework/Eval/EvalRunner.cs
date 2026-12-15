@@ -248,82 +248,66 @@ public sealed class EvalRunner(KurrentDBClient client) {
 
     static async Task<(IList<ChatMessage> Messages, ChatResponse Response, long? InputTokens, long? OutputTokens)>
         FlattenSessionAsync(KurrentDBClient client, string sessionId, CancellationToken ct) {
-        var          streamName    = StreamNames.AgentSession(sessionId);
         var          messages      = new List<ChatMessage>();
         var          usage         = new SessionUsage();
         ChatMessage? lastAssistant = null;
 
-        try {
-            var events = client.ReadStreamAsync(Direction.Forwards, streamName, StreamPosition.Start, cancellationToken: ct);
+        var history = await SessionReplay.ReadAsync(client, sessionId, usage, perTurn: false, ct).ConfigureAwait(false);
+        foreach (var domainEvent in history) {
+            switch (domainEvent) {
+                case UserMessageReceived userMsg:
+                    if (userMsg.HasContent)
+                        messages.Add(new ChatMessage(ChatRole.User, userMsg.Content));
 
-            await foreach (var resolved in events.ConfigureAwait(false)) {
-                var domainEvent = EventSerializer.Deserialize(resolved);
+                    break;
 
-                if (domainEvent is null) continue;
+                case AssistantTextGenerated asstMsg:
+                    if (asstMsg.HasContent) {
+                        var msg = new ChatMessage(ChatRole.Assistant, asstMsg.Content);
+                        messages.Add(msg);
+                        lastAssistant = msg;
+                    } else {
+                        // A content-less AssistantTextGenerated signals turn-end without a final
+                        // text response. Clear lastAssistant so the response falls through to the
+                        // empty default rather than wrapping a prior tool-call message.
+                        lastAssistant = null;
+                    }
 
-                usage.Observe(resolved, domainEvent, 0);
-                switch (domainEvent) {
-                    case UserMessageReceived userMsg:
-                        if (userMsg.HasContent)
-                            messages.Add(new ChatMessage(ChatRole.User, userMsg.Content));
+                    break;
 
-                        break;
+                case AssistantToolCallsGenerated toolCalls:
+                    var toolMsg = new ChatMessage(ChatRole.Assistant, toolCalls.HasContent ? toolCalls.Content : null);
 
-                    case AssistantTextGenerated asstMsg:
-                        if (asstMsg.HasContent) {
-                            var msg = new ChatMessage(ChatRole.Assistant, asstMsg.Content);
-                            messages.Add(msg);
-                            lastAssistant = msg;
-                        } else {
-                            // A content-less AssistantTextGenerated signals turn-end without a final
-                            // text response. Clear lastAssistant so the response falls through to the
-                            // empty default rather than wrapping a prior tool-call message.
-                            lastAssistant = null;
-                        }
+                    foreach (var tc in toolCalls.ToolCalls) {
+                        // Use tc.CallId verbatim (even if empty) so it pairs with the
+                        // matching ToolResultReceived.CallId. Per-turn ToChat synthesises
+                        // call-{i} because Turn.ToolCall has no upstream id; canonical
+                        // ToolCallInfo does, so synthesising here would break pairing.
+                        toolMsg.Contents.Add(
+                            new FunctionCallContent(
+                                callId: tc.CallId,
+                                name: tc.ToolName,
+                                arguments: ParseToolArguments(StructToJson(tc.Arguments))
+                            )
+                        );
+                    }
 
-                        break;
+                    messages.Add(toolMsg);
+                    lastAssistant = toolMsg;
 
-                    case AssistantToolCallsGenerated toolCalls:
-                        var toolMsg = new ChatMessage(ChatRole.Assistant, toolCalls.HasContent ? toolCalls.Content : null);
+                    break;
 
-                        foreach (var tc in toolCalls.ToolCalls) {
-                            // Use tc.CallId verbatim (even if empty) so it pairs with the
-                            // matching ToolResultReceived.CallId. Per-turn ToChat synthesises
-                            // call-{i} because Turn.ToolCall has no upstream id; canonical
-                            // ToolCallInfo does, so synthesising here would break pairing.
-                            toolMsg.Contents.Add(
-                                new FunctionCallContent(
-                                    callId: tc.CallId,
-                                    name: tc.ToolName,
-                                    arguments: ParseToolArguments(StructToJson(tc.Arguments))
-                                )
-                            );
-                        }
-
-                        messages.Add(toolMsg);
-                        lastAssistant = toolMsg;
-
-                        break;
-
-                    case ToolResultReceived toolResult:
-                        if (toolResult.HasResult) {
-                            messages.Add(
-                                new(
-                                    ChatRole.Tool,
-                                    [
-                                        new FunctionResultContent(
-                                            callId: toolResult.CallId,
-                                            result: toolResult.Result
-                                        )
-                                    ]
-                                )
-                            );
-                        }
-
-                        break;
-                }
+                case ToolResultReceived result:
+                    var failed = SessionReplay.IsError(result);
+                    if (result.HasResult || failed) {
+                        var content = new FunctionResultContent(result.CallId, result.HasResult ? result.Result : null) {
+                            Exception = failed ? new InvalidOperationException(result.Outcome) : null
+                        };
+                        messages.Add(new ChatMessage(ChatRole.Tool, [content]));
+                    }
+                    break;
             }
-        } catch (StreamNotFoundException) { }
+        }
 
         var response = lastAssistant is null
             ? new ChatResponse(new ChatMessage(ChatRole.Assistant, ""))
@@ -358,7 +342,7 @@ public sealed class EvalRunner(KurrentDBClient client) {
                 )
             );
 
-            if (tc.Result is not null)
+            if (tc.Result is not null || tc.IsError)
                 assistant.Contents.Add(
                     new FunctionResultContent(callId: callId, result: tc.Result) {
                         Exception = tc.IsError ? new InvalidOperationException(tc.Result) : null,
