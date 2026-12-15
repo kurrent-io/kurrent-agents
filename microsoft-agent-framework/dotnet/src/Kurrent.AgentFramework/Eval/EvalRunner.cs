@@ -145,8 +145,8 @@ public sealed class EvalRunner(KurrentDBClient client) {
             sessionId,
             scoredMetrics,
             perMetricAverage,
-            turns.Where(t => t.InputTokens.HasValue).Sum(t => t.InputTokens!.Value),
-            turns.Where(t => t.OutputTokens.HasValue).Sum(t => t.OutputTokens!.Value)
+            turns.Any(t => t.InputTokens.HasValue) ? turns.Sum(t => t.InputTokens) : null,
+            turns.Any(t => t.OutputTokens.HasValue) ? turns.Sum(t => t.OutputTokens) : null
         );
     }
 
@@ -250,8 +250,7 @@ public sealed class EvalRunner(KurrentDBClient client) {
         FlattenSessionAsync(KurrentDBClient client, string sessionId, CancellationToken ct) {
         var          streamName    = StreamNames.AgentSession(sessionId);
         var          messages      = new List<ChatMessage>();
-        long?        inputTokens   = null;
-        long?        outputTokens  = null;
+        var          usage         = new SessionUsage();
         ChatMessage? lastAssistant = null;
 
         try {
@@ -262,6 +261,7 @@ public sealed class EvalRunner(KurrentDBClient client) {
 
                 if (domainEvent is null) continue;
 
+                usage.Observe(resolved, domainEvent, 0);
                 switch (domainEvent) {
                     case UserMessageReceived userMsg:
                         if (userMsg.HasContent)
@@ -280,8 +280,6 @@ public sealed class EvalRunner(KurrentDBClient client) {
                             // empty default rather than wrapping a prior tool-call message.
                             lastAssistant = null;
                         }
-
-                        ReadUsageFromMetadata(resolved, ref inputTokens, ref outputTokens);
 
                         break;
 
@@ -304,7 +302,6 @@ public sealed class EvalRunner(KurrentDBClient client) {
 
                         messages.Add(toolMsg);
                         lastAssistant = toolMsg;
-                        ReadUsageFromMetadata(resolved, ref inputTokens, ref outputTokens);
 
                         break;
 
@@ -332,29 +329,14 @@ public sealed class EvalRunner(KurrentDBClient client) {
             ? new ChatResponse(new ChatMessage(ChatRole.Assistant, ""))
             : new ChatResponse(lastAssistant);
 
-        return (messages, response, inputTokens, outputTokens);
+        var totals = usage.Finish().GetValueOrDefault(0);
+        return (messages, response, totals.Input, totals.Output);
     }
 
     static string? StructToJson(Struct? args) =>
         args is null || args.Fields.Count == 0
             ? null
             : JsonFormatter.Default.Format(args);
-
-    static void ReadUsageFromMetadata(ResolvedEvent resolved, ref long? inputTokens, ref long? outputTokens) {
-        if (resolved.Event.Metadata.Length == 0) return;
-
-        try {
-            var meta = JsonSerializer.Deserialize<JsonElement>(resolved.Event.Metadata.Span);
-
-            if (!meta.TryGetProperty("$usage", out var usage)) return;
-
-            if (usage.TryGetProperty("input_tokens", out var inp) && inp.ValueKind == JsonValueKind.Number)
-                inputTokens = (inputTokens ?? 0) + inp.GetInt64();
-
-            if (usage.TryGetProperty("output_tokens", out var outp) && outp.ValueKind == JsonValueKind.Number)
-                outputTokens = (outputTokens ?? 0) + outp.GetInt64();
-        } catch { }
-    }
 
     static (IList<ChatMessage> Messages, ChatResponse Response) ToChat(Turn turn) {
         var messages = new List<ChatMessage> { new(ChatRole.User, turn.UserInput ?? "") };

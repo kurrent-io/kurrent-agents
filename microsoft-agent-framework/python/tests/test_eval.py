@@ -624,3 +624,55 @@ async def test_llm_judge_normalises_none_inputs_in_prompt() -> None:
     assert seen_prompts, "judge should have been invoked"
     prompt = seen_prompts[0]
     assert "None" not in prompt, prompt
+
+
+async def test_late_usage_follows_the_charged_member_across_turns():
+    from kurrent_agent_schema import TokenUsage, UsageApplied, UsageAttributionTarget
+
+    client = FakeClient()
+    await _seed_session(
+        client, "late", UserMessageReceived(content="first"),
+        AssistantThinkingGenerated(content="reason"), AssistantTextGenerated(content="answer"),
+        UserMessageReceived(content="second"), AssistantTextGenerated(content="ok"),
+        metadata=[None, None, None, None, _usage(10, 5)],
+    )
+    stream = client.streams["AgentSession-late"]
+    anchor, owner = str(stream[1].id), str(stream[2].id)
+    charge = UsageApplied(
+        anchor_event_id=anchor,
+        usage=TokenUsage(input_tokens=10, output_tokens=5),
+        targets=[UsageAttributionTarget(event_id=anchor, is_echo=True),
+                 UsageAttributionTarget(event_id=owner, is_echo=False)],
+    )
+    await _seed_session(client, "late", charge)
+    stream.append(stream[-1])
+    turns = await read_session_turns(client, "late")
+    assert [(t.input_tokens, t.output_tokens) for t in turns] == [(10, 5), (10, 5)]
+
+
+async def test_incomplete_usage_withholds_the_subtotal_until_the_member_arrives(caplog):
+    from kurrent_agent_schema import TokenUsage, UsageApplied, UsageAttributionTarget
+
+    client = FakeClient()
+    await _seed_session(
+        client, "early", UserMessageReceived(content="first"),
+        AssistantThinkingGenerated(content="reason"), AssistantTextGenerated(content="answer"),
+        metadata=[None, {"$usage": {"input_tokens": "8"}}, None],
+    )
+    stream = client.streams["AgentSession-early"]
+    member = stream.pop()
+    await _seed_session(
+        client, "early", UsageApplied(
+            anchor_event_id=str(member.id),
+            usage=TokenUsage(input_tokens=12),
+            targets=[UsageAttributionTarget(event_id=str(member.id), is_echo=False)],
+        ),
+    )
+    turn, = await read_session_turns(client, "early")
+    assert turn.input_tokens is None
+    assert "Incomplete usage attribution" in caplog.text
+
+    stream.append(member)
+    turn, = await read_session_turns(client, "early")
+    assert turn.input_tokens == 20
+    assert turn.output_tokens is None

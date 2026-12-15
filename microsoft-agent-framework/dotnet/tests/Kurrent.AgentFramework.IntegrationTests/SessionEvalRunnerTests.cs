@@ -79,6 +79,63 @@ public class SessionEvalRunnerTests(KurrentDbFixture db) {
     }
 
     [Test]
+    public async Task Unresolved_usage_withholds_the_subtotal_until_the_member_arrives() {
+        await using var client = db.CreateClient();
+        var session = Guid.NewGuid().ToString("N");
+        var owner = Uuid.NewUuid();
+        await SeedSessionAsync(client, session,
+            EventFor(UserMsg("first", "u1", 0)),
+            EventFor(new AssistantThinkingGenerated { Content = "thinking" },
+                new Dictionary<string, object?> { ["$usage"] = new { input_tokens = "8" } }),
+            EventFor(new UsageApplied {
+                AnchorEventId = owner.ToString(),
+                Usage = new() { InputTokens = 12 },
+                Targets = { new UsageAttributionTarget { EventId = owner.ToString(), IsEcho = false } }
+            }));
+
+        var turns = await SessionTurnReader.ReadTurnsAsync(client, session);
+        await Assert.That(turns.Single().InputTokens).IsNull();
+        var result = await new EvalRunner(client).RunSessionAsync(session, "test", "test", new FixedSessionEvaluator(1.0, "Helpfulness"));
+        await Assert.That(result.TotalInputTokens).IsNull();
+
+        await SeedSessionAsync(client, session, EventSerializer.Serialize(AsstText("answer", "a1", 1), owner));
+        turns = await SessionTurnReader.ReadTurnsAsync(client, session);
+        await Assert.That(turns.Single().InputTokens).IsEqualTo(20L);
+        await Assert.That(turns.Single().OutputTokens).IsNull();
+    }
+
+    [Test]
+    public async Task Late_usage_counts_once_on_its_original_turn_and_in_the_session() {
+        await using var client = db.CreateClient();
+        var session = Guid.NewGuid().ToString("N");
+        var anchor = Uuid.NewUuid();
+        var owner = Uuid.NewUuid();
+        var usage = new UsageApplied {
+            AnchorEventId = anchor.ToString(), Usage = new() { InputTokens = 10, OutputTokens = 5 },
+            Targets = {
+                new UsageAttributionTarget { EventId = anchor.ToString(), IsEcho = true },
+                new UsageAttributionTarget { EventId = owner.ToString(), IsEcho = false }
+            }
+        };
+        var charge = EventFor(usage);
+        await SeedSessionAsync(client, session,
+            EventFor(UserMsg("first", "u1", 0)),
+            EventSerializer.Serialize(new AssistantThinkingGenerated { Content = "thinking" }, anchor),
+            EventSerializer.Serialize(AsstText("answer", "a1", 1), owner),
+            EventFor(UserMsg("second", "u2", 2)),
+            EventFor(AsstText("ok", "a2", 3), new Dictionary<string, object?> { ["$usage"] = new { input_tokens = 10, output_tokens = 5 } }),
+            charge, charge);
+
+        var turns = await SessionTurnReader.ReadTurnsAsync(client, session);
+        await Assert.That(turns[0].InputTokens).IsEqualTo(10L);
+        await Assert.That(turns[0].OutputTokens).IsEqualTo(5L);
+        await Assert.That(turns[1].InputTokens).IsEqualTo(10L);
+        var result = await new EvalRunner(client).RunSessionAsync(session, "test", "test", new FixedSessionEvaluator(1.0, "Helpfulness"));
+        await Assert.That(result.TotalInputTokens).IsEqualTo(20L);
+        await Assert.That(result.TotalOutputTokens).IsEqualTo(10L);
+    }
+
+    [Test]
     public async Task RunSessionAsync_EmptySession_AppendsStartedAndCompletedNoSessionScored() {
         await using var client    = db.CreateClient();
         var             sessionId = Guid.NewGuid().ToString("N");

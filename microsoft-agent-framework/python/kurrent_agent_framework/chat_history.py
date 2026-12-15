@@ -95,8 +95,8 @@ class KurrentDBHistoryProvider(HistoryProvider):
         stream = agent_session_stream(session_id)
         messages: list[Message] = []
         groups: list[list[ProtoMessage]] = []
-        by_message_id: dict[str, int] = {}
-        issued_by_request_id: dict[str, InterruptIssued] = {}
+        by_message_id: dict[tuple[str, str], int] = {}
+        issued_by_request_id: dict[tuple[str, str], InterruptIssued] = {}
 
         try:
             response = await self._client.read_stream(stream)
@@ -123,15 +123,16 @@ class KurrentDBHistoryProvider(HistoryProvider):
                     continue
 
                 if isinstance(event, InterruptIssued):
-                    issued_by_request_id[event.request_id] = event
+                    issued_by_request_id[event.agent_id, event.request_id] = event
 
+                agent = event.agent_id if isinstance(event, (InterruptIssued, InterruptResolved)) else ""
                 key = _grouping_key(event)
-                if key and key in by_message_id:
-                    groups[by_message_id[key]].append(event)
+                if key and (agent, key) in by_message_id:
+                    groups[by_message_id[agent, key]].append(event)
                 else:
                     groups.append([event])
                     if key:
-                        by_message_id[key] = len(groups) - 1
+                        by_message_id[agent, key] = len(groups) - 1
         except NotFoundError:
             # First interaction — no history yet.
             pass
@@ -331,7 +332,7 @@ def _determine_role(events: Sequence[ProtoMessage]) -> str | None:
 
 def _merge_events_into_message(
     events: Sequence[ProtoMessage],
-    issued_by_request_id: dict[str, InterruptIssued],
+    issued_by_request_id: dict[tuple[str, str], InterruptIssued],
 ) -> Message | None:
     """Build a single ``Message`` from a group of canonical events sharing
     a ``message_id``. Returns None when the group has no chat-shaped events.
@@ -401,10 +402,7 @@ def _merge_events_into_message(
 def _build_approval_request_content(ii: InterruptIssued) -> Content:
     """Reconstruct a ``function_approval_request`` Content block from an
     ``InterruptIssued`` event."""
-    call_id, name, arguments = _read_proposed_call(
-        ii.extensions, fallback_call_id=ii.request_id,
-        fallback_name=ii.tool_name if ii.HasField("tool_name") else None,
-    )
+    call_id, name, arguments = _read_proposed_call(ii)
     pair_id = _read_approval_pair_id(ii.extensions) or ii.request_id
     return Content.from_function_approval_request(
         id=pair_id,
@@ -414,17 +412,14 @@ def _build_approval_request_content(ii: InterruptIssued) -> Content:
 
 def _build_approval_response_content(
     ir: InterruptResolved,
-    issued_by_request_id: dict[str, InterruptIssued],
+    issued_by_request_id: dict[tuple[str, str], InterruptIssued],
 ) -> Content | None:
     """Reconstruct a ``function_approval_response`` Content block from an
     ``InterruptResolved`` event, looking up the matching ``InterruptIssued``
     for proposed-call details when available."""
-    matched = issued_by_request_id.get(ir.request_id)
+    matched = issued_by_request_id.get((ir.agent_id, ir.request_id))
     if matched is not None:
-        call_id, name, arguments = _read_proposed_call(
-            matched.extensions, fallback_call_id=matched.request_id,
-            fallback_name=matched.tool_name if matched.HasField("tool_name") else None,
-        )
+        call_id, name, arguments = _read_proposed_call(matched)
     else:
         call_id, name, arguments, found = _read_proposed_call_explicit(
             ir.extensions, fallback_call_id=ir.request_id, fallback_name=None,
@@ -437,25 +432,25 @@ def _build_approval_response_content(
             )
             return None
 
-    pair_id = _read_approval_pair_id(ir.extensions) or ir.request_id
+    if ir.HasField("updated_arguments"):
+        arguments = MessageToDict(ir.updated_arguments)
+    pair_id = _read_approval_pair_id(ir.extensions)
+    if not pair_id and matched is not None:
+        pair_id = _read_approval_pair_id(matched.extensions)
     return Content.from_function_approval_response(
-        approved=ir.outcome == "allow",
-        id=pair_id,
+        approved=ir.outcome in {"allow", "allow_once", "allow_always"},
+        id=pair_id or ir.request_id,
         function_call=Content(type="function_call", call_id=call_id, name=name or "", arguments=arguments),
     )
 
 
-def _read_proposed_call(
-    extensions: Any,
-    *,
-    fallback_call_id: str,
-    fallback_name: str | None,
-) -> tuple[str, str | None, dict[str, Any] | None]:
-    """Read the proposed_call sub-struct, returning fallbacks when absent."""
-    call_id, name, arguments, _found = _read_proposed_call_explicit(
-        extensions, fallback_call_id=fallback_call_id, fallback_name=fallback_name,
+def _read_proposed_call(request: InterruptIssued) -> tuple[str, str | None, dict[str, Any] | None]:
+    call_id, name, arguments, _ = _read_proposed_call_explicit(
+        request.extensions, fallback_call_id=request.request_id, fallback_name=None,
     )
-    return call_id, name, arguments
+    if request.HasField("proposed_arguments"):
+        arguments = MessageToDict(request.proposed_arguments)
+    return request.call_id or call_id, request.tool_name or name, arguments
 
 
 def _extract_arguments(proposed: dict[str, Any]) -> dict[str, Any] | None:

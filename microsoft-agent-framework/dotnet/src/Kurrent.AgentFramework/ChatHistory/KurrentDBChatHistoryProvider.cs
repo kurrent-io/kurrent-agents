@@ -49,8 +49,8 @@ public sealed class KurrentDBChatHistoryProvider(
         var maxIndex = -1;
 
         var groups        = new List<List<object>>();
-        var byMessageId   = new Dictionary<string, int>();
-        var issuedByReqId = new Dictionary<string, InterruptIssued>();
+        var byMessageId   = new Dictionary<(string Agent, string Message), int>();
+        var issuedByReqId = new Dictionary<(string Agent, string Request), InterruptIssued>();
 
         try {
             var result = client.ReadStreamAsync(
@@ -70,15 +70,20 @@ public sealed class KurrentDBChatHistoryProvider(
                 var idx                      = GetMessageIndex(domainEvent);
                 if (idx > maxIndex) maxIndex = idx;
 
-                if (domainEvent is InterruptIssued ii) issuedByReqId[ii.RequestId] = ii;
+                if (domainEvent is InterruptIssued ii) issuedByReqId[(ii.AgentId, ii.RequestId)] = ii;
 
+                var agent = domainEvent switch {
+                    InterruptIssued issued => issued.AgentId,
+                    InterruptResolved resolved => resolved.AgentId,
+                    _ => string.Empty
+                };
                 var key = GetGroupingKey(domainEvent);
 
-                if (key != null && byMessageId.TryGetValue(key, out var gi)) {
+                if (key != null && byMessageId.TryGetValue((agent, key), out var gi)) {
                     groups[gi].Add(domainEvent);
                 } else {
                     groups.Add([domainEvent]);
-                    if (key is not null) byMessageId[key] = groups.Count - 1;
+                    if (key is not null) byMessageId[(agent, key)] = groups.Count - 1;
                 }
             }
         } catch (StreamNotFoundException) {
@@ -86,7 +91,7 @@ public sealed class KurrentDBChatHistoryProvider(
         }
 
         foreach (var group in groups) {
-            if (ChatMessageConverter.MergeIntoChatMessage(group, issuedByReqId) is { } chatMessage) {
+            if (ChatMessageConverter.MergeScoped(group, issuedByReqId) is { } chatMessage) {
                 messages.Add(chatMessage);
             }
         }

@@ -8,6 +8,27 @@ public class ChatMessageConverterApprovalTests {
     static readonly DateTimeOffset Ts = new(2026, 4, 29, 12, 0, 0, TimeSpan.Zero);
 
     [Test]
+    public async Task Scoped_approval_preserves_the_proposal_and_an_explicit_empty_edit() {
+        var child = new InterruptIssued {
+            AgentId = "child", RequestId = "r", CallId = "c", Kind = "approval", ToolName = "send",
+            ProposedArguments = new() { Fields = { ["to"] = Google.Protobuf.WellKnownTypes.Value.ForString("original") } }
+        };
+        var root = new InterruptIssued { RequestId = "r", Kind = "approval", ToolName = "other" };
+        var reply = new InterruptResolved { RequestId = "r", AgentId = "child", Outcome = "allow_once", UpdatedArguments = new() };
+        var index = new[] { child, root }.ToDictionary(x => (x.AgentId, x.RequestId));
+
+        var answer = ChatMessageConverter.MergeScoped([reply], index)!.Contents.OfType<ToolApprovalResponseContent>().Single();
+        var request = ChatMessageConverter.MergeScoped([child], index)!.Contents.OfType<ToolApprovalRequestContent>().Single();
+        var call = (FunctionCallContent)answer.ToolCall;
+        await Assert.That(answer.Approved).IsTrue();
+        await Assert.That(call.CallId).IsEqualTo("c");
+        await Assert.That(call.Name).IsEqualTo("send");
+        await Assert.That(call.Arguments).IsNotNull();
+        await Assert.That(call.Arguments!.Count).IsEqualTo(0);
+        await Assert.That(((FunctionCallContent)request.ToolCall).Arguments!["to"]?.ToString()).IsEqualTo("original");
+    }
+
+    [Test]
     public async Task BuildApprovalPrompt_SimpleArgs_RendersArgpacked() {
         var fc = new FunctionCallContent(
             "call-1",

@@ -34,6 +34,7 @@ from kurrent_agent_schema import (
     EvalRunStarted,
     ToolResultReceived,
     TurnScored,
+    UsageApplied,
     UserMessageReceived,
     agent_session_stream,
     eval_run_stream,
@@ -114,6 +115,8 @@ async def read_session_turns(
     """
     stream = agent_session_stream(session_id)
     turns: list[Turn] = []
+    members: dict[str, int] = {}
+    charges: dict[uuid.UUID, UsageApplied] = {}
 
     turn_open = False
     current_input: str | None = None
@@ -162,6 +165,14 @@ async def read_session_turns(
             if event is None:
                 continue
 
+            if isinstance(event, UsageApplied):
+                if charges.setdefault(recorded.id, event) != event:
+                    raise ValueError("Conflicting usage attribution for one event ID")
+                continue
+            if isinstance(event, (AssistantThinkingGenerated, AssistantTextGenerated, AssistantToolCallsGenerated)):
+                members[str(recorded.id)] = turn_index
+                input_tokens, output_tokens = _accumulate_usage(recorded, input_tokens, output_tokens)
+
             if isinstance(event, UserMessageReceived):
                 # ``UserMessageReceived.content`` is ``str | None``; a null user
                 # message still opens a turn boundary, so track openness with
@@ -181,30 +192,41 @@ async def read_session_turns(
                     )
                     for tc in event.tool_calls
                 )
-                input_tokens, output_tokens = _accumulate_usage(
-                    recorded, input_tokens, output_tokens
-                )
             elif isinstance(event, ToolResultReceived):
                 _attach_tool_result(current_tools, event)
             elif isinstance(event, AssistantTextGenerated):
                 current_output = event.content if event.HasField("content") else None
-                input_tokens, output_tokens = _accumulate_usage(
-                    recorded, input_tokens, output_tokens
-                )
-            elif isinstance(event, AssistantThinkingGenerated):
-                # Schema v2 §3.4: ``$usage`` rides on every assistant event,
-                # including thinking. The thinking content stays off the
-                # ``Turn`` (it isn't part of the user-visible exchange) but
-                # its token usage must contribute to per-turn totals.
-                input_tokens, output_tokens = _accumulate_usage(
-                    recorded, input_tokens, output_tokens
-                )
     except NotFoundError:
         return turns
 
     if turn_open:
         flush()
 
+    # Attribution can arrive on either side of its owner, even after another turn starts.
+    for charge in charges.values():
+        targets = {target.event_id for target in charge.targets}
+        owners = [target.event_id for target in charge.targets if not target.is_echo]
+        if (
+            not charge.HasField("usage")
+            or len(owners) != 1
+            or any(not target.HasField("is_echo") for target in charge.targets)
+            or len(targets) != len(charge.targets)
+            or charge.anchor_event_id not in targets
+            or not targets.issubset(members)
+            or members[owners[0]] >= len(turns)
+        ):
+            logger.warning("Incomplete usage attribution in %s, withholding token totals", stream)
+            return [replace(turn, input_tokens=None, output_tokens=None) for turn in turns]
+        index = members[owners[0]]
+        turn = turns[index]
+        usage = charge.usage
+        turns[index] = replace(
+            turn,
+            input_tokens=(turn.input_tokens or 0) + usage.input_tokens
+            if usage.HasField("input_tokens") else turn.input_tokens,
+            output_tokens=(turn.output_tokens or 0) + usage.output_tokens
+            if usage.HasField("output_tokens") else turn.output_tokens,
+        )
     return turns
 
 
@@ -246,13 +268,15 @@ def _accumulate_usage(
     usage = md.get("$usage")
     if not isinstance(usage, dict):
         return input_tokens, output_tokens
-    inp = usage.get("input_tokens")
-    outp = usage.get("output_tokens")
-    if isinstance(inp, int):
-        input_tokens = (input_tokens or 0) + inp
-    if isinstance(outp, int):
-        output_tokens = (output_tokens or 0) + outp
-    return input_tokens, output_tokens
+
+    def add(total: int | None, value: Any) -> int | None:
+        if isinstance(value, str) and len(value) <= 19 and value.isdecimal():
+            value = int(value)
+        if isinstance(value, int) and not isinstance(value, bool):
+            return (total or 0) + value
+        return total
+
+    return add(input_tokens, usage.get("input_tokens")), add(output_tokens, usage.get("output_tokens"))
 
 
 def _sum_optional(values: Iterable[int | None]) -> int | None:

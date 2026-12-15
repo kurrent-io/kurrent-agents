@@ -448,7 +448,7 @@ def test_merge_events_assistant_text_and_interrupt_rebuilds_contents():
     events = list(_message_to_events(original, message_index=0, timestamp=datetime.now(UTC)))
     from kurrent_agent_schema import InterruptIssued as _InterruptIssued
     issued_by_request_id = {
-        e.request_id: e for e in events if isinstance(e, _InterruptIssued)
+        (e.agent_id, e.request_id): e for e in events if isinstance(e, _InterruptIssued)
     }
 
     rebuilt = _merge_events_into_message(events, issued_by_request_id)
@@ -715,3 +715,34 @@ def test_message_to_events_approval_with_empty_args_round_trips():
     fc = approval.function_call
     # The empty dict round-trips as an empty dict, not None.
     assert fc.arguments == {}
+
+
+@pytest.mark.parametrize("replacement", [{}, {"to": "edited"}, None])
+async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replacement):
+    from kurrent_agent_schema import InterruptIssued, InterruptResolved
+
+    from kurrent_agent_framework import serialization
+
+    client = FakeClient()
+    first = InterruptIssued(
+        request_id="r", agent_id="child", kind="approval", tool_name="send", call_id="c",
+        proposed_arguments={"to": "original"}, message_id="ask",
+    )
+    other = InterruptIssued(request_id="r", kind="approval", tool_name="other", message_id="ask")
+    decision = InterruptResolved(request_id="r", agent_id="child", outcome="allow_once")
+    if replacement is not None:
+        decision.updated_arguments.SetInParent()
+        decision.updated_arguments.update(replacement)
+    await client.append_to_stream(
+        stream_name="AgentSession-scoped", current_version=None,
+        events=[serialization.serialize(event) for event in (first, other, decision)],
+    )
+
+    messages = await KurrentDBHistoryProvider(client).get_messages("scoped")
+    assert len(messages) == 3
+    request, _, response = [message.contents[0] for message in messages]
+    assert request.function_call.arguments == {"to": "original"}
+    assert response.approved is True
+    assert response.function_call.call_id == "c"
+    assert response.function_call.name == "send"
+    assert response.function_call.arguments == ({"to": "original"} if replacement is None else replacement)

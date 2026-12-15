@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
 using Kurrent.Agent.Schema;
@@ -20,9 +19,8 @@ public static class SessionTurnReader {
         string? currentInput  = null;
         string? currentOutput = null;
         var     currentTools  = new List<ToolCall>();
-        long?   inputTokens   = null;
-        long?   outputTokens  = null;
-        var     turnIndex     = 0;
+        var     usage         = new SessionUsage();
+        var     turnOpen      = false;
 
         try {
             var events = client.ReadStreamAsync(Direction.Forwards, streamName, StreamPosition.Start, cancellationToken: ct);
@@ -32,17 +30,16 @@ public static class SessionTurnReader {
 
                 if (domainEvent is null) continue;
 
+                usage.Observe(resolved, domainEvent, turns.Count);
                 switch (domainEvent) {
                     case UserMessageReceived userMsg:
-                        // If we have a pending turn, flush it
-                        if (currentInput is not null) {
-                            turns.Add(new Turn(turnIndex++, currentInput, currentOutput, currentTools.ToList(), inputTokens, outputTokens));
+                        if (turnOpen) {
+                            turns.Add(new Turn(turns.Count, currentInput, currentOutput, currentTools.ToList(), null, null));
                             currentOutput = null;
                             currentTools.Clear();
-                            inputTokens  = null;
-                            outputTokens = null;
                         }
 
+                        turnOpen = true;
                         currentInput = userMsg.HasContent ? userMsg.Content : null;
 
                         break;
@@ -57,8 +54,6 @@ public static class SessionTurnReader {
                                 )
                             )
                         );
-
-                        ReadUsageFromMetadata(resolved, ref inputTokens, ref outputTokens);
 
                         break;
 
@@ -76,17 +71,20 @@ public static class SessionTurnReader {
 
                     case AssistantTextGenerated assistantMsg:
                         currentOutput = assistantMsg.HasContent ? assistantMsg.Content : null;
-                        ReadUsageFromMetadata(resolved, ref inputTokens, ref outputTokens);
 
                         break;
                 }
             }
 
-            // Flush last turn
-            if (currentInput is not null) {
-                turns.Add(new Turn(turnIndex, currentInput, currentOutput, currentTools.ToList(), inputTokens, outputTokens));
+            if (turnOpen) {
+                turns.Add(new Turn(turns.Count, currentInput, currentOutput, currentTools.ToList(), null, null));
             }
         } catch (StreamNotFoundException) { }
+
+        if (turns.Count == 0) return turns;
+        foreach (var (index, totals) in usage.Finish()) {
+            turns[index] = turns[index] with { InputTokens = totals.Input, OutputTokens = totals.Output };
+        }
 
         return turns;
     }
@@ -95,20 +93,4 @@ public static class SessionTurnReader {
         args is null || args.Fields.Count == 0
             ? null
             : JsonFormatter.Default.Format(args);
-
-    static void ReadUsageFromMetadata(ResolvedEvent resolved, ref long? inputTokens, ref long? outputTokens) {
-        if (resolved.Event.Metadata.Length == 0) return;
-
-        try {
-            var meta = JsonSerializer.Deserialize<JsonElement>(resolved.Event.Metadata.Span);
-
-            if (!meta.TryGetProperty("$usage", out var usage)) return;
-
-            if (usage.TryGetProperty("input_tokens", out var inp) && inp.ValueKind == JsonValueKind.Number)
-                inputTokens = (inputTokens ?? 0) + inp.GetInt64();
-
-            if (usage.TryGetProperty("output_tokens", out var outp) && outp.ValueKind == JsonValueKind.Number)
-                outputTokens = (outputTokens ?? 0) + outp.GetInt64();
-        } catch { }
-    }
 }

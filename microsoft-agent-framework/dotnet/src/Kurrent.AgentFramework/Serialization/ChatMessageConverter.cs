@@ -157,7 +157,17 @@ public static class ChatMessageConverter {
     public static ChatMessage? MergeIntoChatMessage(
             IReadOnlyList<object>                        events,
             IReadOnlyDictionary<string, InterruptIssued> issuedByRequestId
-        ) {
+        ) => Merge(events, response =>
+            issuedByRequestId.TryGetValue(response.RequestId, out var request) && request.AgentId == response.AgentId
+                ? request
+                : null);
+
+    internal static ChatMessage? MergeScoped(
+            IReadOnlyList<object> events,
+            IReadOnlyDictionary<(string Agent, string Request), InterruptIssued> issued
+        ) => Merge(events, response => issued.GetValueOrDefault((response.AgentId, response.RequestId)));
+
+    static ChatMessage? Merge(IReadOnlyList<object> events, Func<InterruptResolved, InterruptIssued?> findRequest) {
         if (events.Count == 0) return null;
 
         var role = DetermineRole(events);
@@ -216,7 +226,7 @@ public static class ChatMessageConverter {
                     break;
 
                 case InterruptResolved ir:
-                    if (BuildApprovalResponseContent(ir, issuedByRequestId) is { } far) contents.Add(far);
+                    if (BuildApprovalResponseContent(ir, findRequest(ir)) is { } far) contents.Add(far);
                     msgId ??= ir.HasMessageId ? ir.MessageId : null;
 
                     break;
@@ -251,7 +261,7 @@ public static class ChatMessageConverter {
     }
 
     static ToolApprovalRequestContent BuildApprovalRequestContent(InterruptIssued ii) {
-        var (fcCallId, fcName, fcArgs) = ReadProposedCall(ii.Extensions, ii.RequestId, ii.HasToolName ? ii.ToolName : null);
+        var (fcCallId, fcName, fcArgs) = ReadProposedCall(ii);
         var fc     = new FunctionCallContent(fcCallId, fcName ?? "", fcArgs);
         var pairId = ReadApprovalPairId(ii.Extensions) ?? ii.RequestId;
 
@@ -259,15 +269,14 @@ public static class ChatMessageConverter {
     }
 
     static ToolApprovalResponseContent? BuildApprovalResponseContent(
-            InterruptResolved                            ir,
-            IReadOnlyDictionary<string, InterruptIssued> issuedByRequestId
+            InterruptResolved ir, InterruptIssued? request
         ) {
         string?                       toolName;
         string                        callId;
         IDictionary<string, object?>? args;
 
-        if (issuedByRequestId.TryGetValue(ir.RequestId, out var ii)) {
-            (callId, toolName, args) = ReadProposedCall(ii.Extensions, ii.RequestId, ii.HasToolName ? ii.ToolName : null);
+        if (request is not null) {
+            (callId, toolName, args) = ReadProposedCall(request);
         } else if (TryReadProposedCall(ir.Extensions, ir.RequestId, out var c, out var n, out var a)) {
             callId   = c;
             toolName = n;
@@ -277,23 +286,20 @@ public static class ChatMessageConverter {
             return null;
         }
 
-        var fc     = new FunctionCallContent(callId, toolName ?? "", args);
-        var pairId = ReadApprovalPairId(ir.Extensions) ?? ir.RequestId;
-        var resp   = new ToolApprovalResponseContent(pairId, ir.Outcome == "allow", fc);
+        if (ir.UpdatedArguments is not null) args = StructToArguments(ir.UpdatedArguments) ?? new Dictionary<string, object?>();
+        var fc = new FunctionCallContent(callId, toolName ?? "", args);
+        var pairId = ReadApprovalPairId(ir.Extensions) ?? (request is null ? null : ReadApprovalPairId(request.Extensions)) ?? ir.RequestId;
+        var resp = new ToolApprovalResponseContent(pairId, ir.Outcome is "allow" or "allow_once" or "allow_always", fc);
 
         if (ir.HasResponse) resp.Reason = ir.Response;
 
         return resp;
     }
 
-    static (string CallId, string? Name, IDictionary<string, object?>? Args) ReadProposedCall(
-            MapField<string, Struct> extensions,
-            string                   fallbackCallId,
-            string?                  fallbackName
-        ) {
-        return TryReadProposedCall(extensions, fallbackCallId, out var c, out var n, out var a)
-            ? (c, n, a)
-            : (fallbackCallId, fallbackName, null);
+    static (string CallId, string? Name, IDictionary<string, object?>? Args) ReadProposedCall(InterruptIssued request) {
+        TryReadProposedCall(request.Extensions, request.RequestId, out var id, out var name, out var args);
+        if (request.ProposedArguments is not null) args = StructToArguments(request.ProposedArguments) ?? new Dictionary<string, object?>();
+        return (request.HasCallId ? request.CallId : id, request.HasToolName ? request.ToolName : name, args);
     }
 
     static bool TryReadProposedCall(
