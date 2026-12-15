@@ -57,7 +57,7 @@ A daemon can start a harness before it knows the session ID. `AgentRun-{agent_id
 
 **Proposed for kcap.** A deployment chooses how long to retain completed runs. The root `AgentSession` must answer what was proposed, who answered, when and with what outcome, to the extent captured. It must do so without looking up a run, a hosted input record or an active broker. Keep the proposal, answer and attribution together in session history (§3.3). A run may carry a reference for live delivery and recovery.
 
-Child conversations still live in `AgentSubsession` (§3.5). A full conversation reader follows those links. The root carries the decision evidence even for a child so an audit never depends on runtime retention. See §9 for the conditions on pruning old data.
+For a nested `AgentSubsession`, the enclosing root also carries its decision evidence. A separately recorded session retains its own `AgentSession` when a link to a parent is discovered later (§3.5). A reader auditing several linked sessions follows their durable links. No audit requires runtime retention. See §9 for the conditions on pruning old data.
 
 ### 2.4 Identifier conventions for stream names
 
@@ -213,7 +213,7 @@ Apply redaction and size limits before storing either side. An absent field may 
 
 #### 3.3.3 Proposed for kcap · live delivery
 
-1. Bind the live request to an authorised session and run independently of transcript progress. Persist `InterruptIssued` in the root when the request is accepted. Include enough evidence to present it before any transcript arrives. For child requests, append each fact atomically to root and child with the same logical identity.
+1. Bind the live request to an authorised session and run independently of transcript progress. Persist `InterruptIssued` in the root when the request is accepted. Include enough evidence to present it before any transcript arrives. For a nested subsession, append each fact atomically to its root and child with the same logical identity. A separately recorded session always uses its own root.
 2. Deliver the prompt through the live control path. Accept one resolution for that request and incarnation. Persist it in session history before acknowledging the decision and make retries idempotent. Reject conflicting or stale answers. An optional run record tracks delivery. Use the same request identity on redelivery so a lost reply cannot authorise a second execution.
 3. Reconcile transcript observations with the live pair by stable identity. If the harness supplies two unrelated IDs, record the mapping when both are known. Preserve unmatched evidence without inventing a link or opening another prompt. A transcript-only import can record historical requests and outcomes with their actual provenance. Imported evidence cannot replace a decision attested by the live handler.
 
@@ -319,7 +319,7 @@ Keep the original `result`. A failed command can still have changed a file. Neve
 
 ### 3.5 Subagents (new)
 
-Subagent transcripts live in their own streams, `AgentSubsession-{parent_session_id}-{agent_id}`. The parent session records subagent lifecycle.
+A subagent recorded within its parent's session has its own `AgentSubsession-{parent_session_id}-{agent_id}` stream. Its parent records the subagent lifecycle.
 
 **`SubagentStarted`** (written **atomically to BOTH** the parent `AgentSession-` stream and the `AgentSubsession-` stream via `multi_append`)
 
@@ -345,6 +345,8 @@ The dual-stream write lets a reader landing on the subsession stream learn its l
 Subagent streams carry the full canonical vocabulary (`UserMessageReceived`, `AssistantTextGenerated`, ...). They do **not** carry their own `SessionStarted` / `SessionEnded` — the parent's `SubagentStarted` / `SubagentCompleted` events fulfil that role.
 
 The v1 `AgentSession-{id}__{normalised_subpath}` convention is deprecated. When reading both root and child, count a shared lifecycle or mirrored interrupt once.
+
+**Proposed for kcap.** Some harnesses start a worker as an independent session and reveal the parent later. Keep its original `AgentSession`, lifecycle, event IDs, call scope and usage attribution. Record the relationship durably and idempotently so a reader can traverse it after runtime pruning. Apply each session's access rules on traversal. The link changes presentation only. It neither identifies a spawning tool call nor provides a result. Never reparent stored events or pair a worker's response with an identically named call in another session.
 
 ### 3.6 Usage
 
@@ -683,6 +685,6 @@ Consider a tool call `c7` whose transcript upload is delayed. The server receive
 Test the same history with the call first, a lost acknowledgement, duplicate transcript observations, and a replay after runtime records are removed from a test copy. The audit must agree in every case and replay must cause no live action. Also check the following cases.
 
 * Deny a request without a subsequent call. Edit arguments before approval. Record a multi-select answer, an unknown local actor and a timeout. Each decision must be intelligible from the root session alone.
-* Reuse a call ID in another child and create two ambiguous open calls within one source. Keep their histories separate. Reading root and child together must never double-count a decision.
+* Reuse a call ID in another child and create two ambiguous open calls within one source. Keep their histories separate. Reading root and child together must never double-count a decision. Link an independently recorded worker after its first tool use and confirm that the link changes neither the row identity nor the decision history.
 * Deliver progress before a final result, then a late amendment. Replay across different recording and network boundaries. Outcomes, attribution and totals must agree.
 * Resume while the previous run still has unsent events. Its late end cannot terminate the resumed run. A stale answer cannot resolve a new request.
