@@ -79,6 +79,51 @@ public class SessionEvalRunnerTests(KurrentDbFixture db) {
     }
 
     [Test]
+    public async Task Leading_call_keeps_a_bodyless_terminal_result_and_partial_amendments() {
+        await using var client = db.CreateClient();
+        var session = Guid.NewGuid().ToString("N");
+        var id = Uuid.NewUuid();
+        var amendment = new ToolResultAmended { TargetEventId = id.ToString(), Details = new() { ExitCode = 0 } };
+        amendment.Extensions["sample"] = Struct.Parser.ParseJson("""{"new":true}""");
+        var original = new ToolResultReceived { CallId = "a", Details = new() { DurationMs = 20 } };
+        original.Extensions["sample"] = Struct.Parser.ParseJson("""{"old":true}""");
+        await SeedSessionAsync(client, session,
+            EventFor(new AssistantToolCallsGenerated { ToolCalls = { new ToolCallInfo { CallId = "a", ToolName = "ping" } } }),
+            EventFor(amendment),
+            EventSerializer.Serialize(original, id),
+            EventFor(UserMsg("next", "u", 2)),
+            EventFor(new ToolResultAmended { TargetEventId = id.ToString(), Outcome = "succeeded" }));
+
+        var turns = await SessionTurnReader.ReadTurnsAsync(client, session);
+        var call = turns.Single().ToolCalls.Single();
+        await Assert.That(call.HasResult).IsTrue();
+        await Assert.That(call.Result).IsNull();
+        await Assert.That(call.TerminalResult!.Details.DurationMs).IsEqualTo(20u);
+        await Assert.That(call.TerminalResult!.Details.HasExitCode).IsTrue();
+        await Assert.That(call.TerminalResult!.Extensions["sample"].Fields.ContainsKey("old")).IsFalse();
+        var evaluator = new FixedSessionEvaluator(1.0, "Helpfulness");
+        await new EvalRunner(client).RunSessionAsync(session, "test", "test", evaluator);
+        var content = evaluator.LastMessages!.SelectMany(m => m.Contents).OfType<FunctionResultContent>().Single();
+        await Assert.That(content.Result).IsNull();
+        await Assert.That(content.Exception).IsNull();
+    }
+
+    [Test]
+    public async Task Ambiguous_early_results_do_not_settle_a_reused_call() {
+        await using var client = db.CreateClient();
+        var session = Guid.NewGuid().ToString("N");
+        var calls = new AssistantToolCallsGenerated { ToolCalls = { new ToolCallInfo { CallId = "x", ToolName = "ping" } } };
+        await SeedSessionAsync(client, session, EventFor(UserMsg("hi", "u", 0)),
+            EventFor(new ToolResultReceived { CallId = "x", Result = "one" }),
+            EventFor(new ToolResultReceived { CallId = "x", Result = "two" }),
+            EventFor(calls), EventFor(calls),
+            EventFor(new ToolResultReceived { CallId = "x", Result = "three" }));
+        var turns = await SessionTurnReader.ReadTurnsAsync(client, session);
+        await Assert.That(turns.Single().ToolCalls.Count).IsEqualTo(2);
+        await Assert.That(turns.Single().ToolCalls.Any(t => t.HasResult)).IsFalse();
+    }
+
+    [Test]
     public async Task Retried_members_keep_their_turn_and_amendments_apply_to_the_original_result() {
         await using var client = db.CreateClient();
         var session = Guid.NewGuid().ToString("N");

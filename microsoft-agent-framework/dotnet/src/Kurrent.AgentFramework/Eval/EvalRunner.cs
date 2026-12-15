@@ -298,13 +298,10 @@ public sealed class EvalRunner(KurrentDBClient client) {
                     break;
 
                 case ToolResultReceived result:
-                    var failed = SessionReplay.IsError(result);
-                    if (result.HasResult || failed) {
-                        var content = new FunctionResultContent(result.CallId, result.HasResult ? result.Result : null) {
-                            Exception = failed ? new InvalidOperationException(result.Outcome) : null
-                        };
-                        messages.Add(new ChatMessage(ChatRole.Tool, [content]));
-                    }
+                    var content = new FunctionResultContent(result.CallId, result.HasResult ? result.Result : null) {
+                        Exception = SessionReplay.IsError(result) ? new InvalidOperationException(result.Outcome) : null
+                    };
+                    messages.Add(new ChatMessage(ChatRole.Tool, [content]));
                     break;
             }
         }
@@ -342,7 +339,7 @@ public sealed class EvalRunner(KurrentDBClient client) {
                 )
             );
 
-            if (tc.Result is not null || tc.IsError)
+            if (tc.HasResult)
                 assistant.Contents.Add(
                     new FunctionResultContent(callId: callId, result: tc.Result) {
                         Exception = tc.IsError ? new InvalidOperationException(tc.Result) : null,

@@ -17,7 +17,7 @@ public static class SessionTurnReader {
         foreach (var evt in history) {
             switch (evt) {
                 case UserMessageReceived user:
-                    tools = [];
+                    if (turns.Count > 0) tools = [];
                     turns.Add(new Turn(turns.Count, user.HasContent ? user.Content : null, null, tools, null, null));
                     break;
                 case AssistantToolCallsGenerated calls:
@@ -27,6 +27,7 @@ public static class SessionTurnReader {
                         if (call.CallId.Length == 0) continue;
                         if (early.Remove(call.CallId, out var result)) {
                             if (result is not null) Attach(slot, result);
+                            else open[call.CallId] = null;
                         } else if (!open.TryAdd(call.CallId, slot)) {
                             open[call.CallId] = null;
                         }
@@ -59,7 +60,8 @@ public static class SessionTurnReader {
         var (calls, index) = slot;
         calls[index] = calls[index] with {
             Result = result.HasResult ? result.Result : null,
-            IsError = SessionReplay.IsError(result)
+            IsError = SessionReplay.IsError(result),
+            TerminalResult = result
         };
     }
 

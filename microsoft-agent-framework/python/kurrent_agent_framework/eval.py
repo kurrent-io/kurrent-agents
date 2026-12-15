@@ -19,7 +19,7 @@ import json
 import logging
 import uuid
 from collections.abc import Awaitable, Callable, Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any, cast
 
@@ -63,6 +63,11 @@ class ToolCall:
     result: str | None
     is_error: bool
     call_id: str | None = None
+    terminal_result: ToolResultReceived | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def has_result(self) -> bool:
+        return self.terminal_result is not None or self.result is not None or self.is_error
 
 
 @dataclass(frozen=True)
@@ -118,7 +123,7 @@ async def read_session_turns(
     turns: list[Turn] = []
     seen: set[uuid.UUID] = set()
     results: dict[str, ToolResultReceived] = {}
-    amendments: dict[str, str] = {}
+    amendments: list[ToolResultAmended] = []
     open_calls: dict[str, tuple[int, int] | None] = {}
     early: dict[str, str | None] = {}
     bindings: dict[tuple[int, int], str] = {}
@@ -205,6 +210,8 @@ async def read_session_turns(
                         pending = early.pop(tc.call_id)
                         if pending is not None:
                             bindings[slot] = pending
+                        else:
+                            open_calls[tc.call_id] = None
                     else:
                         open_calls[tc.call_id] = None if tc.call_id in open_calls else slot
             elif isinstance(event, ToolResultReceived):
@@ -219,8 +226,8 @@ async def read_session_turns(
                         del open_calls[event.call_id]
                 else:
                     early[event.call_id] = None if event.call_id in early else result_id
-            elif isinstance(event, ToolResultAmended) and event.HasField("outcome"):
-                amendments[event.target_event_id] = event.outcome
+            elif isinstance(event, ToolResultAmended):
+                amendments.append(event)
             elif isinstance(event, AssistantTextGenerated):
                 current_output = event.content if event.HasField("content") else None
     except NotFoundError:
@@ -229,8 +236,21 @@ async def read_session_turns(
     if turn_open:
         flush()
 
-    if amendments.keys() - results.keys():
-        logger.warning("Tool amendment has no matching result in %s", stream)
+    for change in amendments:
+        original = results.get(change.target_event_id)
+        if original is None:
+            logger.warning("Tool amendment has no matching result in %s", stream)
+            continue
+        if change.HasField("outcome"):
+            original.outcome = change.outcome
+        for key, value in change.extensions.items():
+            original.extensions[key].CopyFrom(value)
+        for descriptor, supplied in change.details.ListFields():
+            if descriptor.message_type is None:
+                setattr(original.details, descriptor.name, supplied)
+            else:
+                getattr(original.details, descriptor.name).CopyFrom(supplied)
+
     for turn in turns:
         tools = list(turn.tool_calls)
         for index, call in enumerate(tools):
@@ -238,10 +258,9 @@ async def read_session_turns(
             if target is None:
                 continue
             result = results[target]
-            outcome = amendments.get(target, result.outcome)
             tools[index] = replace(
                 call, result=result.result if result.HasField("result") else None,
-                is_error=outcome in {"failed", "denied", "cancelled"},
+                is_error=result.outcome in {"failed", "denied", "cancelled"}, terminal_result=result,
             )
         turns[turn.index] = replace(turn, tool_calls=tuple(tools))
 

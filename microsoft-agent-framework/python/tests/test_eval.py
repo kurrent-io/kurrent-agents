@@ -708,3 +708,42 @@ async def test_retry_keeps_original_turn_and_amendment_follows_result_identity()
     assert second.input_tokens is second.assistant_output is None
     assert first.tool_calls[0].result == "output"
     assert first.tool_calls[0].is_error
+
+
+async def test_early_results_stay_ambiguous_when_a_call_id_is_reused():
+    client = FakeClient()
+    calls = AssistantToolCallsGenerated(tool_calls=[ToolCallInfo(call_id="x", tool_name="ping")])
+    await _seed_session(
+        client, "ambiguous", UserMessageReceived(content="hi"),
+        ToolResultReceived(call_id="x", result="one"), ToolResultReceived(call_id="x", result="two"),
+        calls, calls, ToolResultReceived(call_id="x", result="three"),
+    )
+    turn, = await read_session_turns(client, "ambiguous")
+    assert len(turn.tool_calls) == 2
+    assert all(call.result is None for call in turn.tool_calls)
+
+
+async def test_bodyless_result_preserves_details_and_replaces_each_supplied_extension():
+    from kurrent_agent_schema import ToolResultAmended
+
+    client = FakeClient()
+    result = ToolResultReceived(call_id="x")
+    result.details.duration_ms = 20
+    result.extensions["sample"].update({"old": True})
+    await _seed_session(
+        client, "partial", AssistantToolCallsGenerated(tool_calls=[ToolCallInfo(call_id="x", tool_name="ping")]),
+        result, UserMessageReceived(content="hi"),
+    )
+    stream = client.streams["AgentSession-partial"]
+    target = str(stream[1].id)
+    change = ToolResultAmended(target_event_id=target)
+    change.details.exit_code = 0
+    change.extensions["sample"].update({"new": True})
+    await _seed_session(client, "partial", change, ToolResultAmended(target_event_id=target, outcome="succeeded"))
+    stream.insert(1, stream.pop(-2))
+    turn, = await read_session_turns(client, "partial")
+    call, = turn.tool_calls
+    assert call.has_result and call.result is None and not call.is_error
+    assert call.terminal_result.details.duration_ms == 20
+    assert call.terminal_result.details.HasField("exit_code")
+    assert call.terminal_result.extensions["sample"] == {"new": True}

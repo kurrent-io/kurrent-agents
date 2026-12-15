@@ -1,3 +1,5 @@
+using Kurrent.Agent.Schema.Events;
+
 namespace Kurrent.AgentFramework.Eval;
 
 /// <summary>
@@ -17,4 +19,7 @@ public sealed record ToolCall(
         string? Arguments,
         string? Result,
         bool    IsError
-    );
+    ) {
+    public ToolResultReceived? TerminalResult { get; init; }
+    public bool HasResult => TerminalResult is not null || Result is not null || IsError;
+}
