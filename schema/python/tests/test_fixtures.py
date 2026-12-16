@@ -96,3 +96,16 @@ def test_equal_counters_do_not_establish_response_identity():
     charges = [e for item in (first, second) for e in item["events"] if e["type"] == "UsageApplied"]
     assert [event["payload"]["anchor_event_id"] for event in charges] == ids
     assert sum(int(event["payload"]["usage"]["total_tokens"]) for event in charges) == 40
+
+
+def test_code_mode_and_direct_call_have_distinct_evidence():
+    inputs = _load(FIXTURES_ROOT / "histories" / "codex-code-mode.json")["inputs"]
+    events = [event for item in inputs for event in item["events"]]
+    calls = [call for event in events for call in event["payload"].get("tool_calls", [])]
+    assert [call["call_id"] for call in calls] == ["outer", "exec-inner", "cmd"]
+    assert "parent_call" not in calls[1]["invocation"]
+    assert calls[1]["invocation"]["mcp"]["server"] == inputs[1]["record"]["payload"]["item"]["server"]
+    results = [event["payload"] for event in events if event["type"] == "ToolResultReceived"]
+    assert sorted(result["call_id"] for result in results) == ["cmd", "exec-inner", "outer"]
+    assert json.loads(results[0]["result"]) == inputs[1]["record"]["payload"]["item"]["result"]
+    assert results[-1]["details"]["exit_code"] == inputs[4]["record"]["payload"]["item"]["exit_code"]

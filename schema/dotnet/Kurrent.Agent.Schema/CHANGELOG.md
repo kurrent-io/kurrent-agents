@@ -2,6 +2,10 @@
 
 ## 0.6.0
 
+- Separate skill inventory (`SkillsAvailable`) from exposure (`SkillLoaded`).
+  A native skill request keeps its own tool call.
+- Describe nested calls, MCP identity, hints and error evidence. Add targets
+  for agent actions, plan updates, media views and user questions.
 - Keep the scalar ACP `tool_kind` and add ordered `operations`, invocation
   details and a per-call extension map to `ToolCallInfo`. Record observed
   effects and measurements in result and amendment `details`.

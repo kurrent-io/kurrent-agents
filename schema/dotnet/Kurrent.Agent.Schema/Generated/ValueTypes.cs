@@ -44,69 +44,99 @@ namespace Kurrent.Agent.Schema.Events {
             "bnNpb25zGAcgAygLMi4ua3VycmVudC5hZ2VudC52Mi5Ub29sQ2FsbEluZm8u",
             "RXh0ZW5zaW9uc0VudHJ5UgpleHRlbnNpb25zGlYKD0V4dGVuc2lvbnNFbnRy",
             "eRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1ZRgCIAEoCzIXLmdvb2dsZS5w",
-            "cm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASKIAgoOVG9vbEludm9jYXRpb24S",
+            "cm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASLIAgoOVG9vbEludm9jYXRpb24S",
             "EAoDdmlhGAEgASgJUgN2aWESFAoFYWN0b3IYAiABKAlSBWFjdG9yEhoKCGxh",
             "bmd1YWdlGAMgASgJUghsYW5ndWFnZRIrChF3b3JraW5nX2RpcmVjdG9yeRgE",
             "IAEoCVIQd29ya2luZ0RpcmVjdG9yeRIzCgNtY3AYBSABKAsyIS5rdXJyZW50",
             "LmFnZW50LnYyLlRvb2xNY3BFbmRwb2ludFIDbWNwEjYKBmlucHV0cxgGIAMo",
             "CzIeLmt1cnJlbnQuYWdlbnQudjIuVG9vbElucHV0UmVmUgZpbnB1dHMSGAoH",
-            "cGFydGlhbBgHIAEoCFIHcGFydGlhbCI9Cg9Ub29sTWNwRW5kcG9pbnQSFgoG",
-            "c2VydmVyGAEgASgJUgZzZXJ2ZXISEgoEdG9vbBgCIAEoCVIEdG9vbCJ2CgxU",
-            "b29sSW5wdXRSZWYSEgoEcm9sZRgBIAEoCVIEcm9sZRIpChBhcmd1bWVudF9w",
-            "b2ludGVyGAIgASgJUg9hcmd1bWVudFBvaW50ZXISJwoPb3BlcmF0aW9uX2lu",
-            "ZGV4GAMgASgNUg5vcGVyYXRpb25JbmRleCKCBAoNVG9vbE9wZXJhdGlvbhIb",
-            "Cgl0b29sX2tpbmQYASABKAlSCHRvb2xLaW5kEj0KCWZpbGVfcmVhZBgCIAEo",
-            "CzIeLmt1cnJlbnQuYWdlbnQudjIuVG9vbEZpbGVSZWFkSABSCGZpbGVSZWFk",
-            "EkMKC2ZpbGVfY2hhbmdlGAMgASgLMiAua3VycmVudC5hZ2VudC52Mi5Ub29s",
-            "RmlsZUNoYW5nZUgAUgpmaWxlQ2hhbmdlEkIKC2ZpbGVfc2VhcmNoGAQgASgL",
-            "Mh8ua3VycmVudC5hZ2VudC52Mi5Ub29sRmlsZVF1ZXJ5SABSCmZpbGVTZWFy",
-            "Y2gSPgoJZmlsZV9saXN0GAUgASgLMh8ua3VycmVudC5hZ2VudC52Mi5Ub29s",
-            "RmlsZVF1ZXJ5SABSCGZpbGVMaXN0EioKEHdlYl9zZWFyY2hfcXVlcnkYBiAB",
-            "KAlIAFIOd2ViU2VhcmNoUXVlcnkSJAoNd2ViX2ZldGNoX3VybBgHIAEoCUgA",
-            "Ugt3ZWJGZXRjaFVybBIsChF0b29sX3NlYXJjaF9xdWVyeRgIIAEoCUgAUg90",
-            "b29sU2VhcmNoUXVlcnkSHwoKc2tpbGxfbmFtZRgJIAEoCUgAUglza2lsbE5h",
-            "bWUSIQoLdGFyZ2V0X21vZGUYCiABKAlIAFIKdGFyZ2V0TW9kZUIICgZ0YXJn",
-            "ZXQiVwoMVG9vbEZpbGVSZWFkEhIKBHBhdGgYASABKAlSBHBhdGgSHQoKZmly",
-            "c3RfbGluZRgCIAEoDVIJZmlyc3RMaW5lEhQKBWxpbWl0GAMgASgNUgVsaW1p",
-            "dCJTCg1Ub29sRmlsZVF1ZXJ5EhQKBXF1ZXJ5GAEgASgJUgVxdWVyeRISCgRw",
-            "YXRoGAIgASgJUgRwYXRoEhgKB3BhdHRlcm4YAyABKAlSB3BhdHRlcm4iRAoO",
-            "VG9vbEZpbGVDaGFuZ2USDgoCb3AYASABKAlSAm9wEhIKBHBhdGgYAiABKAlS",
-            "BHBhdGgSDgoCdG8YAyABKAlSAnRvIkkKD1Rvb2xGaWxlQ2hhbmdlcxI2CgVp",
-            "dGVtcxgBIAMoCzIgLmt1cnJlbnQuYWdlbnQudjIuVG9vbEZpbGVDaGFuZ2VS",
-            "BWl0ZW1zIscCChFUb29sUmVzdWx0RGV0YWlscxIbCglleGl0X2NvZGUYASAB",
-            "KAVSCGV4aXRDb2RlEh8KC2R1cmF0aW9uX21zGAIgASgNUgpkdXJhdGlvbk1z",
-            "EhQKBWxpbmVzGAMgASgNUgVsaW5lcxIYCgdtYXRjaGVzGAQgASgNUgdtYXRj",
-            "aGVzEikKEG91dHB1dF90cnVuY2F0ZWQYBSABKAhSD291dHB1dFRydW5jYXRl",
-            "ZBJKCg9hcHBsaWVkX2NoYW5nZXMYBiABKAsyIS5rdXJyZW50LmFnZW50LnYy",
-            "LlRvb2xGaWxlQ2hhbmdlc1IOYXBwbGllZENoYW5nZXMSMwoDbWNwGAcgASgL",
-            "MiEua3VycmVudC5hZ2VudC52Mi5Ub29sTWNwRW5kcG9pbnRSA21jcBIYCgdw",
-            "YXJ0aWFsGAggASgIUgdwYXJ0aWFsIlkKD0ludGVycnVwdE9wdGlvbhIOCgJp",
-            "ZBgBIAEoCVICaWQSFAoFbGFiZWwYAiABKAlSBWxhYmVsEiAKC2Rlc2NyaXB0",
-            "aW9uGAMgASgJUgtkZXNjcmlwdGlvbiKbAQoRSW50ZXJydXB0UXVlc3Rpb24S",
-            "DgoCaWQYASABKAlSAmlkEhYKBnByb21wdBgCIAEoCVIGcHJvbXB0EjsKB29w",
-            "dGlvbnMYAyADKAsyIS5rdXJyZW50LmFnZW50LnYyLkludGVycnVwdE9wdGlv",
-            "blIHb3B0aW9ucxIhCgxtdWx0aV9zZWxlY3QYBCABKAhSC211bHRpU2VsZWN0",
-            "ImUKD0ludGVycnVwdEFuc3dlchIfCgtxdWVzdGlvbl9pZBgBIAEoCVIKcXVl",
-            "c3Rpb25JZBIdCgpvcHRpb25faWRzGAIgAygJUglvcHRpb25JZHMSEgoEdGV4",
-            "dBgDIAEoCVIEdGV4dCJMChZVc2FnZUF0dHJpYnV0aW9uVGFyZ2V0EhkKCGV2",
-            "ZW50X2lkGAEgASgJUgdldmVudElkEhcKB2lzX2VjaG8YAiABKAhSBmlzRWNo",
-            "b0IeqgIbS3VycmVudC5BZ2VudC5TY2hlbWEuRXZlbnRzYghlZGl0aW9uc3Dp",
-            "Bw=="));
+            "cGFydGlhbBgHIAEoCFIHcGFydGlhbBI+CgtwYXJlbnRfY2FsbBgIIAEoCzId",
+            "Lmt1cnJlbnQuYWdlbnQudjIuVG9vbENhbGxSZWZSCnBhcmVudENhbGwiUAoL",
+            "VG9vbENhbGxSZWYSIgoNY2FsbF9ldmVudF9pZBgBIAEoCVILY2FsbEV2ZW50",
+            "SWQSHQoKY2FsbF9pbmRleBgCIAEoDVIJY2FsbEluZGV4Iv4BCg9Ub29sTWNw",
+            "RW5kcG9pbnQSFgoGc2VydmVyGAEgASgJUgZzZXJ2ZXISEgoEdG9vbBgCIAEo",
+            "CVIEdG9vbBIdCgpzZXJ2ZXJfa2V5GAMgASgJUglzZXJ2ZXJLZXkSHgoKcHJv",
+            "dmVuYW5jZRgEIAEoCVIKcHJvdmVuYW5jZRIkCg5yZWFkX29ubHlfaGludBgF",
+            "IAEoCFIMcmVhZE9ubHlIaW50EhYKBm1ldGhvZBgGIAEoCVIGbWV0aG9kEiEK",
+            "DHJlc291cmNlX3VyaRgHIAEoCVILcmVzb3VyY2VVcmkSHwoLcHJvbXB0X25h",
+            "bWUYCCABKAlSCnByb21wdE5hbWUiagoNVG9vbE1jcFJlc3VsdBIZCghpc19l",
+            "cnJvchgBIAEoCFIHaXNFcnJvchIdCgplcnJvcl9raW5kGAIgASgJUgllcnJv",
+            "cktpbmQSHwoLYm9keV9mb3JtYXQYAyABKAlSCmJvZHlGb3JtYXQidgoMVG9v",
+            "bElucHV0UmVmEhIKBHJvbGUYASABKAlSBHJvbGUSKQoQYXJndW1lbnRfcG9p",
+            "bnRlchgCIAEoCVIPYXJndW1lbnRQb2ludGVyEicKD29wZXJhdGlvbl9pbmRl",
+            "eBgDIAEoDVIOb3BlcmF0aW9uSW5kZXgi7gUKDVRvb2xPcGVyYXRpb24SGwoJ",
+            "dG9vbF9raW5kGAEgASgJUgh0b29sS2luZBI9CglmaWxlX3JlYWQYAiABKAsy",
+            "Hi5rdXJyZW50LmFnZW50LnYyLlRvb2xGaWxlUmVhZEgAUghmaWxlUmVhZBJD",
+            "CgtmaWxlX2NoYW5nZRgDIAEoCzIgLmt1cnJlbnQuYWdlbnQudjIuVG9vbEZp",
+            "bGVDaGFuZ2VIAFIKZmlsZUNoYW5nZRJCCgtmaWxlX3NlYXJjaBgEIAEoCzIf",
+            "Lmt1cnJlbnQuYWdlbnQudjIuVG9vbEZpbGVRdWVyeUgAUgpmaWxlU2VhcmNo",
+            "Ej4KCWZpbGVfbGlzdBgFIAEoCzIfLmt1cnJlbnQuYWdlbnQudjIuVG9vbEZp",
+            "bGVRdWVyeUgAUghmaWxlTGlzdBIqChB3ZWJfc2VhcmNoX3F1ZXJ5GAYgASgJ",
+            "SABSDndlYlNlYXJjaFF1ZXJ5EiQKDXdlYl9mZXRjaF91cmwYByABKAlIAFIL",
+            "d2ViRmV0Y2hVcmwSLAoRdG9vbF9zZWFyY2hfcXVlcnkYCCABKAlIAFIPdG9v",
+            "bFNlYXJjaFF1ZXJ5Eh8KCnNraWxsX25hbWUYCSABKAlIAFIJc2tpbGxOYW1l",
+            "EiEKC3RhcmdldF9tb2RlGAogASgJSABSCnRhcmdldE1vZGUSOQoFYWdlbnQY",
+            "CyABKAsyIS5rdXJyZW50LmFnZW50LnYyLlRvb2xBZ2VudEFjdGlvbkgAUgVh",
+            "Z2VudBJDCgtwbGFuX3VwZGF0ZRgMIAEoCzIgLmt1cnJlbnQuYWdlbnQudjIu",
+            "VG9vbFBsYW5VcGRhdGVIAFIKcGxhblVwZGF0ZRIfCgptZWRpYV9wYXRoGA0g",
+            "ASgJSABSCW1lZGlhUGF0aBJJCg11c2VyX3F1ZXN0aW9uGA4gASgLMiIua3Vy",
+            "cmVudC5hZ2VudC52Mi5Ub29sVXNlclF1ZXN0aW9uSABSDHVzZXJRdWVzdGlv",
+            "bkIICgZ0YXJnZXQiRgoPVG9vbEFnZW50QWN0aW9uEhYKBmFjdGlvbhgBIAEo",
+            "CVIGYWN0aW9uEhsKCWFnZW50X2lkcxgCIAMoCVIIYWdlbnRJZHMiQQoOVG9v",
+            "bFBsYW5VcGRhdGUSFgoGYWN0aW9uGAEgASgJUgZhY3Rpb24SFwoHdGFza19p",
+            "ZBgCIAEoCVIGdGFza0lkIjkKEFRvb2xVc2VyUXVlc3Rpb24SJQoOcXVlc3Rp",
+            "b25fY291bnQYASABKA1SDXF1ZXN0aW9uQ291bnQiVwoMVG9vbEZpbGVSZWFk",
+            "EhIKBHBhdGgYASABKAlSBHBhdGgSHQoKZmlyc3RfbGluZRgCIAEoDVIJZmly",
+            "c3RMaW5lEhQKBWxpbWl0GAMgASgNUgVsaW1pdCJTCg1Ub29sRmlsZVF1ZXJ5",
+            "EhQKBXF1ZXJ5GAEgASgJUgVxdWVyeRISCgRwYXRoGAIgASgJUgRwYXRoEhgK",
+            "B3BhdHRlcm4YAyABKAlSB3BhdHRlcm4iRAoOVG9vbEZpbGVDaGFuZ2USDgoC",
+            "b3AYASABKAlSAm9wEhIKBHBhdGgYAiABKAlSBHBhdGgSDgoCdG8YAyABKAlS",
+            "AnRvIkkKD1Rvb2xGaWxlQ2hhbmdlcxI2CgVpdGVtcxgBIAMoCzIgLmt1cnJl",
+            "bnQuYWdlbnQudjIuVG9vbEZpbGVDaGFuZ2VSBWl0ZW1zIocDChFUb29sUmVz",
+            "dWx0RGV0YWlscxIbCglleGl0X2NvZGUYASABKAVSCGV4aXRDb2RlEh8KC2R1",
+            "cmF0aW9uX21zGAIgASgNUgpkdXJhdGlvbk1zEhQKBWxpbmVzGAMgASgNUgVs",
+            "aW5lcxIYCgdtYXRjaGVzGAQgASgNUgdtYXRjaGVzEikKEG91dHB1dF90cnVu",
+            "Y2F0ZWQYBSABKAhSD291dHB1dFRydW5jYXRlZBJKCg9hcHBsaWVkX2NoYW5n",
+            "ZXMYBiABKAsyIS5rdXJyZW50LmFnZW50LnYyLlRvb2xGaWxlQ2hhbmdlc1IO",
+            "YXBwbGllZENoYW5nZXMSMwoDbWNwGAcgASgLMiEua3VycmVudC5hZ2VudC52",
+            "Mi5Ub29sTWNwRW5kcG9pbnRSA21jcBIYCgdwYXJ0aWFsGAggASgIUgdwYXJ0",
+            "aWFsEj4KCm1jcF9yZXN1bHQYCSABKAsyHy5rdXJyZW50LmFnZW50LnYyLlRv",
+            "b2xNY3BSZXN1bHRSCW1jcFJlc3VsdCKLAQoNU2tpbGxJZGVudGl0eRISCgRu",
+            "YW1lGAEgASgJUgRuYW1lEhUKBmRvY19pZBgCIAEoCVIFZG9jSWQSEgoEc2x1",
+            "ZxgDIAEoCVIEc2x1ZxIYCgd2ZXJzaW9uGAQgASgNUgd2ZXJzaW9uEiEKDGNv",
+            "bnRlbnRfaGFzaBgFIAEoCVILY29udGVudEhhc2giWQoPSW50ZXJydXB0T3B0",
+            "aW9uEg4KAmlkGAEgASgJUgJpZBIUCgVsYWJlbBgCIAEoCVIFbGFiZWwSIAoL",
+            "ZGVzY3JpcHRpb24YAyABKAlSC2Rlc2NyaXB0aW9uIpsBChFJbnRlcnJ1cHRR",
+            "dWVzdGlvbhIOCgJpZBgBIAEoCVICaWQSFgoGcHJvbXB0GAIgASgJUgZwcm9t",
+            "cHQSOwoHb3B0aW9ucxgDIAMoCzIhLmt1cnJlbnQuYWdlbnQudjIuSW50ZXJy",
+            "dXB0T3B0aW9uUgdvcHRpb25zEiEKDG11bHRpX3NlbGVjdBgEIAEoCFILbXVs",
+            "dGlTZWxlY3QiZQoPSW50ZXJydXB0QW5zd2VyEh8KC3F1ZXN0aW9uX2lkGAEg",
+            "ASgJUgpxdWVzdGlvbklkEh0KCm9wdGlvbl9pZHMYAiADKAlSCW9wdGlvbklk",
+            "cxISCgR0ZXh0GAMgASgJUgR0ZXh0IkwKFlVzYWdlQXR0cmlidXRpb25UYXJn",
+            "ZXQSGQoIZXZlbnRfaWQYASABKAlSB2V2ZW50SWQSFwoHaXNfZWNobxgCIAEo",
+            "CFIGaXNFY2hvQh6qAhtLdXJyZW50LkFnZW50LlNjaGVtYS5FdmVudHNiCGVk",
+            "aXRpb25zcOkH"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.StructReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolSpec), global::Kurrent.Agent.Schema.Events.ToolSpec.Parser, new[]{ "Name", "Description", "InputSchema", "Source" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.AgentConfig), global::Kurrent.Agent.Schema.Events.AgentConfig.Parser, new[]{ "Tools", "Plugins", "ConversationManager", "ModelParameters" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolCallInfo), global::Kurrent.Agent.Schema.Events.ToolCallInfo.Parser, new[]{ "CallId", "ToolName", "Arguments", "ToolKind", "Invocation", "Operations", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolInvocation), global::Kurrent.Agent.Schema.Events.ToolInvocation.Parser, new[]{ "Via", "Actor", "Language", "WorkingDirectory", "Mcp", "Inputs", "Partial" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolMcpEndpoint), global::Kurrent.Agent.Schema.Events.ToolMcpEndpoint.Parser, new[]{ "Server", "Tool" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolInvocation), global::Kurrent.Agent.Schema.Events.ToolInvocation.Parser, new[]{ "Via", "Actor", "Language", "WorkingDirectory", "Mcp", "Inputs", "Partial", "ParentCall" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolCallRef), global::Kurrent.Agent.Schema.Events.ToolCallRef.Parser, new[]{ "CallEventId", "CallIndex" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolMcpEndpoint), global::Kurrent.Agent.Schema.Events.ToolMcpEndpoint.Parser, new[]{ "Server", "Tool", "ServerKey", "Provenance", "ReadOnlyHint", "Method", "ResourceUri", "PromptName" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolMcpResult), global::Kurrent.Agent.Schema.Events.ToolMcpResult.Parser, new[]{ "IsError", "ErrorKind", "BodyFormat" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolInputRef), global::Kurrent.Agent.Schema.Events.ToolInputRef.Parser, new[]{ "Role", "ArgumentPointer", "OperationIndex" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolOperation), global::Kurrent.Agent.Schema.Events.ToolOperation.Parser, new[]{ "ToolKind", "FileRead", "FileChange", "FileSearch", "FileList", "WebSearchQuery", "WebFetchUrl", "ToolSearchQuery", "SkillName", "TargetMode" }, new[]{ "Target" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolOperation), global::Kurrent.Agent.Schema.Events.ToolOperation.Parser, new[]{ "ToolKind", "FileRead", "FileChange", "FileSearch", "FileList", "WebSearchQuery", "WebFetchUrl", "ToolSearchQuery", "SkillName", "TargetMode", "Agent", "PlanUpdate", "MediaPath", "UserQuestion" }, new[]{ "Target" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolAgentAction), global::Kurrent.Agent.Schema.Events.ToolAgentAction.Parser, new[]{ "Action", "AgentIds" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolPlanUpdate), global::Kurrent.Agent.Schema.Events.ToolPlanUpdate.Parser, new[]{ "Action", "TaskId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolUserQuestion), global::Kurrent.Agent.Schema.Events.ToolUserQuestion.Parser, new[]{ "QuestionCount" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolFileRead), global::Kurrent.Agent.Schema.Events.ToolFileRead.Parser, new[]{ "Path", "FirstLine", "Limit" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolFileQuery), global::Kurrent.Agent.Schema.Events.ToolFileQuery.Parser, new[]{ "Query", "Path", "Pattern" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolFileChange), global::Kurrent.Agent.Schema.Events.ToolFileChange.Parser, new[]{ "Op", "Path", "To" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolFileChanges), global::Kurrent.Agent.Schema.Events.ToolFileChanges.Parser, new[]{ "Items" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolResultDetails), global::Kurrent.Agent.Schema.Events.ToolResultDetails.Parser, new[]{ "ExitCode", "DurationMs", "Lines", "Matches", "OutputTruncated", "AppliedChanges", "Mcp", "Partial" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ToolResultDetails), global::Kurrent.Agent.Schema.Events.ToolResultDetails.Parser, new[]{ "ExitCode", "DurationMs", "Lines", "Matches", "OutputTruncated", "AppliedChanges", "Mcp", "Partial", "McpResult" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.SkillIdentity), global::Kurrent.Agent.Schema.Events.SkillIdentity.Parser, new[]{ "Name", "DocId", "Slug", "Version", "ContentHash" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.InterruptOption), global::Kurrent.Agent.Schema.Events.InterruptOption.Parser, new[]{ "Id", "Label", "Description" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.InterruptQuestion), global::Kurrent.Agent.Schema.Events.InterruptQuestion.Parser, new[]{ "Id", "Prompt", "Options", "MultiSelect" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.InterruptAnswer), global::Kurrent.Agent.Schema.Events.InterruptAnswer.Parser, new[]{ "QuestionId", "OptionIds", "Text" }, null, null, null, null),
@@ -1312,6 +1342,7 @@ namespace Kurrent.Agent.Schema.Events {
       mcp_ = other.mcp_ != null ? other.mcp_.Clone() : null;
       inputs_ = other.inputs_.Clone();
       partial_ = other.partial_;
+      parentCall_ = other.parentCall_ != null ? other.parentCall_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1475,6 +1506,21 @@ namespace Kurrent.Agent.Schema.Events {
       _hasBits0 &= ~1;
     }
 
+    /// <summary>Field number for the "parent_call" field.</summary>
+    public const int ParentCallFieldNumber = 8;
+    private global::Kurrent.Agent.Schema.Events.ToolCallRef parentCall_;
+    /// <summary>
+    /// Set only for an observed nested invocation with a proven parent.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Kurrent.Agent.Schema.Events.ToolCallRef ParentCall {
+      get { return parentCall_; }
+      set {
+        parentCall_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1497,6 +1543,7 @@ namespace Kurrent.Agent.Schema.Events {
       if (!object.Equals(Mcp, other.Mcp)) return false;
       if(!inputs_.Equals(other.inputs_)) return false;
       if (Partial != other.Partial) return false;
+      if (!object.Equals(ParentCall, other.ParentCall)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1511,6 +1558,7 @@ namespace Kurrent.Agent.Schema.Events {
       if (mcp_ != null) hash ^= Mcp.GetHashCode();
       hash ^= inputs_.GetHashCode();
       if (HasPartial) hash ^= Partial.GetHashCode();
+      if (parentCall_ != null) hash ^= ParentCall.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1554,6 +1602,10 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(56);
         output.WriteBool(Partial);
       }
+      if (parentCall_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(ParentCall);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1589,6 +1641,10 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(56);
         output.WriteBool(Partial);
       }
+      if (parentCall_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(ParentCall);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1617,6 +1673,9 @@ namespace Kurrent.Agent.Schema.Events {
       size += inputs_.CalculateSize(_repeated_inputs_codec);
       if (HasPartial) {
         size += 1 + 1;
+      }
+      if (parentCall_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ParentCall);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1651,6 +1710,12 @@ namespace Kurrent.Agent.Schema.Events {
       inputs_.Add(other.inputs_);
       if (other.HasPartial) {
         Partial = other.Partial;
+      }
+      if (other.parentCall_ != null) {
+        if (parentCall_ == null) {
+          ParentCall = new global::Kurrent.Agent.Schema.Events.ToolCallRef();
+        }
+        ParentCall.MergeFrom(other.ParentCall);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1700,6 +1765,13 @@ namespace Kurrent.Agent.Schema.Events {
           }
           case 56: {
             Partial = input.ReadBool();
+            break;
+          }
+          case 66: {
+            if (parentCall_ == null) {
+              ParentCall = new global::Kurrent.Agent.Schema.Events.ToolCallRef();
+            }
+            input.ReadMessage(ParentCall);
             break;
           }
         }
@@ -1752,6 +1824,279 @@ namespace Kurrent.Agent.Schema.Events {
             Partial = input.ReadBool();
             break;
           }
+          case 66: {
+            if (parentCall_ == null) {
+              ParentCall = new global::Kurrent.Agent.Schema.Events.ToolCallRef();
+            }
+            input.ReadMessage(ParentCall);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ToolCallRef : pb::IMessage<ToolCallRef>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ToolCallRef> _parser = new pb::MessageParser<ToolCallRef>(() => new ToolCallRef());
+    private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ToolCallRef> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[4]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolCallRef() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolCallRef(ToolCallRef other) : this() {
+      _hasBits0 = other._hasBits0;
+      callEventId_ = other.callEventId_;
+      callIndex_ = other.callIndex_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolCallRef Clone() {
+      return new ToolCallRef(this);
+    }
+
+    /// <summary>Field number for the "call_event_id" field.</summary>
+    public const int CallEventIdFieldNumber = 1;
+    private readonly static string CallEventIdDefaultValue = "";
+
+    private string callEventId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string CallEventId {
+      get { return callEventId_ ?? CallEventIdDefaultValue; }
+      set {
+        callEventId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "call_event_id" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasCallEventId {
+      get { return callEventId_ != null; }
+    }
+    /// <summary>Clears the value of the "call_event_id" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearCallEventId() {
+      callEventId_ = null;
+    }
+
+    /// <summary>Field number for the "call_index" field.</summary>
+    public const int CallIndexFieldNumber = 2;
+    private readonly static uint CallIndexDefaultValue = 0;
+
+    private uint callIndex_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint CallIndex {
+      get { if ((_hasBits0 & 1) != 0) { return callIndex_; } else { return CallIndexDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        callIndex_ = value;
+      }
+    }
+    /// <summary>Gets whether the "call_index" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasCallIndex {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "call_index" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearCallIndex() {
+      _hasBits0 &= ~1;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ToolCallRef);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ToolCallRef other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (CallEventId != other.CallEventId) return false;
+      if (CallIndex != other.CallIndex) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (HasCallEventId) hash ^= CallEventId.GetHashCode();
+      if (HasCallIndex) hash ^= CallIndex.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (HasCallEventId) {
+        output.WriteRawTag(10);
+        output.WriteString(CallEventId);
+      }
+      if (HasCallIndex) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(CallIndex);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (HasCallEventId) {
+        output.WriteRawTag(10);
+        output.WriteString(CallEventId);
+      }
+      if (HasCallIndex) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(CallIndex);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (HasCallEventId) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(CallEventId);
+      }
+      if (HasCallIndex) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(CallIndex);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ToolCallRef other) {
+      if (other == null) {
+        return;
+      }
+      if (other.HasCallEventId) {
+        CallEventId = other.CallEventId;
+      }
+      if (other.HasCallIndex) {
+        CallIndex = other.CallIndex;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            CallEventId = input.ReadString();
+            break;
+          }
+          case 16: {
+            CallIndex = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            CallEventId = input.ReadString();
+            break;
+          }
+          case 16: {
+            CallIndex = input.ReadUInt32();
+            break;
+          }
         }
       }
     }
@@ -1767,6 +2112,7 @@ namespace Kurrent.Agent.Schema.Events {
   {
     private static readonly pb::MessageParser<ToolMcpEndpoint> _parser = new pb::MessageParser<ToolMcpEndpoint>(() => new ToolMcpEndpoint());
     private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pb::MessageParser<ToolMcpEndpoint> Parser { get { return _parser; } }
@@ -1774,7 +2120,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[4]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1794,8 +2140,15 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public ToolMcpEndpoint(ToolMcpEndpoint other) : this() {
+      _hasBits0 = other._hasBits0;
       server_ = other.server_;
       tool_ = other.tool_;
+      serverKey_ = other.serverKey_;
+      provenance_ = other.provenance_;
+      readOnlyHint_ = other.readOnlyHint_;
+      method_ = other.method_;
+      resourceUri_ = other.resourceUri_;
+      promptName_ = other.promptName_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1857,6 +2210,166 @@ namespace Kurrent.Agent.Schema.Events {
       tool_ = null;
     }
 
+    /// <summary>Field number for the "server_key" field.</summary>
+    public const int ServerKeyFieldNumber = 3;
+    private readonly static string ServerKeyDefaultValue = "";
+
+    private string serverKey_;
+    /// <summary>
+    /// Keep server verbatim. Only a known binding supplies a stable key.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ServerKey {
+      get { return serverKey_ ?? ServerKeyDefaultValue; }
+      set {
+        serverKey_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "server_key" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasServerKey {
+      get { return serverKey_ != null; }
+    }
+    /// <summary>Clears the value of the "server_key" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearServerKey() {
+      serverKey_ = null;
+    }
+
+    /// <summary>Field number for the "provenance" field.</summary>
+    public const int ProvenanceFieldNumber = 4;
+    private readonly static string ProvenanceDefaultValue = "";
+
+    private string provenance_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Provenance {
+      get { return provenance_ ?? ProvenanceDefaultValue; }
+      set {
+        provenance_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "provenance" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasProvenance {
+      get { return provenance_ != null; }
+    }
+    /// <summary>Clears the value of the "provenance" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearProvenance() {
+      provenance_ = null;
+    }
+
+    /// <summary>Field number for the "read_only_hint" field.</summary>
+    public const int ReadOnlyHintFieldNumber = 5;
+    private readonly static bool ReadOnlyHintDefaultValue = false;
+
+    private bool readOnlyHint_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool ReadOnlyHint {
+      get { if ((_hasBits0 & 1) != 0) { return readOnlyHint_; } else { return ReadOnlyHintDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        readOnlyHint_ = value;
+      }
+    }
+    /// <summary>Gets whether the "read_only_hint" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasReadOnlyHint {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "read_only_hint" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearReadOnlyHint() {
+      _hasBits0 &= ~1;
+    }
+
+    /// <summary>Field number for the "method" field.</summary>
+    public const int MethodFieldNumber = 6;
+    private readonly static string MethodDefaultValue = "";
+
+    private string method_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Method {
+      get { return method_ ?? MethodDefaultValue; }
+      set {
+        method_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "method" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasMethod {
+      get { return method_ != null; }
+    }
+    /// <summary>Clears the value of the "method" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearMethod() {
+      method_ = null;
+    }
+
+    /// <summary>Field number for the "resource_uri" field.</summary>
+    public const int ResourceUriFieldNumber = 7;
+    private readonly static string ResourceUriDefaultValue = "";
+
+    private string resourceUri_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ResourceUri {
+      get { return resourceUri_ ?? ResourceUriDefaultValue; }
+      set {
+        resourceUri_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "resource_uri" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasResourceUri {
+      get { return resourceUri_ != null; }
+    }
+    /// <summary>Clears the value of the "resource_uri" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearResourceUri() {
+      resourceUri_ = null;
+    }
+
+    /// <summary>Field number for the "prompt_name" field.</summary>
+    public const int PromptNameFieldNumber = 8;
+    private readonly static string PromptNameDefaultValue = "";
+
+    private string promptName_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PromptName {
+      get { return promptName_ ?? PromptNameDefaultValue; }
+      set {
+        promptName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "prompt_name" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasPromptName {
+      get { return promptName_ != null; }
+    }
+    /// <summary>Clears the value of the "prompt_name" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearPromptName() {
+      promptName_ = null;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1874,6 +2387,12 @@ namespace Kurrent.Agent.Schema.Events {
       }
       if (Server != other.Server) return false;
       if (Tool != other.Tool) return false;
+      if (ServerKey != other.ServerKey) return false;
+      if (Provenance != other.Provenance) return false;
+      if (ReadOnlyHint != other.ReadOnlyHint) return false;
+      if (Method != other.Method) return false;
+      if (ResourceUri != other.ResourceUri) return false;
+      if (PromptName != other.PromptName) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1883,6 +2402,12 @@ namespace Kurrent.Agent.Schema.Events {
       int hash = 1;
       if (HasServer) hash ^= Server.GetHashCode();
       if (HasTool) hash ^= Tool.GetHashCode();
+      if (HasServerKey) hash ^= ServerKey.GetHashCode();
+      if (HasProvenance) hash ^= Provenance.GetHashCode();
+      if (HasReadOnlyHint) hash ^= ReadOnlyHint.GetHashCode();
+      if (HasMethod) hash ^= Method.GetHashCode();
+      if (HasResourceUri) hash ^= ResourceUri.GetHashCode();
+      if (HasPromptName) hash ^= PromptName.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1909,6 +2434,30 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(18);
         output.WriteString(Tool);
       }
+      if (HasServerKey) {
+        output.WriteRawTag(26);
+        output.WriteString(ServerKey);
+      }
+      if (HasProvenance) {
+        output.WriteRawTag(34);
+        output.WriteString(Provenance);
+      }
+      if (HasReadOnlyHint) {
+        output.WriteRawTag(40);
+        output.WriteBool(ReadOnlyHint);
+      }
+      if (HasMethod) {
+        output.WriteRawTag(50);
+        output.WriteString(Method);
+      }
+      if (HasResourceUri) {
+        output.WriteRawTag(58);
+        output.WriteString(ResourceUri);
+      }
+      if (HasPromptName) {
+        output.WriteRawTag(66);
+        output.WriteString(PromptName);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1927,6 +2476,30 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(18);
         output.WriteString(Tool);
       }
+      if (HasServerKey) {
+        output.WriteRawTag(26);
+        output.WriteString(ServerKey);
+      }
+      if (HasProvenance) {
+        output.WriteRawTag(34);
+        output.WriteString(Provenance);
+      }
+      if (HasReadOnlyHint) {
+        output.WriteRawTag(40);
+        output.WriteBool(ReadOnlyHint);
+      }
+      if (HasMethod) {
+        output.WriteRawTag(50);
+        output.WriteString(Method);
+      }
+      if (HasResourceUri) {
+        output.WriteRawTag(58);
+        output.WriteString(ResourceUri);
+      }
+      if (HasPromptName) {
+        output.WriteRawTag(66);
+        output.WriteString(PromptName);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1942,6 +2515,24 @@ namespace Kurrent.Agent.Schema.Events {
       }
       if (HasTool) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Tool);
+      }
+      if (HasServerKey) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ServerKey);
+      }
+      if (HasProvenance) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Provenance);
+      }
+      if (HasReadOnlyHint) {
+        size += 1 + 1;
+      }
+      if (HasMethod) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Method);
+      }
+      if (HasResourceUri) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ResourceUri);
+      }
+      if (HasPromptName) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PromptName);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1960,6 +2551,24 @@ namespace Kurrent.Agent.Schema.Events {
       }
       if (other.HasTool) {
         Tool = other.Tool;
+      }
+      if (other.HasServerKey) {
+        ServerKey = other.ServerKey;
+      }
+      if (other.HasProvenance) {
+        Provenance = other.Provenance;
+      }
+      if (other.HasReadOnlyHint) {
+        ReadOnlyHint = other.ReadOnlyHint;
+      }
+      if (other.HasMethod) {
+        Method = other.Method;
+      }
+      if (other.HasResourceUri) {
+        ResourceUri = other.ResourceUri;
+      }
+      if (other.HasPromptName) {
+        PromptName = other.PromptName;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1986,6 +2595,30 @@ namespace Kurrent.Agent.Schema.Events {
           }
           case 18: {
             Tool = input.ReadString();
+            break;
+          }
+          case 26: {
+            ServerKey = input.ReadString();
+            break;
+          }
+          case 34: {
+            Provenance = input.ReadString();
+            break;
+          }
+          case 40: {
+            ReadOnlyHint = input.ReadBool();
+            break;
+          }
+          case 50: {
+            Method = input.ReadString();
+            break;
+          }
+          case 58: {
+            ResourceUri = input.ReadString();
+            break;
+          }
+          case 66: {
+            PromptName = input.ReadString();
             break;
           }
         }
@@ -2015,6 +2648,350 @@ namespace Kurrent.Agent.Schema.Events {
             Tool = input.ReadString();
             break;
           }
+          case 26: {
+            ServerKey = input.ReadString();
+            break;
+          }
+          case 34: {
+            Provenance = input.ReadString();
+            break;
+          }
+          case 40: {
+            ReadOnlyHint = input.ReadBool();
+            break;
+          }
+          case 50: {
+            Method = input.ReadString();
+            break;
+          }
+          case 58: {
+            ResourceUri = input.ReadString();
+            break;
+          }
+          case 66: {
+            PromptName = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ToolMcpResult : pb::IMessage<ToolMcpResult>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ToolMcpResult> _parser = new pb::MessageParser<ToolMcpResult>(() => new ToolMcpResult());
+    private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ToolMcpResult> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[6]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolMcpResult() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolMcpResult(ToolMcpResult other) : this() {
+      _hasBits0 = other._hasBits0;
+      isError_ = other.isError_;
+      errorKind_ = other.errorKind_;
+      bodyFormat_ = other.bodyFormat_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolMcpResult Clone() {
+      return new ToolMcpResult(this);
+    }
+
+    /// <summary>Field number for the "is_error" field.</summary>
+    public const int IsErrorFieldNumber = 1;
+    private readonly static bool IsErrorDefaultValue = false;
+
+    private bool isError_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool IsError {
+      get { if ((_hasBits0 & 1) != 0) { return isError_; } else { return IsErrorDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        isError_ = value;
+      }
+    }
+    /// <summary>Gets whether the "is_error" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasIsError {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "is_error" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearIsError() {
+      _hasBits0 &= ~1;
+    }
+
+    /// <summary>Field number for the "error_kind" field.</summary>
+    public const int ErrorKindFieldNumber = 2;
+    private readonly static string ErrorKindDefaultValue = "";
+
+    private string errorKind_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ErrorKind {
+      get { return errorKind_ ?? ErrorKindDefaultValue; }
+      set {
+        errorKind_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "error_kind" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasErrorKind {
+      get { return errorKind_ != null; }
+    }
+    /// <summary>Clears the value of the "error_kind" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearErrorKind() {
+      errorKind_ = null;
+    }
+
+    /// <summary>Field number for the "body_format" field.</summary>
+    public const int BodyFormatFieldNumber = 3;
+    private readonly static string BodyFormatDefaultValue = "";
+
+    private string bodyFormat_;
+    /// <summary>
+    /// Describes the existing result string so structured content has one copy.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string BodyFormat {
+      get { return bodyFormat_ ?? BodyFormatDefaultValue; }
+      set {
+        bodyFormat_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "body_format" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasBodyFormat {
+      get { return bodyFormat_ != null; }
+    }
+    /// <summary>Clears the value of the "body_format" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearBodyFormat() {
+      bodyFormat_ = null;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ToolMcpResult);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ToolMcpResult other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (IsError != other.IsError) return false;
+      if (ErrorKind != other.ErrorKind) return false;
+      if (BodyFormat != other.BodyFormat) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (HasIsError) hash ^= IsError.GetHashCode();
+      if (HasErrorKind) hash ^= ErrorKind.GetHashCode();
+      if (HasBodyFormat) hash ^= BodyFormat.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (HasIsError) {
+        output.WriteRawTag(8);
+        output.WriteBool(IsError);
+      }
+      if (HasErrorKind) {
+        output.WriteRawTag(18);
+        output.WriteString(ErrorKind);
+      }
+      if (HasBodyFormat) {
+        output.WriteRawTag(26);
+        output.WriteString(BodyFormat);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (HasIsError) {
+        output.WriteRawTag(8);
+        output.WriteBool(IsError);
+      }
+      if (HasErrorKind) {
+        output.WriteRawTag(18);
+        output.WriteString(ErrorKind);
+      }
+      if (HasBodyFormat) {
+        output.WriteRawTag(26);
+        output.WriteString(BodyFormat);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (HasIsError) {
+        size += 1 + 1;
+      }
+      if (HasErrorKind) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ErrorKind);
+      }
+      if (HasBodyFormat) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(BodyFormat);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ToolMcpResult other) {
+      if (other == null) {
+        return;
+      }
+      if (other.HasIsError) {
+        IsError = other.IsError;
+      }
+      if (other.HasErrorKind) {
+        ErrorKind = other.ErrorKind;
+      }
+      if (other.HasBodyFormat) {
+        BodyFormat = other.BodyFormat;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            IsError = input.ReadBool();
+            break;
+          }
+          case 18: {
+            ErrorKind = input.ReadString();
+            break;
+          }
+          case 26: {
+            BodyFormat = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            IsError = input.ReadBool();
+            break;
+          }
+          case 18: {
+            ErrorKind = input.ReadString();
+            break;
+          }
+          case 26: {
+            BodyFormat = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -2038,7 +3015,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[5]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2360,7 +3337,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[6]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[8]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2408,6 +3385,18 @@ namespace Kurrent.Agent.Schema.Events {
           break;
         case TargetOneofCase.TargetMode:
           TargetMode = other.TargetMode;
+          break;
+        case TargetOneofCase.Agent:
+          Agent = other.Agent.Clone();
+          break;
+        case TargetOneofCase.PlanUpdate:
+          PlanUpdate = other.PlanUpdate.Clone();
+          break;
+        case TargetOneofCase.MediaPath:
+          MediaPath = other.MediaPath;
+          break;
+        case TargetOneofCase.UserQuestion:
+          UserQuestion = other.UserQuestion.Clone();
           break;
       }
 
@@ -2624,6 +3613,68 @@ namespace Kurrent.Agent.Schema.Events {
       }
     }
 
+    /// <summary>Field number for the "agent" field.</summary>
+    public const int AgentFieldNumber = 11;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Kurrent.Agent.Schema.Events.ToolAgentAction Agent {
+      get { return targetCase_ == TargetOneofCase.Agent ? (global::Kurrent.Agent.Schema.Events.ToolAgentAction) target_ : null; }
+      set {
+        target_ = value;
+        targetCase_ = value == null ? TargetOneofCase.None : TargetOneofCase.Agent;
+      }
+    }
+
+    /// <summary>Field number for the "plan_update" field.</summary>
+    public const int PlanUpdateFieldNumber = 12;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Kurrent.Agent.Schema.Events.ToolPlanUpdate PlanUpdate {
+      get { return targetCase_ == TargetOneofCase.PlanUpdate ? (global::Kurrent.Agent.Schema.Events.ToolPlanUpdate) target_ : null; }
+      set {
+        target_ = value;
+        targetCase_ = value == null ? TargetOneofCase.None : TargetOneofCase.PlanUpdate;
+      }
+    }
+
+    /// <summary>Field number for the "media_path" field.</summary>
+    public const int MediaPathFieldNumber = 13;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string MediaPath {
+      get { return HasMediaPath ? (string) target_ : ""; }
+      set {
+        target_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+        targetCase_ = TargetOneofCase.MediaPath;
+      }
+    }
+    /// <summary>Gets whether the "media_path" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasMediaPath {
+      get { return targetCase_ == TargetOneofCase.MediaPath; }
+    }
+    /// <summary> Clears the value of the oneof if it's currently set to "media_path" </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearMediaPath() {
+      if (HasMediaPath) {
+        ClearTarget();
+      }
+    }
+
+    /// <summary>Field number for the "user_question" field.</summary>
+    public const int UserQuestionFieldNumber = 14;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Kurrent.Agent.Schema.Events.ToolUserQuestion UserQuestion {
+      get { return targetCase_ == TargetOneofCase.UserQuestion ? (global::Kurrent.Agent.Schema.Events.ToolUserQuestion) target_ : null; }
+      set {
+        target_ = value;
+        targetCase_ = value == null ? TargetOneofCase.None : TargetOneofCase.UserQuestion;
+      }
+    }
+
     private object target_;
     /// <summary>Enum of possible cases for the "target" oneof.</summary>
     public enum TargetOneofCase {
@@ -2637,6 +3688,10 @@ namespace Kurrent.Agent.Schema.Events {
       ToolSearchQuery = 8,
       SkillName = 9,
       TargetMode = 10,
+      Agent = 11,
+      PlanUpdate = 12,
+      MediaPath = 13,
+      UserQuestion = 14,
     }
     private TargetOneofCase targetCase_ = TargetOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2677,6 +3732,10 @@ namespace Kurrent.Agent.Schema.Events {
       if (ToolSearchQuery != other.ToolSearchQuery) return false;
       if (SkillName != other.SkillName) return false;
       if (TargetMode != other.TargetMode) return false;
+      if (!object.Equals(Agent, other.Agent)) return false;
+      if (!object.Equals(PlanUpdate, other.PlanUpdate)) return false;
+      if (MediaPath != other.MediaPath) return false;
+      if (!object.Equals(UserQuestion, other.UserQuestion)) return false;
       if (TargetCase != other.TargetCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -2695,6 +3754,10 @@ namespace Kurrent.Agent.Schema.Events {
       if (HasToolSearchQuery) hash ^= ToolSearchQuery.GetHashCode();
       if (HasSkillName) hash ^= SkillName.GetHashCode();
       if (HasTargetMode) hash ^= TargetMode.GetHashCode();
+      if (targetCase_ == TargetOneofCase.Agent) hash ^= Agent.GetHashCode();
+      if (targetCase_ == TargetOneofCase.PlanUpdate) hash ^= PlanUpdate.GetHashCode();
+      if (HasMediaPath) hash ^= MediaPath.GetHashCode();
+      if (targetCase_ == TargetOneofCase.UserQuestion) hash ^= UserQuestion.GetHashCode();
       hash ^= (int) targetCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -2754,6 +3817,22 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(82);
         output.WriteString(TargetMode);
       }
+      if (targetCase_ == TargetOneofCase.Agent) {
+        output.WriteRawTag(90);
+        output.WriteMessage(Agent);
+      }
+      if (targetCase_ == TargetOneofCase.PlanUpdate) {
+        output.WriteRawTag(98);
+        output.WriteMessage(PlanUpdate);
+      }
+      if (HasMediaPath) {
+        output.WriteRawTag(106);
+        output.WriteString(MediaPath);
+      }
+      if (targetCase_ == TargetOneofCase.UserQuestion) {
+        output.WriteRawTag(114);
+        output.WriteMessage(UserQuestion);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2804,6 +3883,22 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(82);
         output.WriteString(TargetMode);
       }
+      if (targetCase_ == TargetOneofCase.Agent) {
+        output.WriteRawTag(90);
+        output.WriteMessage(Agent);
+      }
+      if (targetCase_ == TargetOneofCase.PlanUpdate) {
+        output.WriteRawTag(98);
+        output.WriteMessage(PlanUpdate);
+      }
+      if (HasMediaPath) {
+        output.WriteRawTag(106);
+        output.WriteString(MediaPath);
+      }
+      if (targetCase_ == TargetOneofCase.UserQuestion) {
+        output.WriteRawTag(114);
+        output.WriteMessage(UserQuestion);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2843,6 +3938,18 @@ namespace Kurrent.Agent.Schema.Events {
       }
       if (HasTargetMode) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(TargetMode);
+      }
+      if (targetCase_ == TargetOneofCase.Agent) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Agent);
+      }
+      if (targetCase_ == TargetOneofCase.PlanUpdate) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PlanUpdate);
+      }
+      if (HasMediaPath) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(MediaPath);
+      }
+      if (targetCase_ == TargetOneofCase.UserQuestion) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(UserQuestion);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2898,6 +4005,27 @@ namespace Kurrent.Agent.Schema.Events {
           break;
         case TargetOneofCase.TargetMode:
           TargetMode = other.TargetMode;
+          break;
+        case TargetOneofCase.Agent:
+          if (Agent == null) {
+            Agent = new global::Kurrent.Agent.Schema.Events.ToolAgentAction();
+          }
+          Agent.MergeFrom(other.Agent);
+          break;
+        case TargetOneofCase.PlanUpdate:
+          if (PlanUpdate == null) {
+            PlanUpdate = new global::Kurrent.Agent.Schema.Events.ToolPlanUpdate();
+          }
+          PlanUpdate.MergeFrom(other.PlanUpdate);
+          break;
+        case TargetOneofCase.MediaPath:
+          MediaPath = other.MediaPath;
+          break;
+        case TargetOneofCase.UserQuestion:
+          if (UserQuestion == null) {
+            UserQuestion = new global::Kurrent.Agent.Schema.Events.ToolUserQuestion();
+          }
+          UserQuestion.MergeFrom(other.UserQuestion);
           break;
       }
 
@@ -2980,6 +4108,37 @@ namespace Kurrent.Agent.Schema.Events {
             TargetMode = input.ReadString();
             break;
           }
+          case 90: {
+            global::Kurrent.Agent.Schema.Events.ToolAgentAction subBuilder = new global::Kurrent.Agent.Schema.Events.ToolAgentAction();
+            if (targetCase_ == TargetOneofCase.Agent) {
+              subBuilder.MergeFrom(Agent);
+            }
+            input.ReadMessage(subBuilder);
+            Agent = subBuilder;
+            break;
+          }
+          case 98: {
+            global::Kurrent.Agent.Schema.Events.ToolPlanUpdate subBuilder = new global::Kurrent.Agent.Schema.Events.ToolPlanUpdate();
+            if (targetCase_ == TargetOneofCase.PlanUpdate) {
+              subBuilder.MergeFrom(PlanUpdate);
+            }
+            input.ReadMessage(subBuilder);
+            PlanUpdate = subBuilder;
+            break;
+          }
+          case 106: {
+            MediaPath = input.ReadString();
+            break;
+          }
+          case 114: {
+            global::Kurrent.Agent.Schema.Events.ToolUserQuestion subBuilder = new global::Kurrent.Agent.Schema.Events.ToolUserQuestion();
+            if (targetCase_ == TargetOneofCase.UserQuestion) {
+              subBuilder.MergeFrom(UserQuestion);
+            }
+            input.ReadMessage(subBuilder);
+            UserQuestion = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -3059,6 +4218,753 @@ namespace Kurrent.Agent.Schema.Events {
             TargetMode = input.ReadString();
             break;
           }
+          case 90: {
+            global::Kurrent.Agent.Schema.Events.ToolAgentAction subBuilder = new global::Kurrent.Agent.Schema.Events.ToolAgentAction();
+            if (targetCase_ == TargetOneofCase.Agent) {
+              subBuilder.MergeFrom(Agent);
+            }
+            input.ReadMessage(subBuilder);
+            Agent = subBuilder;
+            break;
+          }
+          case 98: {
+            global::Kurrent.Agent.Schema.Events.ToolPlanUpdate subBuilder = new global::Kurrent.Agent.Schema.Events.ToolPlanUpdate();
+            if (targetCase_ == TargetOneofCase.PlanUpdate) {
+              subBuilder.MergeFrom(PlanUpdate);
+            }
+            input.ReadMessage(subBuilder);
+            PlanUpdate = subBuilder;
+            break;
+          }
+          case 106: {
+            MediaPath = input.ReadString();
+            break;
+          }
+          case 114: {
+            global::Kurrent.Agent.Schema.Events.ToolUserQuestion subBuilder = new global::Kurrent.Agent.Schema.Events.ToolUserQuestion();
+            if (targetCase_ == TargetOneofCase.UserQuestion) {
+              subBuilder.MergeFrom(UserQuestion);
+            }
+            input.ReadMessage(subBuilder);
+            UserQuestion = subBuilder;
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ToolAgentAction : pb::IMessage<ToolAgentAction>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ToolAgentAction> _parser = new pb::MessageParser<ToolAgentAction>(() => new ToolAgentAction());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ToolAgentAction> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[9]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolAgentAction() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolAgentAction(ToolAgentAction other) : this() {
+      action_ = other.action_;
+      agentIds_ = other.agentIds_.Clone();
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolAgentAction Clone() {
+      return new ToolAgentAction(this);
+    }
+
+    /// <summary>Field number for the "action" field.</summary>
+    public const int ActionFieldNumber = 1;
+    private readonly static string ActionDefaultValue = "";
+
+    private string action_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Action {
+      get { return action_ ?? ActionDefaultValue; }
+      set {
+        action_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "action" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasAction {
+      get { return action_ != null; }
+    }
+    /// <summary>Clears the value of the "action" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearAction() {
+      action_ = null;
+    }
+
+    /// <summary>Field number for the "agent_ids" field.</summary>
+    public const int AgentIdsFieldNumber = 2;
+    private static readonly pb::FieldCodec<string> _repeated_agentIds_codec
+        = pb::FieldCodec.ForString(18);
+    private readonly pbc::RepeatedField<string> agentIds_ = new pbc::RepeatedField<string>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> AgentIds {
+      get { return agentIds_; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ToolAgentAction);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ToolAgentAction other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Action != other.Action) return false;
+      if(!agentIds_.Equals(other.agentIds_)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (HasAction) hash ^= Action.GetHashCode();
+      hash ^= agentIds_.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (HasAction) {
+        output.WriteRawTag(10);
+        output.WriteString(Action);
+      }
+      agentIds_.WriteTo(output, _repeated_agentIds_codec);
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (HasAction) {
+        output.WriteRawTag(10);
+        output.WriteString(Action);
+      }
+      agentIds_.WriteTo(ref output, _repeated_agentIds_codec);
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (HasAction) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Action);
+      }
+      size += agentIds_.CalculateSize(_repeated_agentIds_codec);
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ToolAgentAction other) {
+      if (other == null) {
+        return;
+      }
+      if (other.HasAction) {
+        Action = other.Action;
+      }
+      agentIds_.Add(other.agentIds_);
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Action = input.ReadString();
+            break;
+          }
+          case 18: {
+            agentIds_.AddEntriesFrom(input, _repeated_agentIds_codec);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Action = input.ReadString();
+            break;
+          }
+          case 18: {
+            agentIds_.AddEntriesFrom(ref input, _repeated_agentIds_codec);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ToolPlanUpdate : pb::IMessage<ToolPlanUpdate>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ToolPlanUpdate> _parser = new pb::MessageParser<ToolPlanUpdate>(() => new ToolPlanUpdate());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ToolPlanUpdate> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[10]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolPlanUpdate() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolPlanUpdate(ToolPlanUpdate other) : this() {
+      action_ = other.action_;
+      taskId_ = other.taskId_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolPlanUpdate Clone() {
+      return new ToolPlanUpdate(this);
+    }
+
+    /// <summary>Field number for the "action" field.</summary>
+    public const int ActionFieldNumber = 1;
+    private readonly static string ActionDefaultValue = "";
+
+    private string action_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Action {
+      get { return action_ ?? ActionDefaultValue; }
+      set {
+        action_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "action" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasAction {
+      get { return action_ != null; }
+    }
+    /// <summary>Clears the value of the "action" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearAction() {
+      action_ = null;
+    }
+
+    /// <summary>Field number for the "task_id" field.</summary>
+    public const int TaskIdFieldNumber = 2;
+    private readonly static string TaskIdDefaultValue = "";
+
+    private string taskId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string TaskId {
+      get { return taskId_ ?? TaskIdDefaultValue; }
+      set {
+        taskId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "task_id" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasTaskId {
+      get { return taskId_ != null; }
+    }
+    /// <summary>Clears the value of the "task_id" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearTaskId() {
+      taskId_ = null;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ToolPlanUpdate);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ToolPlanUpdate other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Action != other.Action) return false;
+      if (TaskId != other.TaskId) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (HasAction) hash ^= Action.GetHashCode();
+      if (HasTaskId) hash ^= TaskId.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (HasAction) {
+        output.WriteRawTag(10);
+        output.WriteString(Action);
+      }
+      if (HasTaskId) {
+        output.WriteRawTag(18);
+        output.WriteString(TaskId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (HasAction) {
+        output.WriteRawTag(10);
+        output.WriteString(Action);
+      }
+      if (HasTaskId) {
+        output.WriteRawTag(18);
+        output.WriteString(TaskId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (HasAction) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Action);
+      }
+      if (HasTaskId) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(TaskId);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ToolPlanUpdate other) {
+      if (other == null) {
+        return;
+      }
+      if (other.HasAction) {
+        Action = other.Action;
+      }
+      if (other.HasTaskId) {
+        TaskId = other.TaskId;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Action = input.ReadString();
+            break;
+          }
+          case 18: {
+            TaskId = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Action = input.ReadString();
+            break;
+          }
+          case 18: {
+            TaskId = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ToolUserQuestion : pb::IMessage<ToolUserQuestion>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ToolUserQuestion> _parser = new pb::MessageParser<ToolUserQuestion>(() => new ToolUserQuestion());
+    private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ToolUserQuestion> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[11]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolUserQuestion() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolUserQuestion(ToolUserQuestion other) : this() {
+      _hasBits0 = other._hasBits0;
+      questionCount_ = other.questionCount_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ToolUserQuestion Clone() {
+      return new ToolUserQuestion(this);
+    }
+
+    /// <summary>Field number for the "question_count" field.</summary>
+    public const int QuestionCountFieldNumber = 1;
+    private readonly static uint QuestionCountDefaultValue = 0;
+
+    private uint questionCount_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint QuestionCount {
+      get { if ((_hasBits0 & 1) != 0) { return questionCount_; } else { return QuestionCountDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        questionCount_ = value;
+      }
+    }
+    /// <summary>Gets whether the "question_count" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasQuestionCount {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "question_count" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearQuestionCount() {
+      _hasBits0 &= ~1;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ToolUserQuestion);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ToolUserQuestion other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (QuestionCount != other.QuestionCount) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (HasQuestionCount) hash ^= QuestionCount.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (HasQuestionCount) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(QuestionCount);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (HasQuestionCount) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(QuestionCount);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (HasQuestionCount) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(QuestionCount);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ToolUserQuestion other) {
+      if (other == null) {
+        return;
+      }
+      if (other.HasQuestionCount) {
+        QuestionCount = other.QuestionCount;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            QuestionCount = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            QuestionCount = input.ReadUInt32();
+            break;
+          }
         }
       }
     }
@@ -3082,7 +4988,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[7]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3402,7 +5308,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[8]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3716,7 +5622,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[9]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4033,7 +5939,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[10]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4221,7 +6127,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[11]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4250,6 +6156,7 @@ namespace Kurrent.Agent.Schema.Events {
       appliedChanges_ = other.appliedChanges_ != null ? other.appliedChanges_.Clone() : null;
       mcp_ = other.mcp_ != null ? other.mcp_.Clone() : null;
       partial_ = other.partial_;
+      mcpResult_ = other.mcpResult_ != null ? other.mcpResult_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -4445,6 +6352,18 @@ namespace Kurrent.Agent.Schema.Events {
       _hasBits0 &= ~32;
     }
 
+    /// <summary>Field number for the "mcp_result" field.</summary>
+    public const int McpResultFieldNumber = 9;
+    private global::Kurrent.Agent.Schema.Events.ToolMcpResult mcpResult_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Kurrent.Agent.Schema.Events.ToolMcpResult McpResult {
+      get { return mcpResult_; }
+      set {
+        mcpResult_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -4468,6 +6387,7 @@ namespace Kurrent.Agent.Schema.Events {
       if (!object.Equals(AppliedChanges, other.AppliedChanges)) return false;
       if (!object.Equals(Mcp, other.Mcp)) return false;
       if (Partial != other.Partial) return false;
+      if (!object.Equals(McpResult, other.McpResult)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4483,6 +6403,7 @@ namespace Kurrent.Agent.Schema.Events {
       if (appliedChanges_ != null) hash ^= AppliedChanges.GetHashCode();
       if (mcp_ != null) hash ^= Mcp.GetHashCode();
       if (HasPartial) hash ^= Partial.GetHashCode();
+      if (mcpResult_ != null) hash ^= McpResult.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4533,6 +6454,10 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(64);
         output.WriteBool(Partial);
       }
+      if (mcpResult_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(McpResult);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -4575,6 +6500,10 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteRawTag(64);
         output.WriteBool(Partial);
       }
+      if (mcpResult_ != null) {
+        output.WriteRawTag(74);
+        output.WriteMessage(McpResult);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4608,6 +6537,9 @@ namespace Kurrent.Agent.Schema.Events {
       }
       if (HasPartial) {
         size += 1 + 1;
+      }
+      if (mcpResult_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(McpResult);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -4650,6 +6582,12 @@ namespace Kurrent.Agent.Schema.Events {
       }
       if (other.HasPartial) {
         Partial = other.Partial;
+      }
+      if (other.mcpResult_ != null) {
+        if (mcpResult_ == null) {
+          McpResult = new global::Kurrent.Agent.Schema.Events.ToolMcpResult();
+        }
+        McpResult.MergeFrom(other.McpResult);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -4706,6 +6644,13 @@ namespace Kurrent.Agent.Schema.Events {
           }
           case 64: {
             Partial = input.ReadBool();
+            break;
+          }
+          case 74: {
+            if (mcpResult_ == null) {
+              McpResult = new global::Kurrent.Agent.Schema.Events.ToolMcpResult();
+            }
+            input.ReadMessage(McpResult);
             break;
           }
         }
@@ -4765,6 +6710,432 @@ namespace Kurrent.Agent.Schema.Events {
             Partial = input.ReadBool();
             break;
           }
+          case 74: {
+            if (mcpResult_ == null) {
+              McpResult = new global::Kurrent.Agent.Schema.Events.ToolMcpResult();
+            }
+            input.ReadMessage(McpResult);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class SkillIdentity : pb::IMessage<SkillIdentity>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<SkillIdentity> _parser = new pb::MessageParser<SkillIdentity>(() => new SkillIdentity());
+    private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<SkillIdentity> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[17]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SkillIdentity() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SkillIdentity(SkillIdentity other) : this() {
+      _hasBits0 = other._hasBits0;
+      name_ = other.name_;
+      docId_ = other.docId_;
+      slug_ = other.slug_;
+      version_ = other.version_;
+      contentHash_ = other.contentHash_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SkillIdentity Clone() {
+      return new SkillIdentity(this);
+    }
+
+    /// <summary>Field number for the "name" field.</summary>
+    public const int NameFieldNumber = 1;
+    private readonly static string NameDefaultValue = "";
+
+    private string name_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Name {
+      get { return name_ ?? NameDefaultValue; }
+      set {
+        name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "name" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasName {
+      get { return name_ != null; }
+    }
+    /// <summary>Clears the value of the "name" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearName() {
+      name_ = null;
+    }
+
+    /// <summary>Field number for the "doc_id" field.</summary>
+    public const int DocIdFieldNumber = 2;
+    private readonly static string DocIdDefaultValue = "";
+
+    private string docId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string DocId {
+      get { return docId_ ?? DocIdDefaultValue; }
+      set {
+        docId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "doc_id" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasDocId {
+      get { return docId_ != null; }
+    }
+    /// <summary>Clears the value of the "doc_id" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearDocId() {
+      docId_ = null;
+    }
+
+    /// <summary>Field number for the "slug" field.</summary>
+    public const int SlugFieldNumber = 3;
+    private readonly static string SlugDefaultValue = "";
+
+    private string slug_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Slug {
+      get { return slug_ ?? SlugDefaultValue; }
+      set {
+        slug_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "slug" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSlug {
+      get { return slug_ != null; }
+    }
+    /// <summary>Clears the value of the "slug" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSlug() {
+      slug_ = null;
+    }
+
+    /// <summary>Field number for the "version" field.</summary>
+    public const int VersionFieldNumber = 4;
+    private readonly static uint VersionDefaultValue = 0;
+
+    private uint version_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Version {
+      get { if ((_hasBits0 & 1) != 0) { return version_; } else { return VersionDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        version_ = value;
+      }
+    }
+    /// <summary>Gets whether the "version" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasVersion {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "version" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearVersion() {
+      _hasBits0 &= ~1;
+    }
+
+    /// <summary>Field number for the "content_hash" field.</summary>
+    public const int ContentHashFieldNumber = 5;
+    private readonly static string ContentHashDefaultValue = "";
+
+    private string contentHash_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ContentHash {
+      get { return contentHash_ ?? ContentHashDefaultValue; }
+      set {
+        contentHash_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "content_hash" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasContentHash {
+      get { return contentHash_ != null; }
+    }
+    /// <summary>Clears the value of the "content_hash" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearContentHash() {
+      contentHash_ = null;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as SkillIdentity);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(SkillIdentity other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Name != other.Name) return false;
+      if (DocId != other.DocId) return false;
+      if (Slug != other.Slug) return false;
+      if (Version != other.Version) return false;
+      if (ContentHash != other.ContentHash) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (HasName) hash ^= Name.GetHashCode();
+      if (HasDocId) hash ^= DocId.GetHashCode();
+      if (HasSlug) hash ^= Slug.GetHashCode();
+      if (HasVersion) hash ^= Version.GetHashCode();
+      if (HasContentHash) hash ^= ContentHash.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (HasName) {
+        output.WriteRawTag(10);
+        output.WriteString(Name);
+      }
+      if (HasDocId) {
+        output.WriteRawTag(18);
+        output.WriteString(DocId);
+      }
+      if (HasSlug) {
+        output.WriteRawTag(26);
+        output.WriteString(Slug);
+      }
+      if (HasVersion) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(Version);
+      }
+      if (HasContentHash) {
+        output.WriteRawTag(42);
+        output.WriteString(ContentHash);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (HasName) {
+        output.WriteRawTag(10);
+        output.WriteString(Name);
+      }
+      if (HasDocId) {
+        output.WriteRawTag(18);
+        output.WriteString(DocId);
+      }
+      if (HasSlug) {
+        output.WriteRawTag(26);
+        output.WriteString(Slug);
+      }
+      if (HasVersion) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(Version);
+      }
+      if (HasContentHash) {
+        output.WriteRawTag(42);
+        output.WriteString(ContentHash);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (HasName) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+      }
+      if (HasDocId) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(DocId);
+      }
+      if (HasSlug) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Slug);
+      }
+      if (HasVersion) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Version);
+      }
+      if (HasContentHash) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ContentHash);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(SkillIdentity other) {
+      if (other == null) {
+        return;
+      }
+      if (other.HasName) {
+        Name = other.Name;
+      }
+      if (other.HasDocId) {
+        DocId = other.DocId;
+      }
+      if (other.HasSlug) {
+        Slug = other.Slug;
+      }
+      if (other.HasVersion) {
+        Version = other.Version;
+      }
+      if (other.HasContentHash) {
+        ContentHash = other.ContentHash;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Name = input.ReadString();
+            break;
+          }
+          case 18: {
+            DocId = input.ReadString();
+            break;
+          }
+          case 26: {
+            Slug = input.ReadString();
+            break;
+          }
+          case 32: {
+            Version = input.ReadUInt32();
+            break;
+          }
+          case 42: {
+            ContentHash = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Name = input.ReadString();
+            break;
+          }
+          case 18: {
+            DocId = input.ReadString();
+            break;
+          }
+          case 26: {
+            Slug = input.ReadString();
+            break;
+          }
+          case 32: {
+            Version = input.ReadUInt32();
+            break;
+          }
+          case 42: {
+            ContentHash = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -4787,7 +7158,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[12]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[18]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5102,7 +7473,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[13]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[19]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5444,7 +7815,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[14]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[20]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5734,7 +8105,7 @@ namespace Kurrent.Agent.Schema.Events {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[15]; }
+      get { return global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor.MessageTypes[21]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

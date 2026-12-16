@@ -534,3 +534,55 @@ class EvalRunCompleted(_message.Message):
     timestamp: _timestamp_pb2.Timestamp
     extensions: _containers.MessageMap[str, _struct_pb2.Struct]
     def __init__(self, session_id: _Optional[str] = ..., turns_scored: _Optional[int] = ..., average_score: _Optional[float] = ..., total_cost: _Optional[float] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+
+class SkillsAvailable(_message.Message):
+    __slots__ = ("basis", "coverage", "skills", "turn_id", "timestamp", "extensions")
+    class ExtensionsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _struct_pb2.Struct
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
+    BASIS_FIELD_NUMBER: _ClassVar[int]
+    COVERAGE_FIELD_NUMBER: _ClassVar[int]
+    SKILLS_FIELD_NUMBER: _ClassVar[int]
+    TURN_ID_FIELD_NUMBER: _ClassVar[int]
+    TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
+    EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    basis: str
+    coverage: str
+    skills: _containers.RepeatedCompositeFieldContainer[_value_types_pb2.SkillIdentity]
+    turn_id: str
+    timestamp: _timestamp_pb2.Timestamp
+    extensions: _containers.MessageMap[str, _struct_pb2.Struct]
+    def __init__(self, basis: _Optional[str] = ..., coverage: _Optional[str] = ..., skills: _Optional[_Iterable[_Union[_value_types_pb2.SkillIdentity, _Mapping]]] = ..., turn_id: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+
+class SkillLoaded(_message.Message):
+    __slots__ = ("skill", "evidence", "confidence", "turn_id", "source_event_id", "call", "availability_event_id", "timestamp", "extensions")
+    class ExtensionsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _struct_pb2.Struct
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
+    SKILL_FIELD_NUMBER: _ClassVar[int]
+    EVIDENCE_FIELD_NUMBER: _ClassVar[int]
+    CONFIDENCE_FIELD_NUMBER: _ClassVar[int]
+    TURN_ID_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_EVENT_ID_FIELD_NUMBER: _ClassVar[int]
+    CALL_FIELD_NUMBER: _ClassVar[int]
+    AVAILABILITY_EVENT_ID_FIELD_NUMBER: _ClassVar[int]
+    TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
+    EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    skill: _value_types_pb2.SkillIdentity
+    evidence: str
+    confidence: str
+    turn_id: str
+    source_event_id: str
+    call: _value_types_pb2.ToolCallRef
+    availability_event_id: str
+    timestamp: _timestamp_pb2.Timestamp
+    extensions: _containers.MessageMap[str, _struct_pb2.Struct]
+    def __init__(self, skill: _Optional[_Union[_value_types_pb2.SkillIdentity, _Mapping]] = ..., evidence: _Optional[str] = ..., confidence: _Optional[str] = ..., turn_id: _Optional[str] = ..., source_event_id: _Optional[str] = ..., call: _Optional[_Union[_value_types_pb2.ToolCallRef, _Mapping]] = ..., availability_event_id: _Optional[str] = ..., timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...

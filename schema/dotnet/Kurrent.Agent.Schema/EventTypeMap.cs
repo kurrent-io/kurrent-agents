@@ -16,6 +16,8 @@ public static class EventTypeMap {
         ["ToolResultReceived"]            = typeof(ToolResultReceived),
         ["ToolProgressReported"]          = typeof(ToolProgressReported),
         ["ToolResultAmended"]             = typeof(ToolResultAmended),
+        ["SkillsAvailable"]               = typeof(SkillsAvailable),
+        ["SkillLoaded"]                   = typeof(SkillLoaded),
         ["UsageApplied"]                  = typeof(UsageApplied),
         ["InterruptIssued"]               = typeof(InterruptIssued),
         ["InterruptResolved"]             = typeof(InterruptResolved),

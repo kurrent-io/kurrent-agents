@@ -1,0 +1,19 @@
+{
+  "skill": {
+    "name": "review",
+    "doc_id": "13164b83-0870-42da-8be9-83fd687b7148",
+    "slug": "review",
+    "version": 3,
+    "content_hash": "sha256:bacd97bdbacd97bdbacd97bdbacd97bdbacd97bdbacd97bdbacd97bdbacd97bd"
+  },
+  "evidence": "native",
+  "confidence": "confirmed",
+  "turn_id": "turn-1",
+  "source_event_id": "skill-result",
+  "call": {
+    "call_event_id": "web",
+    "call_index": 0
+  },
+  "availability_event_id": "catalogue",
+  "timestamp": "2026-12-15T12:00:02Z"
+}

@@ -24,7 +24,7 @@ def test_registry_contains_all_canonical_events() -> None:
         "UserMessageReceived", "AssistantTextGenerated",
         "AssistantToolCallsGenerated", "AssistantThinkingGenerated",
         "ToolResultReceived", "ToolProgressReported", "ToolResultAmended",
-        "UsageApplied", "InterruptIssued", "InterruptResolved",
+        "SkillsAvailable", "SkillLoaded", "UsageApplied", "InterruptIssued", "InterruptResolved",
         "SubagentStarted", "SubagentCompleted", "FactRetained",
         "ArtifactVersionCreated", "EvalRunStarted", "TurnScored",
         "SessionScored", "EvalRunCompleted",

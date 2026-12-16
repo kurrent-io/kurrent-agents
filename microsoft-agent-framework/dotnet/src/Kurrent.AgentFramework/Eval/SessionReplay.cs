@@ -60,6 +60,7 @@ internal static class SessionReplay {
         if (patch.HasPartial) details.Partial = patch.Partial;
         if (patch.AppliedChanges is not null) details.AppliedChanges = patch.AppliedChanges;
         if (patch.Mcp is not null) details.Mcp = patch.Mcp;
+        if (patch.McpResult is not null) details.McpResult = patch.McpResult;
     }
 
     public static bool IsError(ToolResultReceived result) => result.Outcome is "failed" or "denied" or "cancelled";

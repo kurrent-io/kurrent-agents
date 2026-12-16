@@ -20,6 +20,8 @@ EVENT_TYPE_NAMES: dict[type[Message], str] = {
     _ev.ToolResultReceived: "ToolResultReceived",
     _ev.ToolProgressReported: "ToolProgressReported",
     _ev.ToolResultAmended: "ToolResultAmended",
+    _ev.SkillsAvailable: "SkillsAvailable",
+    _ev.SkillLoaded: "SkillLoaded",
     _ev.UsageApplied: "UsageApplied",
     _ev.InterruptIssued: "InterruptIssued",
     _ev.InterruptResolved: "InterruptResolved",

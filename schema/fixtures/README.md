@@ -10,12 +10,17 @@ Canonical payloads use snake_case, UTC timestamps such as `2026-04-21T10:00:00Z`
 
 ## From client input to shared events
 
-The inputs come from the [kcap test suite at ad51b9d](https://github.com/kurrent-io/kcap/tree/ad51b9d5af09c902af3f011084765c50a46b859c/test). They include synthetic transcripts and excerpts of captured test sessions. The CLI suite owns the complete files and the format-1 expectations. The examples here focus on particular observations. They do not claim that the current client emits the proposed payloads or that these fragments reconstruct the whole session.
+The original seven histories come from the [kcap test suite at ad51b9d](https://github.com/kurrent-io/kcap/tree/ad51b9d5af09c902af3f011084765c50a46b859c/test). They include synthetic transcripts and excerpts of captured test sessions. The CLI suite owns the complete files and the format-1 expectations. The examples here focus on particular observations. They do not claim that the current client emits the proposed payloads or that these fragments reconstruct the whole session.
+
+Three additional [Codex fixtures at 10327cb](https://github.com/kurrent-io/kcap/tree/10327cbb575129414d4a4cf294f883b2ed0f41e9/test) exercise recording boundaries. The code-mode rollout and skill pair are reduced, synthetic cases based on local Codex 0.177.4 probes with a fixed model and test MCP endpoint. IDs, paths, values and timing are illustrative. The hosted notifications are synthetic. Their params validate against that CLI's generated `v2/ItemCompletedNotification.json`. These cases specify expected observations for a future adapter.
 
 | Example | What to check |
 | --- | --- |
 | [Claude transcript](histories/claude-equal-counters.json) | Equal counts alone cannot establish an echo. Attribute each response independently. A failure in one result block leaves the other result intact. |
 | [Codex rollout across resume](histories/codex-search-resume.json) | Save the search ID before emitting anything. The later ID-less record yields two events. Search has its own kind and the synthetic status supplies no hits. |
+| [Codex code mode](histories/codex-code-mode.json) | Preserve the dynamic MCP call without inferring its parent. Match the direct command's completion by ID. |
+| [Hosted Codex](histories/codex-hosted-items.json) | Route by thread first. Preserve a false hint and the missing error flag. An object-valued change kind belongs to the child. |
+| [Codex skill injection](histories/codex-skill-injection.json) | Identical markup appears twice. Only typed injection supplies load evidence. |
 | [Codex patch](histories/codex-late-patch.json) | Apply late evidence to the original result, including after upload. |
 | [OpenCode v2 tool turn](histories/opencode-write-read.json) | Preserve one native write and one read via shell, along with the charge for each assistant message. |
 | [OpenCode v2 error](histories/opencode-missing-file.json) | One tool block carries both the read and the failure. |

@@ -17,7 +17,7 @@ This document describes the shared event vocabulary for Google ADK, Microsoft Ag
 7. **Hosted-agent runtime** as a distinct non-canonical concern. `AgentRun-{agent_id}` streams model daemon-managed CLI processes — orthogonal to the conversational session model, with late-bound `session_id` linking. (§2.3)
 8. **`ToolCallInfo.tool_kind`** — new optional field carrying a vendor-neutral classification of what a tool call does, drawn from ACP's `ToolKind` vocabulary. Lets a consumer read one closed set instead of maintaining a per-vendor tool-name table. Absent stays distinguishable from `other`. (§3.4.1)
 
-This revision adds decision evidence to interrupts (§3.3), ordered tool operations, progress, outcomes and amendments (§3.4), and targeted usage (§3.6). The existing event names and fields retain their meanings. A reader can display the conversation while skipping an unfamiliar event. Computing a total or answering who authorised an action requires understanding all the relevant evidence.
+This revision adds decision evidence to interrupts (§3.3), ordered tool operations, progress, outcomes and amendments (§3.4), skill inventories and exposure (§3.4.7), and targeted usage (§3.6). The existing event names and fields retain their meanings. A reader can display the conversation while skipping an unfamiliar event. Computing a total or answering who authorised an action requires understanding all the relevant evidence.
 
 ---
 
@@ -295,13 +295,17 @@ A [`ToolOperation`](./proto/kurrent/agent/v2/value_types.proto) carries its own 
 | `execute` | Usually none | Use invocation language and input references for commands and code. |
 | `think` | None | An explicit reasoning tool. Model reasoning text has its own event. |
 | `switch_mode` | `target_mode` | Requested mode when known. |
-| `other` | `skill_name` or none | A skill requires an explicit invocation. Reading its instructions remains a read. An opaque MCP call can still identify its endpoint. |
+| `other` | `skill_name` | Explicit request for a named skill. A file read remains a read. See §3.4.7 for evidence of delivery. |
+| `other` | `agent` | Requested `action` such as `spawn`, `message`, `list`, `wait`, `resume` or `close` with known target `agent_ids`. Only observed lifecycle events establish lineage. |
+| `other` | `plan_update` | `action` such as `replace`, `create` or `update` with optional `task_id`. The plan body stays in arguments. |
+| `read` | `media_path` | A request to view a media file. No claim about its contents. |
+| `other` | `user_question` | A request to ask the user, with optional positive `question_count`. A correlated interrupt pair owns the actual decision. |
 
 An absent or empty `operations` list means that no decomposition is available. The call itself remains visible. A producer that cannot describe all requested targets marks `invocation.partial` when it returns a subset. A partial list must never turn a potentially mutating command into a read.
 
-**Invocation.** `via` names a mechanism such as `native`, `shell`, `code`, `mcp` or `other`. Optional `actor` (`agent` or `user`), `language` and `working_directory` record known context. `mcp` holds an explicit `server` and `tool`, even when a known endpoint can be normalised to a more specific operation. Never infer an endpoint from ambiguous underscores in a tool name.
+**Invocation.** `via` names a mechanism such as `native`, `shell`, `code`, `mcp` or `other`. Optional `actor` (`agent` or `user`), `language` and `working_directory` record known context. `mcp` identifies a protocol endpoint (§3.4.6), even when the call has a more specific operation. Never infer an endpoint from ambiguous underscores in a tool name.
 
-**Large inputs.** Use `invocation.inputs` to identify a command, code, patch, before/after text, content or prompt without copying it. Each `ToolInputRef` has a `role` and an `argument_pointer`. This is a JSON Pointer rooted strictly in this call's visible `arguments`. For instance, `/edits/0/oldText` selects the first edit's original text. Escape `~` as `~0` and `/` as `~1` within a key. The optional zero-based `operation_index` selects an operation. Omit it for the entire invocation. Resolve only after access filtering and preserve argv boundaries. Invalid or unavailable references convey no text.
+**Large inputs.** Producers may omit `invocation.inputs` entirely. Use it to identify a command, code, patch, before/after text, content or prompt without copying it. Each `ToolInputRef` has a `role` and an `argument_pointer`. This is a JSON Pointer rooted strictly in this call's visible `arguments`. For instance, `/edits/0/oldText` selects the first edit's original text. Escape `~` as `~0` and `/` as `~1` within a key. The optional zero-based `operation_index` selects an operation. Omit it for the entire invocation. Resolve only after access filtering and preserve argv boundaries. Invalid or unavailable references convey no text.
 
 #### 3.4.5 Result details
 
@@ -313,9 +317,47 @@ An absent or empty `operations` list means that no decomposition is available. T
 | `lines`, `matches` | Reported line and match counts. |
 | `output_truncated`, `partial` | The captured body was cut, or the structured description omits information, respectively. |
 | `mcp` | Explicit endpoint learned from the response. Do not overwrite a conflicting call identity. |
+| `mcp_result` | Optional tool error flag, failure category and encoding of the existing result body (§3.4.6). |
 | `applied_changes` | A `ToolFileChanges` object whose `items` are reported changes in the same shape as `file_change`. Omission means unknown. `{}` explicitly reports no changes. |
 
 Keep the original `result`. A failed command can still have changed a file. Never copy requested changes into `applied_changes` without independent confirmation. Report the call's overall outcome even when individual effects remain unknown.
+
+#### 3.4.6 Nested calls and endpoint identity
+
+A script and a tool it actually invokes are distinct occurrences. Record an observed child as a normal call with its own result. When the harness supplies a reliable link, set `invocation.parent_call` to the enclosing call's `call_event_id` and zero-based `call_index`. Both fields are required together. Resolve within one source, reject cycles and out-of-range slots, and retain unresolved references on partial reads. A missing link means unknown nesting. Never infer parentage from proximity, a code fragment or a shared turn. A second view of the *same* occurrence contributes evidence to that occurrence. It creates no new call, approval or charge. Count script invocations and endpoint calls separately.
+
+Use `invocation.mcp` for the endpoint known at request time. `details.mcp` carries identity learned on completion. Join only consistent evidence. Keep a conflict visible and withhold the disputed grouping key. An amendment carrying an endpoint must repeat the full corrected endpoint.
+
+| Field | Meaning |
+|---|---|
+| `server`, `tool` | Retain the server alias and tool spelling as observed. For `tools/call`, require both. A missing method on a legacy pair means a tool call. |
+| `method`, `resource_uri`, `prompt_name` | For `resources/read` record the URI. For `prompts/get` record the prompt name. `resources/list` and `prompts/list` need neither. Omit `tool` on these methods. A returned resource link alone is no read. |
+| `provenance` | `harness_reported` means a structured harness or recognised bridge field supplied identity. `name_parsed` means an unambiguous qualified name. Omission means unknown. A report makes no claim about the authenticity of the remote service. |
+| `server_key` | Optional stable identifier from a versioned integration registry and a verified binding in the recording environment. Resolve aliases at capture. Omit for a parsed name alone, unknown configuration or collisions. Never derive by punctuation folding or plugin prefix stripping. |
+| `read_only_hint` | Optional reported annotation. False, true and absent are distinct. No annotation, alias, recorded provenance or grouping key grants permission. |
+
+Use generic operations where the endpoint contract warrants them. Keep application catalogues and business identifiers out of the shared vocabulary. Plugin and environment IDs belong to the producer extension. Apply visibility and redaction to the alias, arguments, URI, result and all derived fields.
+
+For a [CallToolResult](https://modelcontextprotocol.io/specification/2025-11-25/server/tools), preserve the permitted object once as JSON in `result` with `details.mcp_result.body_format = call_tool_result`. Retain ordered content (including `resource` and `resource_link`) and `structuredContent` when present. Never dereference links during replay. For plain text or an incomplete JSON fragment omit the marker. Flag omitted content or truncation. Preserve the original response when a later amendment adds evidence.
+
+Map an explicit `isError` to `mcp_result.is_error`. A true value means `outcome = failed` and `error_kind = tool` even on a successful transport. Use `protocol` for a reported JSON-RPC error and `transport` for a reported connection failure. Neither supplies an `is_error` flag. An unclassified failure can omit the kind. Missing error data alone cannot establish success. Use the common `duration_ms` for elapsed time. As for other details, replace `mcp_result` as a whole on amendment.
+
+#### 3.4.7 Skill availability and exposure
+
+Record these events in the originating session or subsession. Both can carry a source-local `turn_id`, observation `timestamp` and `extensions`. Preserve the observation boundary on replay. A child needs its own evidence.
+
+| Event | Required evidence | Interpretation |
+|---|---|---|
+| `SkillsAvailable` | `basis`, `coverage` and a set of `skills` | A snapshot at discovery or a change of inventory. `materialized` records files present, `discoverable` records a harness-visible catalogue and `offered` records the set actually offered for the named turn. |
+| `SkillLoaded` | `skill`, `evidence`, `confidence` and a source reference | An observation that instructions reached the agent, or a separately labelled inference. Reference the supporting canonical `source_event_id` when present and the originating `call` by event and slot when applicable. For a source-only injection preserve its native record identity in provenance. |
+
+Each `SkillIdentity` has a name or a managed `doc_id`. Include the known `slug`, positive integer `version` and `content_hash` at capture. Do not copy instruction bodies, absolute paths or today's version into these records. Keep different versions separate and leave ambiguous identities unattributed.
+
+A snapshot supersedes only its own basis in the same source and discovery epoch. It takes effect from the recorded boundary, never retroactively. Turn offers expire with the turn. Reset visibility on a new discovery epoch, including a fresh harness launch. `coverage = complete` with no entries reports an observed empty set. `partial` establishes only the listed positives. Missing, stale or incomplete evidence cannot establish absence. A local ledger alone only supports `materialized`. When visibility becomes unknown, emit a partial snapshot with no entries for that basis. Reference a matching snapshot by `availability_event_id` when known. Require matching source, interval and skill identity. A load without a snapshot is still useful evidence.
+
+Use `evidence` values `native`, `injected`, `harness_report` or `file_read`. Use `confidence = confirmed` for observed delivery, including a successful native response that supplies instructions or typed skill injection. Use `inferred` for a matched read or indirect signal with evidence of delivery. Intent, a failed call, a mention, a catalogue entry and an unexecuted shell operand are insufficient. Record attempted native calls with `operations[].skill_name`. They retain normal result semantics. Never manufacture a tool call for an injection.
+
+Deduplicate observations by stable source identity. Count activation once per source, turn and skill version, preferring confirmed evidence. Report distinct sessions separately. Never sum a native call and its load, infer relevance from availability or infer adherence or benefit from delivery. Use a consistent observed population for rates and report unknown coverage separately. Evaluation owns relevance and effectiveness.
 
 ### 3.5 Subagents (new)
 
@@ -649,6 +691,7 @@ Writers stamp `$schema_version = 2` on event metadata for the published v2 schem
 | Structured tool calls and results | Read existing names, arguments, whole-call kind and body | Admit typed fields and validate kinds, operation references and targets. Use §5.4 for producer-specific detail. |
 | Complete interrupt audit | Read the pair, prompts and free-text responses | Deploy the additional evidence fields, validate responder authority and map control and transcript identities (§3.3). |
 | Progress, result amendments and `UsageApplied` | Older readers can display the original response and inline usage | Upgrade readers and registries before depending on amended outcomes or exact totals. |
+| Skill observations | Display original calls and results | Admit both new events. Bound rates to covered sources and avoid double-counting legacy calls. |
 | Local recording and replication | Read the same canonical events after admission | Negotiate recording and delivery separately. Preserve source IDs, routing and run boundaries (§2.5). |
 
 The 0.6.0 packages include the new types. Existing integration writers can adopt them independently. Negotiate strict ingest support before transmitting new fields or events. Deploy capable readers first and keep legacy sessions readable under the contract that recorded them. A kcap protocol revision does not change `$schema_version`. A reader that skipped an amendment or an attribution cannot claim an authoritative outcome or total. Protobuf enforces field types. Writers and admission handlers enforce reference scope, uniqueness, authorisation and the accounting rules in this document.

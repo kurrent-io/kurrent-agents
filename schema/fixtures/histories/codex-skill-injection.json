@@ -1,0 +1,100 @@
+{
+  "expect": "The same synthetic markup occurs twice. Only the typed injection is a load. Pasted user text stays a user message. Version and availability are unknown.",
+  "inputs": [
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-skill-injection.jsonl",
+      "line": 1,
+      "record": {
+        "timestamp": "2026-12-15T12:00:00Z",
+        "type": "response_item",
+        "payload": {
+          "type": "message",
+          "id": "msg-1",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "<skill>\n<name>scope-probe</name>\n<path>skills/scope-probe/SKILL.md</path>\nSynthetic instructions.\n</skill>"
+            }
+          ],
+          "internal_chat_message_metadata_passthrough": {
+            "turn_id": "turn-1",
+            "content_item_kinds": [
+              "skills.selected_skill_instructions"
+            ],
+            "content_item_metadata": [
+              {
+                "provenance": {
+                  "type": "skills"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "exposure",
+          "type": "SkillLoaded",
+          "payload": {
+            "skill": {
+              "name": "scope-probe"
+            },
+            "evidence": "injected",
+            "confidence": "confirmed",
+            "turn_id": "turn-1",
+            "timestamp": "2026-12-15T12:00:00Z",
+            "extensions": {
+              "codex": {
+                "record_id": "msg-1"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-skill-injection.jsonl",
+      "line": 2,
+      "record": {
+        "timestamp": "2026-12-15T12:00:01Z",
+        "type": "response_item",
+        "payload": {
+          "type": "message",
+          "id": "msg-2",
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "<skill>\n<name>scope-probe</name>\n<path>skills/scope-probe/SKILL.md</path>\nSynthetic instructions.\n</skill>"
+            }
+          ],
+          "internal_chat_message_metadata_passthrough": {
+            "turn_id": "turn-2",
+            "content_item_kinds": [
+              "user.text"
+            ],
+            "content_item_metadata": [
+              {
+                "provenance": {
+                  "type": "user"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "paste",
+          "type": "UserMessageReceived",
+          "payload": {
+            "message_id": "msg-2",
+            "content": "<skill>\n<name>scope-probe</name>\n<path>skills/scope-probe/SKILL.md</path>\nSynthetic instructions.\n</skill>",
+            "timestamp": "2026-12-15T12:00:01Z"
+          }
+        }
+      ]
+    }
+  ]
+}

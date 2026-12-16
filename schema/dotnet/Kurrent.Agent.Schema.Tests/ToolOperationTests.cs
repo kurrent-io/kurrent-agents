@@ -75,4 +75,23 @@ public class ToolOperationTests {
         Assert.Equal("failed", observed.Outcome);
         Assert.Equal("a", Assert.Single(observed.Details.AppliedChanges.Items).Path);
     }
+
+    [Fact]
+    public void Nested_call_keeps_a_zero_parent_slot_and_separate_request_types() {
+        var call = SchemaJsonOptions.FromJson<ToolCallInfo>("""
+            {"invocation":{"via":"native","parent_call":{"call_event_id":"script","call_index":0}},
+             "operations":[
+               {"tool_kind":"other","agent":{"action":"message","agent_ids":["child"]}},
+               {"tool_kind":"other","plan_update":{"action":"update","task_id":"task"}},
+               {"tool_kind":"other","user_question":{"question_count":2}},
+               {"tool_kind":"read","media_path":"view.png"}]}
+            """);
+        var copy = SchemaJsonOptions.FromJson<ToolCallInfo>(SchemaJsonOptions.ToJson(call));
+        Assert.True(copy.Invocation.ParentCall.HasCallIndex);
+        Assert.Equal(0u, copy.Invocation.ParentCall.CallIndex);
+        Assert.Equal("child", copy.Operations[0].Agent.AgentIds.Single());
+        Assert.Equal("task", copy.Operations[1].PlanUpdate.TaskId);
+        Assert.Equal(2u, copy.Operations[2].UserQuestion.QuestionCount);
+        Assert.Equal("view.png", copy.Operations[3].MediaPath);
+    }
 }

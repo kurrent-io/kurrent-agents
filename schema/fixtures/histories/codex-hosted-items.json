@@ -1,0 +1,252 @@
+{
+  "expect": "Route by thread before matching item IDs. The child edit uses an object kind. A missing start can be recovered from a completed call. No isError or image result is invented. Compaction is not a tool. A child interaction by itself supplies no call.",
+  "inputs": [
+    {
+      "path": "test/Capacitor.Cli.Daemon.Tests.Unit/Harness/Codex/Fixtures/codex-hosted-items.jsonl",
+      "line": 1,
+      "record": {
+        "method": "item/completed",
+        "params": {
+          "threadId": "root",
+          "turnId": "turn-root",
+          "completedAtMs": 1797336006000,
+          "item": {
+            "type": "mcpToolCall",
+            "id": "m1",
+            "server": "sample-srv",
+            "tool": "run",
+            "arguments": {},
+            "status": "completed",
+            "readOnlyHint": false,
+            "pluginId": "sample",
+            "environmentId": "env",
+            "durationMs": 8,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "done"
+                }
+              ],
+              "structuredContent": {
+                "count": 1
+              }
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "host-call",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "m1",
+                "tool_name": "run",
+                "tool_kind": "other",
+                "arguments": {},
+                "invocation": {
+                  "via": "mcp",
+                  "mcp": {
+                    "server": "sample-srv",
+                    "tool": "run",
+                    "method": "tools/call",
+                    "provenance": "harness_reported",
+                    "read_only_hint": false
+                  }
+                },
+                "extensions": {
+                  "codex": {
+                    "plugin_id": "sample",
+                    "environment_id": "env"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "host-result",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "m1",
+            "outcome": "succeeded",
+            "origin": "reported",
+            "result": "{\"content\":[{\"type\":\"text\",\"text\":\"done\"}],\"structuredContent\":{\"count\":1}}",
+            "details": {
+              "duration_ms": 8,
+              "mcp_result": {
+                "body_format": "call_tool_result"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Cli.Daemon.Tests.Unit/Harness/Codex/Fixtures/codex-hosted-items.jsonl",
+      "line": 2,
+      "record": {
+        "method": "item/completed",
+        "params": {
+          "threadId": "child",
+          "turnId": "turn-child",
+          "completedAtMs": 1797336007000,
+          "item": {
+            "type": "fileChange",
+            "id": "m1",
+            "status": "completed",
+            "changes": [
+              {
+                "path": "a.cs",
+                "kind": {
+                  "type": "update"
+                },
+                "diff": "@@ -1 +1 @@\n-a\n+b"
+              }
+            ]
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "child-patch",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "m1",
+                "tool_name": "fileChange",
+                "arguments": {
+                  "changes": [
+                    {
+                      "path": "a.cs",
+                      "kind": {
+                        "type": "update"
+                      },
+                      "diff": "@@ -1 +1 @@\n-a\n+b"
+                    }
+                  ]
+                },
+                "tool_kind": "edit",
+                "invocation": {
+                  "via": "native"
+                },
+                "operations": [
+                  {
+                    "tool_kind": "edit",
+                    "file_change": {
+                      "op": "edit",
+                      "path": "a.cs"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "child-result",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "m1",
+            "outcome": "succeeded",
+            "origin": "reported",
+            "details": {
+              "applied_changes": {
+                "items": [
+                  {
+                    "op": "edit",
+                    "path": "a.cs"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Cli.Daemon.Tests.Unit/Harness/Codex/Fixtures/codex-hosted-items.jsonl",
+      "line": 3,
+      "record": {
+        "method": "item/completed",
+        "params": {
+          "threadId": "root",
+          "turnId": "turn-root",
+          "completedAtMs": 1797336008000,
+          "item": {
+            "type": "imageView",
+            "id": "view",
+            "path": "plot.png"
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "image",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "view",
+                "tool_name": "imageView",
+                "tool_kind": "read",
+                "arguments": {
+                  "path": "plot.png"
+                },
+                "invocation": {
+                  "via": "native"
+                },
+                "operations": [
+                  {
+                    "tool_kind": "read",
+                    "media_path": "plot.png"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Cli.Daemon.Tests.Unit/Harness/Codex/Fixtures/codex-hosted-items.jsonl",
+      "line": 4,
+      "record": {
+        "method": "item/completed",
+        "params": {
+          "threadId": "root",
+          "turnId": "turn-root",
+          "completedAtMs": 1797336009000,
+          "item": {
+            "type": "contextCompaction",
+            "id": "compact"
+          }
+        }
+      },
+      "events": []
+    },
+    {
+      "path": "test/Capacitor.Cli.Daemon.Tests.Unit/Harness/Codex/Fixtures/codex-hosted-items.jsonl",
+      "line": 5,
+      "record": {
+        "method": "item/completed",
+        "params": {
+          "threadId": "root",
+          "turnId": "turn-root",
+          "completedAtMs": 1797336010000,
+          "item": {
+            "type": "subAgentActivity",
+            "id": "activity",
+            "agentThreadId": "child",
+            "agentPath": "/root/child",
+            "kind": "interacted"
+          }
+        }
+      },
+      "events": []
+    }
+  ]
+}

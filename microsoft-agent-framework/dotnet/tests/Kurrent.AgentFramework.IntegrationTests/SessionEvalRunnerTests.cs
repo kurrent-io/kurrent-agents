@@ -83,7 +83,7 @@ public class SessionEvalRunnerTests(KurrentDbFixture db) {
         await using var client = db.CreateClient();
         var session = Guid.NewGuid().ToString("N");
         var id = Uuid.NewUuid();
-        var amendment = new ToolResultAmended { TargetEventId = id.ToString(), Details = new() { ExitCode = 0 } };
+        var amendment = new ToolResultAmended { TargetEventId = id.ToString(), Details = new() { ExitCode = 0, McpResult = new() { IsError = false } } };
         amendment.Extensions["sample"] = Struct.Parser.ParseJson("""{"new":true}""");
         var original = new ToolResultReceived { CallId = "a", Details = new() { DurationMs = 20 } };
         original.Extensions["sample"] = Struct.Parser.ParseJson("""{"old":true}""");
@@ -100,6 +100,8 @@ public class SessionEvalRunnerTests(KurrentDbFixture db) {
         await Assert.That(call.Result).IsNull();
         await Assert.That(call.TerminalResult!.Details.DurationMs).IsEqualTo(20u);
         await Assert.That(call.TerminalResult!.Details.HasExitCode).IsTrue();
+        await Assert.That(call.TerminalResult!.Details.McpResult.HasIsError).IsTrue();
+        await Assert.That(call.TerminalResult!.Details.McpResult.IsError).IsFalse();
         await Assert.That(call.TerminalResult!.Extensions["sample"].Fields.ContainsKey("old")).IsFalse();
         var evaluator = new FixedSessionEvaluator(1.0, "Helpfulness");
         await new EvalRunner(client).RunSessionAsync(session, "test", "test", evaluator);

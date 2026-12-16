@@ -266,3 +266,26 @@ message EvalRunCompleted {
   google.protobuf.Timestamp timestamp = 5;
   map<string, google.protobuf.Struct> extensions = 6;
 }
+
+// A snapshot for one source and evidence basis. An empty complete set is meaningful.
+message SkillsAvailable {
+  string basis = 1;
+  string coverage = 2;
+  repeated SkillIdentity skills = 3;
+  string turn_id = 4;
+  google.protobuf.Timestamp timestamp = 5;
+  map<string, google.protobuf.Struct> extensions = 6;
+}
+
+// Exposure evidence does not establish whether the agent followed the instructions.
+message SkillLoaded {
+  SkillIdentity skill = 1;
+  string evidence = 2;
+  string confidence = 3;
+  string turn_id = 4;
+  string source_event_id = 5;
+  ToolCallRef call = 6;
+  string availability_event_id = 7;
+  google.protobuf.Timestamp timestamp = 8;
+  map<string, google.protobuf.Struct> extensions = 9;
+}

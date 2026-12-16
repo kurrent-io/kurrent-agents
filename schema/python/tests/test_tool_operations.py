@@ -119,3 +119,20 @@ def test_mcp_endpoint_and_vendor_data_belong_to_one_call():
     ]}
     event = from_json(AssistantToolCallsGenerated, json.dumps(payload))
     assert json.loads(to_json(event)) == payload
+
+
+def test_nested_invocation_keeps_the_parent_slot_and_distinct_requests():
+    payload = {
+        "invocation": {"via": "native", "parent_call": {"call_event_id": "script", "call_index": 0}},
+        "operations": [
+            {"tool_kind": "other", "agent": {"action": "message", "agent_ids": ["child"]}},
+            {"tool_kind": "other", "plan_update": {"action": "update", "task_id": "task"}},
+            {"tool_kind": "other", "user_question": {"question_count": 2}},
+            {"tool_kind": "read", "media_path": "view.png"},
+        ],
+    }
+    call = from_json(ToolCallInfo, json.dumps(payload))
+    assert json.loads(to_json(call)) == payload
+    assert [op.WhichOneof("target") for op in call.operations] == [
+        "agent", "plan_update", "user_question", "media_path",
+    ]

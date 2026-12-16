@@ -48,11 +48,32 @@ message ToolInvocation {
   ToolMcpEndpoint mcp = 5;
   repeated ToolInputRef inputs = 6;
   bool partial = 7;
+  // Set only for an observed nested invocation with a proven parent.
+  ToolCallRef parent_call = 8;
+}
+
+message ToolCallRef {
+  string call_event_id = 1;
+  uint32 call_index = 2;
 }
 
 message ToolMcpEndpoint {
   string server = 1;
   string tool = 2;
+  // Keep server verbatim. Only a known binding supplies a stable key.
+  string server_key = 3;
+  string provenance = 4;
+  bool read_only_hint = 5;
+  string method = 6;
+  string resource_uri = 7;
+  string prompt_name = 8;
+}
+
+message ToolMcpResult {
+  bool is_error = 1;
+  string error_kind = 2;
+  // Describes the existing result string so structured content has one copy.
+  string body_format = 3;
 }
 
 message ToolInputRef {
@@ -75,7 +96,25 @@ message ToolOperation {
     string tool_search_query = 8;
     string skill_name = 9;
     string target_mode = 10;
+    ToolAgentAction agent = 11;
+    ToolPlanUpdate plan_update = 12;
+    string media_path = 13;
+    ToolUserQuestion user_question = 14;
   }
+}
+
+message ToolAgentAction {
+  string action = 1;
+  repeated string agent_ids = 2;
+}
+
+message ToolPlanUpdate {
+  string action = 1;
+  string task_id = 2;
+}
+
+message ToolUserQuestion {
+  uint32 question_count = 1;
 }
 
 message ToolFileRead {
@@ -111,6 +150,15 @@ message ToolResultDetails {
   ToolFileChanges applied_changes = 6;
   ToolMcpEndpoint mcp = 7;
   bool partial = 8;
+  ToolMcpResult mcp_result = 9;
+}
+
+message SkillIdentity {
+  string name = 1;
+  string doc_id = 2;
+  string slug = 3;
+  uint32 version = 4;
+  string content_hash = 5;
 }
 
 message InterruptOption {
