@@ -30,7 +30,9 @@ from kurrentdbclient import NewEvent, RecordedEvent
 
 from .events import (
     ADK_EXTENSION_KEY,
+    EXACT_MAP_KEY,
     AgentTransferred,
+    ArtifactVersionCreated,
     AssistantToolCallsGenerated,
     CanonicalEvent,
     Compaction,
@@ -38,11 +40,12 @@ from .events import (
     Rewind,
     StateDelta,
     UserMessageReceived,
+    _check_json,
     _EventBase,
     adk_extensions,
+    exact_map,
     proto_extensions,
-    retain_arguments,
-    tool_arguments,
+    retain_map,
 )
 
 logger = logging.getLogger("kurrent_google_adk._serialization")
@@ -88,6 +91,10 @@ def serialize(
     stamped last and wins over any caller-supplied value so the wire
     version stays authoritative.
     """
+    if isinstance(event, _EventBase):
+        for value in vars(event).values():
+            if isinstance(value, dict):
+                _check_json(value)
     data = (
         _canonical_json(event) if isinstance(event, Message)
         else event.model_dump_json(exclude_none=True, by_alias=True)
@@ -103,31 +110,37 @@ def serialize(
     )
 
 
+def _object_fields(message: Message, payload: dict[str, Any]):
+    if isinstance(message, ArtifactVersionCreated):
+        yield message, payload, "custom_metadata"
+    elif isinstance(message, AssistantToolCallsGenerated):
+        items = payload.get("tool_calls", payload.get("toolCalls", [])) or []
+        for call, item in zip(message.tool_calls, items, strict=True):
+            yield call, item, "arguments"
+
+
 def _canonical_json(event: Message) -> str:
     src = to_json(event)
-    if ADK_EXTENSION_KEY not in getattr(event, "extensions", {}) and not isinstance(event, AssistantToolCallsGenerated):
+    has_adk = ADK_EXTENSION_KEY in getattr(event, "extensions", {})
+    if not has_adk and not isinstance(event, (AssistantToolCallsGenerated, ArtifactVersionCreated)):
         return src
     payload = json.loads(src)
-    if ADK_EXTENSION_KEY in event.extensions:
+    if has_adk:
         payload["extensions"][ADK_EXTENSION_KEY] = adk_extensions(event)
-    if isinstance(event, AssistantToolCallsGenerated):
-        for item, call in zip(payload.get("tool_calls", []), event.tool_calls, strict=True):
-            extensions = item.get("extensions", {})
-            adk = extensions.get(ADK_EXTENSION_KEY, {})
-            if "arguments_json" in adk:
-                item["arguments"] = tool_arguments(call)
-                del adk["arguments_json"]
-                if not adk:
-                    del extensions[ADK_EXTENSION_KEY]
-                if not extensions:
-                    del item["extensions"]
+    for message, item, field in _object_fields(event, payload):
+        extensions = item.get("extensions", {})
+        if EXACT_MAP_KEY in extensions:
+            item[field] = exact_map(message, field)
+            del extensions[EXACT_MAP_KEY]
+            if not extensions:
+                del item["extensions"]
     return json.dumps(payload, allow_nan=False, separators=(",", ":"))
 
 
 def _canonical_event(cls: type[Message], src: str) -> Message:
     message = from_json(cls, src)
     has_adk = ADK_EXTENSION_KEY in getattr(message, "extensions", {})
-    if not has_adk and not isinstance(message, AssistantToolCallsGenerated):
+    if not has_adk and not isinstance(message, (AssistantToolCallsGenerated, ArtifactVersionCreated)):
         return message
     # Recover the original maps from JSON before using any Struct-converted numbers.
     payload = json.loads(src)
@@ -137,14 +150,12 @@ def _canonical_event(cls: type[Message], src: str) -> Message:
             raise ValueError("Invalid ADK extension")
         message.extensions[ADK_EXTENSION_KEY].CopyFrom(proto_extensions(fields)[ADK_EXTENSION_KEY])
         adk_extensions(message)
-    if isinstance(message, AssistantToolCallsGenerated):
-        items = payload.get("tool_calls", payload.get("toolCalls", [])) or []
-        for call, item in zip(message.tool_calls, items, strict=True):
-            ext = call.extensions.get(ADK_EXTENSION_KEY)
-            if ext is not None and "arguments_json" in ext:
-                raise ValueError("Reserved ADK argument field")
-            if call.HasField("arguments"):
-                retain_arguments(call, item["arguments"])
+    for target, item, field in _object_fields(message, payload):
+        if EXACT_MAP_KEY in target.extensions:
+            raise ValueError("Reserved ADK extension")
+        if target.HasField(field):
+            key = field if field in item else target.DESCRIPTOR.fields_by_name[field].json_name
+            retain_map(target, field, item[key])
     return message
 
 

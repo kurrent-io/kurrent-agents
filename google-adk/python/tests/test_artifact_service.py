@@ -75,7 +75,7 @@ class TestSaveLoad:
         payload = {
             "inline_bytes": "YQ==",
             "canonical_uri": f"kurrentdb+stream://{stream}/0",
-            "custom_metadata": {"__part_kind__": "text"},
+            "custom_metadata": {"__part_kind__": "text", "id": 2**60 + 1},
             "created_at": "2026-04-21T10:20:00Z",
             "version": 0,
         }
@@ -86,6 +86,8 @@ class TestSaveLoad:
         )
         part = await KurrentDBArtifactService(kurrentdb_client).load_artifact(**key)
         assert part is not None and part.text == "a"
+        version = await KurrentDBArtifactService(kurrentdb_client).get_artifact_version(**key)
+        assert version is not None and version.custom_metadata["id"] == 2**60 + 1
 
     @pytest.mark.parametrize("metadata", [{"size_bytes": "2"}, {"sha256": hashlib.sha256(b"b").hexdigest()}])
     @pytest.mark.parametrize("kind", ["text", "inline_data"])
@@ -273,7 +275,7 @@ class TestVersioning:
             session_id=sid,
             filename="doc.txt",
             artifact=_text_part("hello"),
-            custom_metadata={"source": "crm"},
+            custom_metadata={"source": "crm", "ids": [1, 1.0, 2**60 + 1]},
         )
 
         versions = await service.list_artifact_versions(
@@ -285,6 +287,15 @@ class TestVersioning:
         assert v.mime_type == "text/plain; charset=utf-8"
         # Custom metadata round-trips alongside the internal part-kind hint.
         assert v.custom_metadata["source"] == "crm"
+        latest = await service.get_artifact_version(
+            app_name=app, user_id=user, session_id=sid, filename="doc.txt"
+        )
+        assert latest is not None
+        for version in (v, latest):
+            ids = version.custom_metadata["ids"]
+            assert ids == [1, 1.0, 2**60 + 1]
+            assert type(ids[0]) is int
+            assert type(ids[1]) is float
         assert v.create_time > 0
         # Synthesised URI for inline content.
         assert v.canonical_uri.startswith("kurrentdb+stream://AgentArtifact-")

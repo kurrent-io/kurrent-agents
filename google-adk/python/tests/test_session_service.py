@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import uuid
 
+import pytest
 from google.adk.events.event import Event as AdkEvent
 from google.adk.events.event_actions import EventActions
 from google.adk.sessions.base_session_service import GetSessionConfig
@@ -164,6 +165,37 @@ class TestAppendAndGet:
 
 
 class TestState:
+    @pytest.mark.parametrize("rewind", [False, True])
+    async def test_invalid_state_leaves_live_and_stored_sessions_unchanged(
+        self, kurrentdb_client: AsyncKurrentDBClient, rewind: bool
+    ) -> None:
+        service = KurrentDBSessionService(kurrentdb_client)
+        app, user, sid = _new_session_ids()
+        key = dict(app_name=app, user_id=user, session_id=sid)
+        session = await service.create_session(**key)
+        event = _assistant_text_event("invalid")
+        event.actions = EventActions(
+            state_delta={"bad": (1, 2), "temp:bad": 2},
+            rewind_before_invocation_id="inv_1" if rewind else None,
+        )
+        with pytest.raises(ValueError, match="JSON"):
+            await service.append_event(session, event)
+        assert session.state == {} and session.events == []
+        loaded = await service.get_session(**key)
+        assert loaded is not None and loaded.state == {} and loaded.events == []
+
+    async def test_temporary_values_stay_in_memory(self, kurrentdb_client: AsyncKurrentDBClient) -> None:
+        service = KurrentDBSessionService(kurrentdb_client)
+        app, user, sid = _new_session_ids()
+        key = dict(app_name=app, user_id=user, session_id=sid)
+        session = await service.create_session(**key)
+        event = _assistant_text_event("hello")
+        event.actions = EventActions(state_delta={"temp:value": (1, 2), "counter": 1})
+        await service.append_event(session, event)
+        assert session.state["temp:value"] == (1, 2)
+        loaded = await service.get_session(**key)
+        assert loaded is not None and loaded.state == {"counter": 1}
+
     async def test_state_delta_round_trips(
         self, kurrentdb_client: AsyncKurrentDBClient
     ) -> None:

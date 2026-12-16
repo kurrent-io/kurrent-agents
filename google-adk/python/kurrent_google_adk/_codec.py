@@ -56,9 +56,9 @@ from .events import (
     UserMessageReceived,
     adk_extensions,
     event_timestamp,
+    exact_map,
     proto_extensions,
-    retain_arguments,
-    tool_arguments,
+    retain_map,
 )
 
 # ----- Write path ------------------------------------------------------------
@@ -302,7 +302,7 @@ def _tool_call_info(fc: types.FunctionCall) -> ToolCallInfo:
         arguments=dict(fc.args) if fc.args is not None else None,
     )
     if fc.args is not None:
-        retain_arguments(call, fc.args)
+        retain_map(call, "arguments", fc.args)
     return call
 
 
@@ -446,7 +446,7 @@ def _reconstruct_one(group: list[CanonicalEvent]) -> AdkEvent:
                         function_call=types.FunctionCall(
                             id=tc.call_id or None,
                             name=tc.tool_name or None,
-                            args=tool_arguments(tc),
+                            args=exact_map(tc, "arguments"),
                         )
                     )
                 )

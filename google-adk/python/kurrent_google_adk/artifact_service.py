@@ -32,7 +32,6 @@ from google.adk.artifacts.base_artifact_service import (
     ensure_part,
 )
 from google.genai import types
-from google.protobuf.json_format import MessageToDict
 from kurrentdbclient import StreamState
 from kurrentdbclient.exceptions import NotFoundError, StreamIsDeletedError
 
@@ -126,6 +125,7 @@ class KurrentDBArtifactService(BaseArtifactService):
             created_at=datetime.now(UTC),
         )
 
+        _events.retain_map(event, "custom_metadata", merged_metadata)
         scope_metadata = {
             _SCOPE_METADATA_KEY: {
                 "app_name": app_name,
@@ -426,7 +426,7 @@ def _decode_part(event: _events.ArtifactVersionCreated) -> types.Part:
             raise ValueError("Artifact integrity check failed for size_bytes")
         if event.HasField("sha256") and event.sha256 != hashlib.sha256(data).hexdigest():
             raise ValueError("Artifact integrity check failed for sha256")
-        if MessageToDict(event.custom_metadata).get(_PART_KIND_KEY) == _PART_KIND_TEXT:
+        if (_events.exact_map(event, "custom_metadata") or {}).get(_PART_KIND_KEY) == _PART_KIND_TEXT:
             return types.Part(text=data.decode("utf-8"))
         return types.Part(inline_data=types.Blob(data=data, mime_type=mime_type))
     if event.HasField("canonical_uri"):
@@ -458,7 +458,7 @@ def _to_artifact_version(
             if event.HasField("canonical_uri")
             else _synthesize_stream_uri(stream, event.version)
         ),
-        custom_metadata=MessageToDict(event.custom_metadata),
+        custom_metadata=_events.exact_map(event, "custom_metadata") or {},
         create_time=event.created_at.ToDatetime(tzinfo=UTC).timestamp(),
         mime_type=event.mime_type if event.HasField("mime_type") else None,
     )

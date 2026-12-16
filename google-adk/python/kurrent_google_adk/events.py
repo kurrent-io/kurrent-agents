@@ -117,18 +117,21 @@ def adk_extensions(event: CanonicalEvent) -> dict[str, Any]:
     return _map_state(MessageToDict(value), encode=False) if isinstance(value, Struct) else value or {}
 
 
-def retain_arguments(call: ToolCallInfo, arguments: dict[str, Any]) -> None:
-    # This temporary field never goes on the wire. Struct cannot retain JSON integer types.
-    if _check_json(arguments):
-        call.extensions[ADK_EXTENSION_KEY]["arguments_json"] = json.dumps(arguments, allow_nan=False)
-        call.ClearField("arguments")
+EXACT_MAP_KEY = "_adk_exact_map"
 
 
-def tool_arguments(call: ToolCallInfo) -> dict[str, Any] | None:
-    ext = call.extensions.get(ADK_EXTENSION_KEY)
-    if ext is not None and "arguments_json" in ext:
-        return json.loads(ext["arguments_json"])
-    return MessageToDict(call.arguments) if call.HasField("arguments") else None
+def retain_map(message: Message, field: str, value: dict[str, Any]) -> None:
+    # Private to the in-memory conversion. Only the original object is written to the stream.
+    if _check_json(value):
+        message.extensions[EXACT_MAP_KEY][field] = json.dumps(value, allow_nan=False)
+        message.ClearField(field)
+
+
+def exact_map(message: Message, field: str) -> dict[str, Any] | None:
+    retained = message.extensions.get(EXACT_MAP_KEY)
+    if retained is not None and field in retained:
+        return json.loads(retained[field])
+    return MessageToDict(getattr(message, field)) if message.HasField(field) else None
 
 
 def event_timestamp(value: datetime | Timestamp) -> float:

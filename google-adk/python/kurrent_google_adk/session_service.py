@@ -26,6 +26,7 @@ from google.adk.sessions.base_session_service import (
     ListSessionsResponse,
 )
 from google.adk.sessions.session import Session
+from google.adk.sessions.state import State
 from google.genai import types
 from kurrent_agent_schema.usage import USAGE_METADATA_KEY
 from kurrentdbclient import AsyncKurrentDBClient, StreamState
@@ -221,19 +222,17 @@ class KurrentDBSessionService(BaseSessionService):
     # --------------------------------------------------------------- append
 
     async def append_event(self, session: Session, event: AdkEvent) -> AdkEvent:
-        # Base class handles Event.partial short-circuit, temp-state apply/trim,
-        # and in-memory session state/event updates.
-        await super().append_event(session=session, event=event)
-
         if event.partial:
-            # Base class returned early; we should not persist partials.
             return event
 
-        key = SessionKey(session.app_name, session.user_id, session.id)
-        canonical_events = event_to_canonical(event)
-        if not canonical_events:
-            return event
-
+        # ADK applies temporary keys to live state and strips them from the saved event.
+        # Prepare the durable copy first so a refused append leaves the live session untouched.
+        durable = event
+        if event.actions and event.actions.state_delta:
+            delta = {k: v for k, v in event.actions.state_delta.items() if not k.startswith(State.TEMP_PREFIX)}
+            actions = event.actions.model_copy(update={"state_delta": delta})
+            durable = event.model_copy(update={"actions": actions})
+        canonical_events = event_to_canonical(durable)
         usage_metadata = extract_usage_metadata(event)
         new_events = [
             _serialization.serialize(
@@ -248,10 +247,13 @@ class KurrentDBSessionService(BaseSessionService):
             for canonical in canonical_events
         ]
 
-        stream = for_session(session.id)
-        await self._append_with_retry(key, stream, new_events)
-        session.last_update_time = event.timestamp
-        return event
+        if new_events:
+            key = SessionKey(session.app_name, session.user_id, session.id)
+            await self._append_with_retry(key, for_session(session.id), new_events)
+        appended = await super().append_event(session=session, event=event)
+        if new_events:
+            session.last_update_time = event.timestamp
+        return appended
 
     # ---------------------------------------------------- concurrency helpers
 

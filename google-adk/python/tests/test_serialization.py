@@ -119,6 +119,17 @@ def test_agent_transferred_round_trip() -> None:
     assert decoded == original
 
 
+@pytest.mark.parametrize("event", [
+    StateDelta(delta={"value": _ts()}, timestamp=_ts()),
+    Rewind(rewind_before_invocation_id="inv", state_delta={"value": _ts()}, timestamp=_ts()),
+    Compaction(start_timestamp=_ts(), end_timestamp=_ts(), compacted_content={"a": {1}}, timestamp=_ts()),
+    AgentTransferred(to_agent="agent", extensions={"adk": {"value": (1, 2)}}, timestamp=_ts()),
+])
+def test_local_event_maps_reject_lossy_conversions(event) -> None:
+    with pytest.raises(ValueError, match="JSON"):
+        _serialization.serialize(event)
+
+
 def test_rewind_round_trip() -> None:
     original = Rewind(
         rewind_before_invocation_id="inv-7",
