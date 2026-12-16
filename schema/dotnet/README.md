@@ -13,7 +13,7 @@ Backed by Protobuf codegen from [`schema/proto/`](../proto/). The JSON wire form
 - **Canonical event message classes** (`Kurrent.Agent.Schema.Events`, generated from Protobuf): `SessionStarted`, `SessionEnded`, `SessionContinuedAs`, `UserMessageReceived`, `AssistantTextGenerated`, `AssistantToolCallsGenerated`, `AssistantThinkingGenerated`, `ToolProgressReported`, `ToolResultReceived`, `ToolResultAmended`, `SkillsAvailable`, `SkillLoaded`, `UsageApplied`, `InterruptIssued`, `InterruptResolved`, `SubagentStarted`, `SubagentCompleted`, `FactRetained`, `ArtifactVersionCreated`, `EvalRunStarted`, `TurnScored`, `SessionScored`, `EvalRunCompleted`.
 - **Value types**: `AgentConfig`, `ToolSpec`, `ToolCallInfo`, `ToolInvocation`, `ToolOperation`, `ToolInputRef`, `ToolMcpEndpoint`, `ToolMcpResult`, `ToolCallRef`, `ToolAgentAction`, `ToolPlanUpdate`, `ToolUserQuestion`, `SkillIdentity`, `ToolFileRead`, `ToolFileQuery`, `ToolFileChange`, `ToolFileChanges`, `ToolResultDetails`, `InterruptQuestion`, `InterruptOption`, `InterruptAnswer`, `UsageAttributionTarget`.
 - **Usage metadata**: `TokenUsage` on `$usage` metadata or in `UsageApplied`, once per charge.
-- **Stream-name builders**: `StreamNames.AgentSession`, `AgentSubsession`, `AgentMemory`, `AgentArtifact`, `EvalRun`.
+- **Stream-name builders**: `StreamNames.AgentSession`, `AgentSubsession`, `AgentMemory`, `AgentArtifact`, `AgentArtifactById`, `EvalRun`.
 - **JSON helpers**: `SchemaJsonOptions.ToJson(message)` / `SchemaJsonOptions.FromJson<T>(src)` wrap `Google.Protobuf.JsonFormatter` / `JsonParser` with `preserve_proto_field_name` and tolerant-read settings.
 - **Event-type map**: `EventTypeMap.All`.
 
@@ -39,6 +39,14 @@ var roundTripped = SchemaJsonOptions.FromJson<UserMessageReceived>(json);
 var stream = StreamNames.AgentSession("sess-0001"); // "AgentSession-sess-0001"
 var eventType = EventTypeMap.All["UserMessageReceived"]; // "UserMessageReceived"
 ```
+
+## Artifact versions
+
+Use `StreamNames.AgentArtifactById(artifactId)` for an artifact with a stable UUID.
+Keep `AgentArtifact` for artifacts identified by a scoped filename.
+Supply a zero-based version, a publication timestamp and exactly one of
+inline bytes or an immutable content reference. See the
+[artifact contract](../SCHEMA_v2.md#artifactversioncreated).
 
 ## Tool calls
 

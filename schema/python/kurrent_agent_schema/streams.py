@@ -5,6 +5,8 @@ See ``schema/SCHEMA_v2.md §2`` for the full stream taxonomy.
 
 from __future__ import annotations
 
+from uuid import UUID
+
 AGENT_SESSION_PREFIX: str = "AgentSession-"
 AGENT_SUBSESSION_PREFIX: str = "AgentSubsession-"
 AGENT_MEMORY_PREFIX: str = "AgentMemory-"
@@ -36,6 +38,14 @@ def agent_memory_stream(app_name: str, user_id: str) -> str:
 def agent_artifact_stream(scope: str, filename: str) -> str:
     """Binary artifact versions. ``scope`` is integration-defined."""
     return f"{AGENT_ARTIFACT_PREFIX}{scope}-{filename}"
+
+
+def agent_artifact_stream_by_id(artifact_id: str) -> str:
+    """An ID-only stream cannot collide with a legacy scope-filename suffix."""
+    value = UUID(artifact_id)
+    if artifact_id.lower() not in (value.hex, str(value)):
+        raise ValueError("Expected an artifact UUID in compact or dashed form")
+    return AGENT_ARTIFACT_PREFIX + value.hex
 
 
 def eval_run_stream(run_id: str) -> str:

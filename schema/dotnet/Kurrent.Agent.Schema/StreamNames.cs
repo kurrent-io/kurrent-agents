@@ -31,6 +31,13 @@ public static class StreamNames {
     public static string AgentArtifact(string scope, string filename) =>
         $"{AgentArtifactPrefix}{NormalizeId(scope)}-{NormalizeId(filename)}";
 
+    public static string AgentArtifactById(string artifactId) {
+        if (artifactId.Length is not (32 or 36) ||
+            !Guid.TryParseExact(artifactId, artifactId.Length == 32 ? "N" : "D", out var id))
+            throw new ArgumentException("Expected an artifact UUID in compact or dashed form", nameof(artifactId));
+        return $"{AgentArtifactPrefix}{id:N}";
+    }
+
     public static string EvalRun(string runId) =>
         $"{EvalRunPrefix}{NormalizeId(runId)}";
 }

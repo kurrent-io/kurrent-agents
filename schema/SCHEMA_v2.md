@@ -30,7 +30,8 @@ This revision adds decision evidence to interrupts (§3.3), ordered tool operati
 | `AgentSession-{session_id}` | `AgentSession` | Durable conversation, including interrupt requests and their resolutions. |
 | `AgentSubsession-{parent_session_id}-{agent_id}` | `AgentSubsession` | **New in v2.** Subagent conversation stream. Replaces the v1 `AgentSession-{id}__{normalised_subpath}` convention. |
 | `AgentMemory-{app_name}-{user_id}` | `AgentMemory` | Retained facts, per-app per-user. |
-| `AgentArtifact-{scope}-{filename}` | `AgentArtifact` | Binary artifact versions. |
+| `AgentArtifact-{artifact_id}` | `AgentArtifact` | Versions of one artifact with a stable UUID. |
+| `AgentArtifact-{scope}-{filename}` | `AgentArtifact` | Versions identified by a scoped filename, including Google ADK. |
 | `EvalRun-{run_id}` | `EvalRun` | Eval scores and completion. |
 
 ### 2.2 Framework-specific streams (ignored by non-owners)
@@ -430,7 +431,53 @@ For example, [this fixture](./fixtures/events/UsageApplied.json) anchors the res
 
 ### 3.7 Memory, artifacts and evaluation
 
-`FactRetained`, `ArtifactVersionCreated`, `EvalRunStarted`, `TurnScored` and `EvalRunCompleted` follow v1 §3.5–§3.7. `SessionScored` adds session-level evaluation.
+`FactRetained`, `EvalRunStarted`, `TurnScored` and `EvalRunCompleted` follow v1 §3.5–§3.7. `SessionScored` adds session-level evaluation.
+
+#### `ArtifactVersionCreated`
+
+An artifact can outlive its publishing session. Append one event per published
+version, including when a new version reuses the same bytes. For an artifact
+with a stable UUID, use `AgentArtifact-{artifact_id}` and include that same
+lowercase, dashless UUID in every event. A rename leaves the stream alone.
+Keep the existing scope and filename key for stores where the filename is the
+identity. An ID-only suffix has no dash, so the two address forms are disjoint.
+
+| Field | Meaning |
+|---|---|
+| `version`, `created_at` | Required zero-based, increasing version and UTC publication timestamp. |
+| `artifact_id`, `filename` | Stable UUID for ID-addressed streams and optional filename at publication. |
+| `mime_type` | Optional content type, including any charset. |
+| `inline_bytes` | Exact payload, base64 in JSON. An explicitly empty value represents a zero-byte file. |
+| `canonical_uri` | Opaque reference pinned to one immutable version of the content. |
+| `sha256`, `size_bytes` | Optional lowercase SHA-256 hex digest and unsigned byte count of the original content. Protobuf JSON writes the count as a decimal string. |
+| `published_by`, `published_from_session_id` | Optional publisher and originating session identifiers. Omit either when unknown. |
+| `custom_metadata`, `extensions` | Caller metadata and integration-specific data, respectively. |
+
+Write exactly one of `inline_bytes` and a nonblank `canonical_uri`. Both
+shared JSON writers check field presence, digest syntax and inline integrity
+when supplied. The storage adapter must pin external references and check
+integrity on retrieval. Never persist temporary signed URLs or credentials.
+A reference conveys no access rights. Resolve under current authorization
+and respect deletion and takedown.
+
+Readers accept older events without the additional fields. For older ADK
+records containing inline bytes and a synthetic `kurrentdb+stream://` URI,
+use the bytes. Omit the synthetic URI when writing a new event.
+
+**Proposed mapping for kcap Pages.** Keep `Artefact-{id}` as the source of
+page lifecycle events. Project only `ArtefactVersionPublished` into the
+canonical version history. Map the page ID to `artifact_id`, publication
+version `n` to `version = n - 1`, `published_at` to `created_at` and
+`content_type` to `mime_type`. Copy `sha256`, `size_bytes`, `published_by`
+and `published_from_session_id`. The digest covers the stored UTF-8 HTML
+before presentation changes.
+
+For example, page version 8 is canonical version 7. A private resolver could
+use `urn:example:kcap:page:68d2bcb7e2c84acc8becd5427f04e443:version:8`
+as its reference and locate the original bytes in
+`ArtefactContent-{id}-{sha256}`. This example defines no public endpoint.
+Leave page titles, sharing, grants and lifecycle decisions with Pages. The
+canonical view needs neither a copy of the HTML nor a second write on publish.
 
 #### `SessionScored`
 

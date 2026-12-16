@@ -216,6 +216,13 @@ message ArtifactVersionCreated {
   google.protobuf.Struct custom_metadata = 5;
   google.protobuf.Timestamp created_at = 6;
   map<string, google.protobuf.Struct> extensions = 7;
+  // Stable identity survives a rename. Legacy scope/filename streams omit it.
+  string artifact_id = 8;
+  string filename = 9;
+  string sha256 = 10;
+  uint64 size_bytes = 11;
+  string published_by = 12;
+  string published_from_session_id = 13;
 }
 
 // =====================================================================
