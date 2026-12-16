@@ -125,6 +125,13 @@ Everything that doesn't land on a canonical field rides under `extensions.adk` o
 
 All remaining `EventActions` fields and every `LlmResponse` field go under `extensions.adk.actions.*` and `extensions.adk.llm_response.*` respectively.
 
+Keep action maps, memory metadata and tool arguments as ordinary objects
+on the wire so older readers can resume. Protobuf Struct represents numbers
+as doubles. During conversion the adapter carries precision-sensitive maps
+as JSON text in memory and restores their original keys before persistence.
+This keeps integer identifiers exact and distinguishes `1` from `1.0`.
+State and metadata require JSON values and string object keys.
+
 ### 5.3 Reconstruction on read
 
 `KurrentDBSessionService._canonical_to_event` reverses the decomposition. Canonical events that share an `extensions.adk.id` (the source ADK event's id) are merged back into one ADK `Event` when they originated from a single decomposition (e.g. assistant text + tool calls, or assistant text + thinking). All fields in `extensions.adk` are restored verbatim. Round-trip structural equality is a hard test invariant (§12).
@@ -225,7 +232,11 @@ Wider scopes (`AgentMemory-{app}` app-shared, `AgentMemory` global) are reserved
 
 One stream per artifact: `AgentArtifact-{app}-{user}-{session}-{filename}` (or `AgentArtifact-{app}-{user}-{filename}` when `session_id=None`). Each `save_artifact` call emits a canonical `ArtifactVersionCreated` event (`SCHEMA_v2.md §3.7`); version equals stream revision (first save returns `0`, per `BaseArtifactService` contract in `artifacts/base_artifact_service.py:88`).
 
-Binary payloads above a configurable threshold (default `1 MiB`) are offloaded; the event carries `canonical_uri` pointing to external storage (S3, GCS, filesystem — pluggable via a small `BlobSink` interface). Smaller payloads stay inline as base64.
+Inline text and binary data carry byte length and SHA-256. The service rejects
+inline payloads larger than the configured threshold (default 1 MiB). For a
+file reference the caller supplies the URI. Only the ADK response needs a
+synthetic stream URI for inline content. Readers accept existing records
+that include both inline bytes and a synthetic URI.
 
 ### 7.4 `KurrentDBCredentialService`
 

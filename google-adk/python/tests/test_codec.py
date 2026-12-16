@@ -10,6 +10,9 @@ For each representative ADK Event shape we assert:
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
+import pytest
 from google.adk.events.event import Event as AdkEvent
 from google.adk.events.event_actions import EventActions, EventCompaction
 from google.genai import types
@@ -120,6 +123,20 @@ class TestAssistantText:
 
 
 class TestAssistantToolCalls:
+    def test_numeric_arguments_survive_reconstruction(self) -> None:
+        args = {"ids": [1, 1.0, 2**60 + 1]}
+        event = _make_event(
+            author="root_agent",
+            content=types.Content(role="model", parts=[
+                types.Part(function_call=types.FunctionCall(id="one", name="lookup", args=args))
+            ]),
+        )
+        [result] = canonical_to_events(event_to_canonical(event))
+        recovered = result.get_function_calls()[0].args
+        assert recovered == args
+        assert type(recovered["ids"][0]) is int
+        assert type(recovered["ids"][1]) is float
+
     def test_tool_calls_only(self) -> None:
         original = _make_event(
             author="root_agent",
@@ -137,7 +154,7 @@ class TestAssistantToolCalls:
         canonical = event_to_canonical(original)
         assert len(canonical) == 1
         assert isinstance(canonical[0], AssistantToolCallsGenerated)
-        assert canonical[0].content is None
+        assert not canonical[0].HasField("content")
         assert canonical[0].tool_calls[0].call_id == "c1"
         assert canonical[0].tool_calls[0].tool_name == "search"
         assert canonical[0].tool_calls[0].arguments == {"q": "kurrent"}
@@ -363,6 +380,16 @@ class TestMetaEvents:
 
 
 class TestActionsPreservation:
+    @pytest.mark.parametrize("value", [datetime(2026, 1, 1, tzinfo=UTC), {"x"}, (1, 2), float("nan"), {1: "value"}])
+    def test_non_json_state_is_rejected_before_persistence(self, value) -> None:
+        event = _make_event(
+            author="root",
+            content=types.Content(role="model", parts=[types.Part(text="ok")]),
+            actions=EventActions(state_delta={"value": value}),
+        )
+        with pytest.raises(ValueError, match="JSON"):
+            event_to_canonical(event)
+
     def test_state_delta_round_trips_verbatim(self) -> None:
         """State delta is preserved in extensions.adk; session service routes
         by prefix separately."""
@@ -512,7 +539,7 @@ def test_thought_part_emits_assistant_thinking_generated() -> None:
     thinking = next(c for c in canonical if isinstance(c, AssistantThinkingGenerated))
     assert thinking.content == "planning steps"
     assert thinking.encrypted is False
-    assert thinking.signature is None
+    assert not thinking.HasField("signature")
 
     text = next(c for c in canonical if isinstance(c, AssistantTextGenerated))
     assert text.content == "here is the answer"

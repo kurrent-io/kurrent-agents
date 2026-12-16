@@ -27,7 +27,7 @@ from kurrentdbclient.exceptions import NotFoundError
 from . import _serialization
 from . import events as _events
 from ._streams import for_memory
-from .events import ADK_EXTENSION_KEY
+from .events import adk_extensions, proto_extensions
 
 if TYPE_CHECKING:  # pragma: no cover
     from google.adk.events.event import Event
@@ -177,7 +177,7 @@ def _fact_from_event(
     return _events.FactRetained(
         fact=text,
         retained_at=datetime.now(UTC),
-        extensions={ADK_EXTENSION_KEY: ext} if ext else None,
+        extensions=proto_extensions(ext) if ext else None,
     )
 
 
@@ -203,14 +203,14 @@ def _fact_from_memory_entry(
     return _events.FactRetained(
         fact=text,
         retained_at=datetime.now(UTC),
-        extensions={ADK_EXTENSION_KEY: ext} if ext else None,
+        extensions=proto_extensions(ext) if ext else None,
     )
 
 
 def _memory_entry_from_fact(fact: _events.FactRetained) -> MemoryEntry | None:
     if not fact.fact.strip():
         return None
-    ext = (fact.extensions or {}).get(ADK_EXTENSION_KEY, {})
+    ext = adk_extensions(fact)
     author = ext.get("author")
     # Prefer the original event's author role when reconstructing Content —
     # fall back to "user" since google.genai accepts only "user" or "model".
@@ -222,5 +222,5 @@ def _memory_entry_from_fact(fact: _events.FactRetained) -> MemoryEntry | None:
         custom_metadata=dict(ext.get("custom_metadata") or {}),
         id=ext.get("memory_id"),
         author=author,
-        timestamp=ext.get("source_timestamp") or fact.retained_at.isoformat(),
+        timestamp=ext.get("source_timestamp") or fact.retained_at.ToJsonString(),
     )

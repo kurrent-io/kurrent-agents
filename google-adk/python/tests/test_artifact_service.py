@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 import uuid
 
 import pytest
 from google.genai import types
-from kurrentdbclient import AsyncKurrentDBClient
+from kurrentdbclient import AsyncKurrentDBClient, NewEvent, StreamState
+from kurrentdbclient.exceptions import WrongCurrentVersionError
 
 from kurrent_google_adk import KurrentDBArtifactService
+from kurrent_google_adk._streams import for_artifact
 from kurrent_google_adk.artifact_service import (
-    DEFAULT_INLINE_THRESHOLD_BYTES,
     ArtifactTooLargeError,
 )
 
@@ -49,12 +52,64 @@ class TestSaveLoad:
             artifact=_text_part("hello world"),
         )
         assert v0 == 0
+        stream = for_artifact(app_name=app, user_id=user, session_id=sid, filename="notes.txt")
+        [record] = await kurrentdb_client.get_stream(stream)
+        payload = json.loads(record.data)
+        assert "canonical_uri" not in payload
+        assert payload["filename"] == "notes.txt"
+        assert payload["size_bytes"] == "11"
+        assert payload["sha256"] == hashlib.sha256(b"hello world").hexdigest()
 
         part = await service.load_artifact(
             app_name=app, user_id=user, session_id=sid, filename="notes.txt"
         )
         assert part is not None
         assert part.text == "hello world"
+
+    async def test_reads_legacy_inline_text_with_synthetic_uri(
+        self, kurrentdb_client: AsyncKurrentDBClient
+    ) -> None:
+        app, user, sid = _ids()
+        key = dict(app_name=app, user_id=user, session_id=sid, filename="old.txt")
+        stream = for_artifact(**key)
+        payload = {
+            "inline_bytes": "YQ==",
+            "canonical_uri": f"kurrentdb+stream://{stream}/0",
+            "custom_metadata": {"__part_kind__": "text", "id": 2**60 + 1},
+            "created_at": "2026-04-21T10:20:00Z",
+            "version": 0,
+        }
+        await kurrentdb_client.append_to_stream(
+            stream,
+            events=[NewEvent(type="ArtifactVersionCreated", data=json.dumps(payload).encode())],
+            current_version=StreamState.NO_STREAM,
+        )
+        part = await KurrentDBArtifactService(kurrentdb_client).load_artifact(**key)
+        assert part is not None and part.text == "a"
+        version = await KurrentDBArtifactService(kurrentdb_client).get_artifact_version(**key)
+        assert version is not None and version.custom_metadata["id"] == 2**60 + 1
+
+    @pytest.mark.parametrize("metadata", [{"size_bytes": "2"}, {"sha256": hashlib.sha256(b"b").hexdigest()}])
+    @pytest.mark.parametrize("kind", ["text", "inline_data"])
+    async def test_corrupt_inline_data_is_not_returned(
+        self, kurrentdb_client: AsyncKurrentDBClient, kind: str, metadata: dict[str, str]
+    ) -> None:
+        app, user, sid = _ids()
+        key = dict(app_name=app, user_id=user, session_id=sid, filename="broken.txt")
+        payload = {
+            "version": 0,
+            "created_at": "2026-04-21T10:20:00Z",
+            "inline_bytes": "YQ==",
+            "custom_metadata": {"__part_kind__": kind},
+            **metadata,
+        }
+        await kurrentdb_client.append_to_stream(
+            for_artifact(**key),
+            events=NewEvent(type="ArtifactVersionCreated", data=json.dumps(payload).encode()),
+            current_version=StreamState.NO_STREAM,
+        )
+        with pytest.raises(ValueError, match="integrity"):
+            await KurrentDBArtifactService(kurrentdb_client).load_artifact(**key)
 
     async def test_round_trip_inline_data(
         self, kurrentdb_client: AsyncKurrentDBClient
@@ -126,6 +181,22 @@ class TestSaveLoad:
 
 
 class TestVersioning:
+    async def test_stale_writer_cannot_reuse_version_zero(
+        self, kurrentdb_client: AsyncKurrentDBClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        service = KurrentDBArtifactService(kurrentdb_client)
+        app, user, sid = _ids()
+        key = dict(app_name=app, user_id=user, session_id=sid, filename="notes.txt")
+        await service.save_artifact(**key, artifact=_text_part("first"))
+
+        async def stale_version(stream: str) -> int:
+            return 0
+
+        monkeypatch.setattr(service, "_next_version", stale_version)
+        with pytest.raises(WrongCurrentVersionError):
+            await service.save_artifact(**key, artifact=_text_part("second"))
+        assert await service.list_versions(**key) == [0]
+
     async def test_versions_increment_from_zero(
         self, kurrentdb_client: AsyncKurrentDBClient
     ) -> None:
@@ -204,7 +275,7 @@ class TestVersioning:
             session_id=sid,
             filename="doc.txt",
             artifact=_text_part("hello"),
-            custom_metadata={"source": "crm"},
+            custom_metadata={"source": "crm", "ids": [1, 1.0, 2**60 + 1]},
         )
 
         versions = await service.list_artifact_versions(
@@ -216,6 +287,15 @@ class TestVersioning:
         assert v.mime_type == "text/plain; charset=utf-8"
         # Custom metadata round-trips alongside the internal part-kind hint.
         assert v.custom_metadata["source"] == "crm"
+        latest = await service.get_artifact_version(
+            app_name=app, user_id=user, session_id=sid, filename="doc.txt"
+        )
+        assert latest is not None
+        for version in (v, latest):
+            ids = version.custom_metadata["ids"]
+            assert ids == [1, 1.0, 2**60 + 1]
+            assert type(ids[0]) is int
+            assert type(ids[1]) is float
         assert v.create_time > 0
         # Synthesised URI for inline content.
         assert v.canonical_uri.startswith("kurrentdb+stream://AgentArtifact-")
@@ -331,11 +411,7 @@ class TestListKeys:
         async def get_user_only_keys() -> list[str]:
             return await service.list_artifact_keys(app_name=app, user_id=user)
 
-        # Category projection is asynchronous; poll until all expected keys
-        # land in both scopes or the budget runs out.
-        # 240 × 0.25 s = 60 s — enough for a freshly-started Testcontainers
-        # container where the $by_category system projection may take longer
-        # to process new events than a warmed-up docker-compose instance.
+        # The category projection can lag writes on a fresh database.
         for _ in range(240):
             session_scope = await get_keys_with_session()
             user_scope = await get_user_only_keys()

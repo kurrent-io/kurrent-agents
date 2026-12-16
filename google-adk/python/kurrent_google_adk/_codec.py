@@ -26,7 +26,7 @@ See ``DESIGN.md`` §5 and ``SCHEMA_v2.md`` §5.2 for the full mapping rules.
 - State routing (``app:`` / ``user:`` prefix splitting to separate streams)
   is the session service's responsibility, not the codec's. The codec
   preserves the full ``state_delta`` verbatim in
-  ``extensions.adk.actions.state_delta`` so round-trip is lossless; the
+  ``extensions.adk.actions.state_delta``. The
   service is responsible for writing unprefixed keys as ``StateDelta``
   events on the session stream and routing prefixed keys to
   ``AppState`` / ``UserState`` streams.
@@ -48,14 +48,18 @@ from .events import (
     AssistantTextGenerated,
     AssistantThinkingGenerated,
     AssistantToolCallsGenerated,
+    CanonicalEvent,
     Compaction,
     Rewind,
     ToolCallInfo,
     ToolResultReceived,
     UserMessageReceived,
-    _EventBase as CanonicalEvent,
+    adk_extensions,
+    event_timestamp,
+    exact_map,
+    proto_extensions,
+    retain_map,
 )
-
 
 # ----- Write path ------------------------------------------------------------
 
@@ -114,6 +118,8 @@ def event_to_canonical(event: AdkEvent) -> list[CanonicalEvent]:
     # Conversation content
     text_content, thought_content, function_calls, function_responses = _classify_parts(event.content)
 
+    canonical_extensions = proto_extensions(extensions[ADK_EXTENSION_KEY])
+
     # Tool responses ride on user-role events (FunctionResponse protocol) or
     # sometimes on non-user authors (rare). Emit each as its own event.
     for fr in function_responses:
@@ -126,7 +132,7 @@ def event_to_canonical(event: AdkEvent) -> list[CanonicalEvent]:
                 author_name=event.author,
                 message_index=0,
                 timestamp=timestamp,
-                extensions=extensions,
+                extensions=canonical_extensions,
             )
         )
 
@@ -140,7 +146,7 @@ def event_to_canonical(event: AdkEvent) -> list[CanonicalEvent]:
                 author_name=event.author,
                 message_index=0,
                 timestamp=timestamp,
-                extensions=extensions,
+                extensions=canonical_extensions,
             )
         )
 
@@ -153,7 +159,7 @@ def event_to_canonical(event: AdkEvent) -> list[CanonicalEvent]:
                     author_name=event.author,
                     message_index=0,
                     timestamp=timestamp,
-                    extensions=extensions,
+                    extensions=canonical_extensions,
                 )
             )
     else:
@@ -166,7 +172,7 @@ def event_to_canonical(event: AdkEvent) -> list[CanonicalEvent]:
                     author_name=event.author,
                     message_index=0,
                     timestamp=timestamp,
-                    extensions=extensions,
+                    extensions=canonical_extensions,
                 )
             )
         elif text_content is not None:
@@ -177,7 +183,7 @@ def event_to_canonical(event: AdkEvent) -> list[CanonicalEvent]:
                     author_name=event.author,
                     message_index=0,
                     timestamp=timestamp,
-                    extensions=extensions,
+                    extensions=canonical_extensions,
                 )
             )
 
@@ -192,7 +198,7 @@ def event_to_canonical(event: AdkEvent) -> list[CanonicalEvent]:
                 author_name=event.author,
                 message_index=0,
                 timestamp=timestamp,
-                extensions=extensions,
+                extensions=canonical_extensions,
             )
         )
 
@@ -237,7 +243,7 @@ def canonical_to_events(events: list[CanonicalEvent]) -> list[AdkEvent]:
     groups: list[list[CanonicalEvent]] = []
     last_id: str | None | object = _UNSET
     for event in events:
-        source_id = _adk_ext(event).get("id")
+        source_id = adk_extensions(event).get("id")
         if source_id is None or source_id != last_id:
             groups.append([event])
         else:
@@ -257,10 +263,6 @@ def _to_datetime(value: float | datetime) -> datetime:
     if isinstance(value, datetime):
         return value if value.tzinfo else value.replace(tzinfo=UTC)
     return datetime.fromtimestamp(value, tz=UTC)
-
-
-def _to_float(value: datetime) -> float:
-    return value.timestamp()
 
 
 def _classify_parts(
@@ -293,14 +295,15 @@ def _classify_parts(
 
 
 def _tool_call_info(fc: types.FunctionCall) -> ToolCallInfo:
-    # Preserve empty-dict args distinctly from missing args: Anthropic expects
-    # ``tool_use.input`` to be a dict even when the tool takes no parameters,
-    # so ``args={}`` must round-trip as ``{}`` rather than collapsing to ``None``.
-    return ToolCallInfo(
+    # Providers require an explicit empty input for tools without parameters.
+    call = ToolCallInfo(
         call_id=fc.id or "",
         tool_name=fc.name or "",
         arguments=dict(fc.args) if fc.args is not None else None,
     )
+    if fc.args is not None:
+        retain_map(call, "arguments", fc.args)
+    return call
 
 
 def _serialize_response(response: Any) -> str | None:
@@ -399,16 +402,10 @@ def _actions_to_extensions(actions: EventActions | None) -> dict[str, Any]:
     return ext
 
 
-def _adk_ext(event: CanonicalEvent) -> dict[str, Any]:
-    if event.extensions is None:
-        return {}
-    return event.extensions.get(ADK_EXTENSION_KEY, {})
-
-
 def _reconstruct_one(group: list[CanonicalEvent]) -> AdkEvent:
     """Merge canonical events from one decomposition back into a single ADK Event."""
     primary = group[0]
-    adk_ext = _adk_ext(primary)
+    adk_ext = adk_extensions(primary)
     actions = _extensions_to_actions(adk_ext.get("actions", {}))
 
     author: str | None = None
@@ -429,19 +426,19 @@ def _reconstruct_one(group: list[CanonicalEvent]) -> AdkEvent:
             author = event.from_agent or author
         elif isinstance(event, UserMessageReceived):
             author = event.author_name or "user"
-            if event.content is not None:
+            if event.HasField("content"):
                 parts.append(types.Part(text=event.content))
         elif isinstance(event, AssistantThinkingGenerated):
             author = event.author_name or author
-            if event.content is not None:
+            if event.HasField("content"):
                 parts.append(types.Part(text=event.content, thought=True))
         elif isinstance(event, AssistantTextGenerated):
             author = event.author_name or author
-            if event.content is not None:
+            if event.HasField("content"):
                 parts.append(types.Part(text=event.content))
         elif isinstance(event, AssistantToolCallsGenerated):
             author = event.author_name or author
-            if event.content is not None:
+            if event.HasField("content"):
                 parts.append(types.Part(text=event.content))
             for tc in event.tool_calls:
                 parts.append(
@@ -449,10 +446,7 @@ def _reconstruct_one(group: list[CanonicalEvent]) -> AdkEvent:
                         function_call=types.FunctionCall(
                             id=tc.call_id or None,
                             name=tc.tool_name or None,
-                            # Round-trip empty-dict args as ``{}``, not ``None``
-                            # — LLM providers (Anthropic, at least) reject
-                            # ``tool_use.input: null``.
-                            args=dict(tc.arguments) if tc.arguments is not None else None,
+                            args=exact_map(tc, "arguments"),
                         )
                     )
                 )
@@ -463,7 +457,7 @@ def _reconstruct_one(group: list[CanonicalEvent]) -> AdkEvent:
                     function_response=types.FunctionResponse(
                         id=event.call_id or None,
                         name=event.tool_name,
-                        response=_deserialize_response(event.result),
+                        response=_deserialize_response(event.result if event.HasField("result") else None),
                     )
                 )
             )
@@ -477,7 +471,7 @@ def _reconstruct_one(group: list[CanonicalEvent]) -> AdkEvent:
         "author": author,
         "invocation_id": adk_ext.get("invocation_id", ""),
         "actions": actions,
-        "timestamp": _to_float(_to_datetime(primary.timestamp)),
+        "timestamp": event_timestamp(primary.timestamp),
     }
 
     if parts:

@@ -26,6 +26,7 @@ from google.adk.sessions.base_session_service import (
     ListSessionsResponse,
 )
 from google.adk.sessions.session import Session
+from google.adk.sessions.state import State
 from google.genai import types
 from kurrent_agent_schema.usage import USAGE_METADATA_KEY
 from kurrentdbclient import AsyncKurrentDBClient, StreamState
@@ -36,7 +37,7 @@ from . import events as _events
 from ._codec import canonical_to_events, event_to_canonical, extract_usage_metadata
 from ._revisions import RevisionTracker, SessionKey, StaleSessionError
 from ._streams import for_session
-from .events import ADK_EXTENSION_KEY
+from .events import adk_extensions, event_timestamp
 
 logger = logging.getLogger("kurrent_google_adk.session_service")
 
@@ -47,6 +48,17 @@ _ASSISTANT_EVENT_CLASSES: tuple[type, ...] = (
     _events.AssistantTextGenerated,
     _events.AssistantThinkingGenerated,
     _events.AssistantToolCallsGenerated,
+)
+
+
+_REPLAYABLE_EVENTS = (
+    *_ASSISTANT_EVENT_CLASSES,
+    _events.UserMessageReceived,
+    _events.ToolResultReceived,
+    _events.AgentTransferred,
+    _events.Compaction,
+    _events.Rewind,
+    _events.StateDelta,
 )
 
 
@@ -88,7 +100,7 @@ class KurrentDBSessionService(BaseSessionService):
             user_id=user_id,
             state=dict(state or {}),
             events=[],
-            last_update_time=started.timestamp.timestamp(),
+            last_update_time=event_timestamp(started.timestamp),
         )
 
     # --------------------------------------------------------------------- get
@@ -123,18 +135,19 @@ class KurrentDBSessionService(BaseSessionService):
             if canonical is None:
                 continue
             if isinstance(canonical, _events.SessionStarted):
-                last_timestamp = canonical.timestamp.timestamp()
+                last_timestamp = event_timestamp(canonical.timestamp)
                 continue
             if isinstance(canonical, _events.SessionEnded):
                 ended = True
-                last_timestamp = canonical.timestamp.timestamp()
+                last_timestamp = event_timestamp(canonical.timestamp)
                 continue
 
+            if not isinstance(canonical, _REPLAYABLE_EVENTS):
+                continue
             _collect_usage(recorded, canonical, usage_by_event_id)
 
             canonical_events.append(canonical)
-            if hasattr(canonical, "timestamp"):
-                last_timestamp = max(last_timestamp, canonical.timestamp.timestamp())
+            last_timestamp = max(last_timestamp, event_timestamp(canonical.timestamp))
 
         # Record revision even if we saw only lifecycle events — writes need it.
         key = SessionKey(app_name, user_id, session_id)
@@ -209,19 +222,17 @@ class KurrentDBSessionService(BaseSessionService):
     # --------------------------------------------------------------- append
 
     async def append_event(self, session: Session, event: AdkEvent) -> AdkEvent:
-        # Base class handles Event.partial short-circuit, temp-state apply/trim,
-        # and in-memory session state/event updates.
-        await super().append_event(session=session, event=event)
-
         if event.partial:
-            # Base class returned early; we should not persist partials.
             return event
 
-        key = SessionKey(session.app_name, session.user_id, session.id)
-        canonical_events = event_to_canonical(event)
-        if not canonical_events:
-            return event
-
+        # ADK applies temporary keys to live state and strips them from the saved event.
+        # Prepare the durable copy first so a refused append leaves the live session untouched.
+        durable = event
+        if event.actions and event.actions.state_delta:
+            delta = {k: v for k, v in event.actions.state_delta.items() if not k.startswith(State.TEMP_PREFIX)}
+            actions = event.actions.model_copy(update={"state_delta": delta})
+            durable = event.model_copy(update={"actions": actions})
+        canonical_events = event_to_canonical(durable)
         usage_metadata = extract_usage_metadata(event)
         new_events = [
             _serialization.serialize(
@@ -236,10 +247,13 @@ class KurrentDBSessionService(BaseSessionService):
             for canonical in canonical_events
         ]
 
-        stream = for_session(session.id)
-        await self._append_with_retry(key, stream, new_events)
-        session.last_update_time = event.timestamp
-        return event
+        if new_events:
+            key = SessionKey(session.app_name, session.user_id, session.id)
+            await self._append_with_retry(key, for_session(session.id), new_events)
+        appended = await super().append_event(session=session, event=event)
+        if new_events:
+            session.last_update_time = event.timestamp
+        return appended
 
     # ---------------------------------------------------- concurrency helpers
 
@@ -315,9 +329,7 @@ def _collect_usage(
     usage = metadata.get(USAGE_METADATA_KEY)
     if not usage:
         return
-    if canonical.extensions is None:
-        return
-    source_id = canonical.extensions.get(ADK_EXTENSION_KEY, {}).get("id")
+    source_id = adk_extensions(canonical).get("id")
     if source_id:
         usage_by_event_id[source_id] = usage
 
@@ -366,7 +378,7 @@ def _fold_session_state(canonical_events: list) -> dict[str, Any]:
     # Fold forward, skipping events rewound by the last Rewind.
     for idx, event in enumerate(canonical_events):
         if rewind_idx is not None and idx < rewind_idx:
-            ext = _adk_extensions(event)
+            ext = adk_extensions(event)
             this_inv = ext.get("invocation_id")
             if this_inv == rewind_before:
                 # The first event of the rewound invocation and everything after
@@ -378,16 +390,10 @@ def _fold_session_state(canonical_events: list) -> dict[str, Any]:
     return state
 
 
-def _adk_extensions(event) -> dict[str, Any]:
-    if getattr(event, "extensions", None) is None:
-        return {}
-    return event.extensions.get("adk", {})
-
-
 def _state_delta_from(event) -> dict[str, Any]:
     if isinstance(event, _events.Rewind):
         return dict(event.state_delta or {})
     if isinstance(event, _events.StateDelta):
         return dict(event.delta or {})
-    actions_ext = _adk_extensions(event).get("actions", {})
+    actions_ext = adk_extensions(event).get("actions", {})
     return dict(actions_ext.get("state_delta") or {})

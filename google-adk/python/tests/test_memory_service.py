@@ -98,13 +98,15 @@ class TestAddMemory:
         entries = [
             MemoryEntry(
                 content=types.Content(role="user", parts=[types.Part(text="keep this")]),
-                custom_metadata={"source": "crm", "confidence": 0.9},
+                custom_metadata={"source": "crm", "confidence": 0.9, "ids": [2**60 + 1, 1]},
             )
         ]
         await service.add_memory(app_name=app, user_id=user, memories=entries)
         result = await service.search_memory(app_name=app, user_id=user, query="")
         assert len(result.memories) == 1
-        assert result.memories[0].custom_metadata == {"source": "crm", "confidence": 0.9}
+        fields = result.memories[0].custom_metadata
+        assert fields == {"source": "crm", "confidence": 0.9, "ids": [2**60 + 1, 1]}
+        assert all(type(i) is int for i in fields["ids"])
 
 
 class TestSearchMemory:

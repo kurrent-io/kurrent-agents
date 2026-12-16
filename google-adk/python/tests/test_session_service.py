@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import uuid
 
+import pytest
 from google.adk.events.event import Event as AdkEvent
 from google.adk.events.event_actions import EventActions
 from google.adk.sessions.base_session_service import GetSessionConfig
 from google.genai import types
-from kurrentdbclient import AsyncKurrentDBClient
+from kurrentdbclient import AsyncKurrentDBClient, NewEvent, StreamState
 
-from kurrent_google_adk import KurrentDBSessionService, StaleSessionError
+from kurrent_google_adk import KurrentDBSessionService
+from kurrent_google_adk._streams import for_session
 
 
 def _new_session_ids() -> tuple[str, str, str]:
@@ -83,6 +85,23 @@ class TestAppendAndGet:
         assert reloaded.events[1].author == "root_agent"
         assert reloaded.events[1].content.parts[0].text == "hi back"
 
+    async def test_skill_snapshot_does_not_create_a_chat_message(
+        self, kurrentdb_client: AsyncKurrentDBClient
+    ) -> None:
+        service = KurrentDBSessionService(kurrentdb_client)
+        app, user, sid = _new_session_ids()
+        session = await service.create_session(app_name=app, user_id=user, session_id=sid)
+        await service.append_event(session, _user_text_event("hello"))
+        await kurrentdb_client.append_to_stream(
+            for_session(sid),
+            events=NewEvent(type="SkillsAvailable", data=b'{"timestamp":"2026-04-21T10:20:00Z"}'),
+            current_version=StreamState.ANY,
+        )
+        reloaded = await service.get_session(app_name=app, user_id=user, session_id=sid)
+        assert reloaded is not None
+        assert [e.author for e in reloaded.events] == ["user"]
+        await service.append_event(reloaded, _assistant_text_event("hi"))
+
     async def test_missing_session_returns_none(
         self, kurrentdb_client: AsyncKurrentDBClient
     ) -> None:
@@ -110,7 +129,7 @@ class TestAppendAndGet:
                     parts=[
                         types.Part(
                             function_call=types.FunctionCall(
-                                id="c1", name="search", args={"q": "x"}
+                                id="c1", name="search", args={"q": "x", "user_id": 2**60 + 1}
                             )
                         )
                     ],
@@ -138,11 +157,45 @@ class TestAppendAndGet:
         reloaded = await service.get_session(app_name=app, user_id=user, session_id=sid)
         assert reloaded is not None
         assert len(reloaded.events) == 3
-        assert reloaded.events[1].get_function_calls()[0].name == "search"
+        call = reloaded.events[1].get_function_calls()[0]
+        assert call.name == "search"
+        assert call.args == {"q": "x", "user_id": 2**60 + 1}
+        assert type(call.args["user_id"]) is int
         assert reloaded.events[2].get_function_responses()[0].response == {"hits": 3}
 
 
 class TestState:
+    @pytest.mark.parametrize("rewind", [False, True])
+    async def test_invalid_state_leaves_live_and_stored_sessions_unchanged(
+        self, kurrentdb_client: AsyncKurrentDBClient, rewind: bool
+    ) -> None:
+        service = KurrentDBSessionService(kurrentdb_client)
+        app, user, sid = _new_session_ids()
+        key = dict(app_name=app, user_id=user, session_id=sid)
+        session = await service.create_session(**key)
+        event = _assistant_text_event("invalid")
+        event.actions = EventActions(
+            state_delta={"bad": (1, 2), "temp:bad": 2},
+            rewind_before_invocation_id="inv_1" if rewind else None,
+        )
+        with pytest.raises(ValueError, match="JSON"):
+            await service.append_event(session, event)
+        assert session.state == {} and session.events == []
+        loaded = await service.get_session(**key)
+        assert loaded is not None and loaded.state == {} and loaded.events == []
+
+    async def test_temporary_values_stay_in_memory(self, kurrentdb_client: AsyncKurrentDBClient) -> None:
+        service = KurrentDBSessionService(kurrentdb_client)
+        app, user, sid = _new_session_ids()
+        key = dict(app_name=app, user_id=user, session_id=sid)
+        session = await service.create_session(**key)
+        event = _assistant_text_event("hello")
+        event.actions = EventActions(state_delta={"temp:value": (1, 2), "counter": 1})
+        await service.append_event(session, event)
+        assert session.state["temp:value"] == (1, 2)
+        loaded = await service.get_session(**key)
+        assert loaded is not None and loaded.state == {"counter": 1}
+
     async def test_state_delta_round_trips(
         self, kurrentdb_client: AsyncKurrentDBClient
     ) -> None:
@@ -156,13 +209,16 @@ class TestState:
                 author="root_agent",
                 invocation_id="inv_1",
                 content=types.Content(role="model", parts=[types.Part(text="ok")]),
-                actions=EventActions(state_delta={"counter": 1, "last_query": "x"}),
+                actions=EventActions(state_delta={"counter": 1, "nested": [2**60 + 1, 1.0]}),
             ),
         )
 
         reloaded = await service.get_session(app_name=app, user_id=user, session_id=sid)
         assert reloaded is not None
-        assert reloaded.state == {"counter": 1, "last_query": "x"}
+        assert reloaded.state == {"counter": 1, "nested": [2**60 + 1, 1.0]}
+        assert type(reloaded.state["counter"]) is int
+        assert type(reloaded.state["nested"][0]) is int
+        assert type(reloaded.state["nested"][1]) is float
 
 
 class TestGetSessionConfig:

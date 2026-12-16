@@ -12,9 +12,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from kurrent_agent_schema import SCHEMA_VERSION
-from kurrent_agent_schema.usage import USAGE_METADATA_KEY, TokenUsage
-from kurrentdbclient import RecordedEvent
+from kurrent_agent_schema import SCHEMA_VERSION, TokenUsage, from_json, to_json
+from kurrent_agent_schema.usage import USAGE_METADATA_KEY
+from kurrentdbclient import NewEvent, RecordedEvent
 
 from kurrent_google_adk import _serialization
 from kurrent_google_adk.events import (
@@ -26,6 +26,7 @@ from kurrent_google_adk.events import (
     SessionStarted,
     StateDelta,
     UserMessageReceived,
+    adk_extensions,
 )
 
 FIXTURES_ROOT = Path(__file__).resolve().parents[3] / "schema" / "fixtures"
@@ -118,6 +119,17 @@ def test_agent_transferred_round_trip() -> None:
     assert decoded == original
 
 
+@pytest.mark.parametrize("event", [
+    StateDelta(delta={"value": _ts()}, timestamp=_ts()),
+    Rewind(rewind_before_invocation_id="inv", state_delta={"value": _ts()}, timestamp=_ts()),
+    Compaction(start_timestamp=_ts(), end_timestamp=_ts(), compacted_content={"a": {1}}, timestamp=_ts()),
+    AgentTransferred(to_agent="agent", extensions={"adk": {"value": (1, 2)}}, timestamp=_ts()),
+])
+def test_local_event_maps_reject_lossy_conversions(event) -> None:
+    with pytest.raises(ValueError, match="JSON"):
+        _serialization.serialize(event)
+
+
 def test_rewind_round_trip() -> None:
     original = Rewind(
         rewind_before_invocation_id="inv-7",
@@ -151,6 +163,41 @@ def test_state_delta_round_trip() -> None:
 # --- Hardened deserialize ----------------------------------------------------
 
 
+def test_legacy_state_decodes_before_struct_can_round_integers() -> None:
+    state = {"n": 2**60 + 1, "nested": [1, 1.0]}
+    data = {
+        "timestamp": "2026-04-21T10:20:00Z",
+        "extensions": {"adk": {"actions": {"state_delta": state}}},
+    }
+    event = NewEvent(type="UserMessageReceived", data=json.dumps(data).encode())
+    escaped = event.data.replace(b'"adk"', b'"\\u0061dk"')
+    decoded = _serialization.deserialize(_recorded(NewEvent(type=event.type, data=escaped)))
+    assert isinstance(decoded, UserMessageReceived)
+    assert json.loads(_serialization.serialize(decoded).data) == data
+    recovered = adk_extensions(decoded)["actions"]["state_delta"]
+    assert recovered == state
+    assert type(recovered["nested"][0]) is int
+    assert type(recovered["nested"][1]) is float
+
+
+def test_legacy_tool_call_preserves_exact_arguments_in_both_directions() -> None:
+    args = {"ids": [1, 1.0, 2**60 + 1]}
+    data = {"tool_calls": [{"call_id": "one", "tool_name": "lookup", "arguments": args}]}
+    event = NewEvent(type="AssistantToolCallsGenerated", data=json.dumps(data).encode())
+    decoded = _serialization.deserialize(_recorded(event))
+    assert decoded is not None
+    assert json.loads(_serialization.serialize(decoded).data) == data
+
+
+def test_invalid_state_json_is_skipped_on_read() -> None:
+    data = {
+        "timestamp": "2026-04-21T10:20:00Z",
+        "extensions": {"adk": {"actions": {"state_delta_json": "[invalid"}}},
+    }
+    event = NewEvent(type="UserMessageReceived", data=json.dumps(data).encode())
+    assert _serialization.deserialize(_recorded(event)) is None
+
+
 def test_deserialize_unknown_type_returns_none() -> None:
     bad = RecordedEvent(
         type="UnknownEventType",
@@ -181,14 +228,11 @@ def test_deserialize_malformed_json_logs_and_returns_none(caplog: pytest.LogCapt
     with caplog.at_level("WARNING", logger="kurrent_google_adk._serialization"):
         assert _serialization.deserialize(bad) is None
     assert any("Skipping unparseable event" in rec.message for rec in caplog.records)
-    # The log line should carry the exception class name, not the raw exception
-    # message — Qodo flagged that ValidationError messages can leak payload
-    # content into WARNING logs.
-    assert any("error=JSONDecodeError" in rec.message for rec in caplog.records)
+    assert all("not-json" not in rec.message for rec in caplog.records)
+    assert any("error=ParseError" in rec.message for rec in caplog.records)
 
 
 def test_deserialize_schema_mismatch_logs_and_returns_none(caplog: pytest.LogCaptureFixture) -> None:
-    # UserMessageReceived requires `message_index: int` and `timestamp: datetime`.
     bad = RecordedEvent(
         type="UserMessageReceived",
         data=b'{"content": "hi"}',
@@ -203,7 +247,7 @@ def test_deserialize_schema_mismatch_logs_and_returns_none(caplog: pytest.LogCap
     with caplog.at_level("WARNING", logger="kurrent_google_adk._serialization"):
         assert _serialization.deserialize(bad) is None
     assert any("Skipping unparseable event" in rec.message for rec in caplog.records)
-    assert any("error=ValidationError" in rec.message for rec in caplog.records)
+    assert any("error=ValueError" in rec.message for rec in caplog.records)
 
 
 # --- Fixture round-trip ------------------------------------------------------
@@ -220,15 +264,17 @@ def test_event_fixture_round_trip(fixture: Path) -> None:
     expected = json.loads(fixture.read_text(encoding="utf-8"))
     event_type_name = fixture.stem
     cls = _serialization._NAME_TO_TYPE[event_type_name]
-    event = cls.model_validate(expected)
-    actual = json.loads(event.model_dump_json(exclude_none=True, by_alias=True))
+    event = from_json(cls, json.dumps(expected))
+    encoded = _serialization.serialize(event)
+    assert _serialization.deserialize(_recorded(encoded)) == event
+    actual = json.loads(encoded.data)
     assert actual == expected, f"{fixture.name} drifted on round-trip"
 
 
 def test_usage_fixture_round_trip() -> None:
     expected = json.loads(USAGE_FIXTURE.read_text(encoding="utf-8"))
-    usage = TokenUsage.model_validate(expected)
-    actual = json.loads(usage.model_dump_json(exclude_none=True, by_alias=True))
+    usage = from_json(TokenUsage, json.dumps(expected))
+    actual = json.loads(to_json(usage))
     assert actual == expected
 
 
