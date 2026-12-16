@@ -415,7 +415,7 @@ class FactRetained(_message.Message):
     def __init__(self, fact: _Optional[str] = ..., retained_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
 
 class ArtifactVersionCreated(_message.Message):
-    __slots__ = ("version", "mime_type", "inline_bytes", "canonical_uri", "custom_metadata", "created_at", "extensions")
+    __slots__ = ("version", "mime_type", "inline_bytes", "canonical_uri", "custom_metadata", "created_at", "extensions", "artifact_id", "filename", "sha256", "size_bytes", "published_by", "published_from_session_id")
     class ExtensionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -430,6 +430,12 @@ class ArtifactVersionCreated(_message.Message):
     CUSTOM_METADATA_FIELD_NUMBER: _ClassVar[int]
     CREATED_AT_FIELD_NUMBER: _ClassVar[int]
     EXTENSIONS_FIELD_NUMBER: _ClassVar[int]
+    ARTIFACT_ID_FIELD_NUMBER: _ClassVar[int]
+    FILENAME_FIELD_NUMBER: _ClassVar[int]
+    SHA256_FIELD_NUMBER: _ClassVar[int]
+    SIZE_BYTES_FIELD_NUMBER: _ClassVar[int]
+    PUBLISHED_BY_FIELD_NUMBER: _ClassVar[int]
+    PUBLISHED_FROM_SESSION_ID_FIELD_NUMBER: _ClassVar[int]
     version: int
     mime_type: str
     inline_bytes: bytes
@@ -437,7 +443,13 @@ class ArtifactVersionCreated(_message.Message):
     custom_metadata: _struct_pb2.Struct
     created_at: _timestamp_pb2.Timestamp
     extensions: _containers.MessageMap[str, _struct_pb2.Struct]
-    def __init__(self, version: _Optional[int] = ..., mime_type: _Optional[str] = ..., inline_bytes: _Optional[bytes] = ..., canonical_uri: _Optional[str] = ..., custom_metadata: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ...) -> None: ...
+    artifact_id: str
+    filename: str
+    sha256: str
+    size_bytes: int
+    published_by: str
+    published_from_session_id: str
+    def __init__(self, version: _Optional[int] = ..., mime_type: _Optional[str] = ..., inline_bytes: _Optional[bytes] = ..., canonical_uri: _Optional[str] = ..., custom_metadata: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., extensions: _Optional[_Mapping[str, _struct_pb2.Struct]] = ..., artifact_id: _Optional[str] = ..., filename: _Optional[str] = ..., sha256: _Optional[str] = ..., size_bytes: _Optional[int] = ..., published_by: _Optional[str] = ..., published_from_session_id: _Optional[str] = ...) -> None: ...
 
 class EvalRunStarted(_message.Message):
     __slots__ = ("session_id", "scorer", "criteria", "timestamp", "extensions")

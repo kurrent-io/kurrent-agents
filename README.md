@@ -40,9 +40,9 @@ Each framework integration is a standalone package with its own README, build in
 
 | Framework / component | Language | Package | Status | Docs |
 |---|---|---|---|---|
-| Canonical schema | Python | `kurrent-agent-schema` | published on PyPI (0.4.0) | [`schema/python`](./schema/python/) |
-| Canonical schema | .NET | `Kurrent.Agent.Schema` | published on NuGet (0.4.0) | [`schema/dotnet`](./schema/dotnet/) |
-| Microsoft Agent Framework | .NET | `Kurrent.AgentFramework` | published on NuGet (0.4.1) | [`microsoft-agent-framework/dotnet`](./microsoft-agent-framework/dotnet/) |
+| Canonical schema | Python | `kurrent-agent-schema` | [PyPI](https://pypi.org/project/kurrent-agent-schema/) | [`schema/python`](./schema/python/) |
+| Canonical schema | .NET | `Kurrent.Agent.Schema` | [NuGet](https://www.nuget.org/packages/Kurrent.Agent.Schema/) | [`schema/dotnet`](./schema/dotnet/) |
+| Microsoft Agent Framework | .NET | `Kurrent.AgentFramework` | [NuGet](https://www.nuget.org/packages/Kurrent.AgentFramework/) | [`microsoft-agent-framework/dotnet`](./microsoft-agent-framework/dotnet/) |
 | Microsoft Agent Framework | Python | `kurrent-agent-framework` | alpha (source) | [`microsoft-agent-framework/python`](./microsoft-agent-framework/python/) |
 | Google ADK | Python | `kurrent-google-adk` | alpha (source) | [`google-adk/python`](./google-adk/python/) |
 | Strands Agents SDK | Python | `kurrent-strands` | alpha (source) | [`strands/python`](./strands/python/) |

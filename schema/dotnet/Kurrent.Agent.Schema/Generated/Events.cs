@@ -183,7 +183,7 @@ namespace Kurrent.Agent.Schema.Events {
             "dGFpbmVkQXQSTgoKZXh0ZW5zaW9ucxgDIAMoCzIuLmt1cnJlbnQuYWdlbnQu",
             "djIuRmFjdFJldGFpbmVkLkV4dGVuc2lvbnNFbnRyeVIKZXh0ZW5zaW9ucxpW",
             "Cg9FeHRlbnNpb25zRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSLQoFdmFsdWUY",
-            "AiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0UgV2YWx1ZToCOAEixgMK",
+            "AiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0UgV2YWx1ZToCOAEimAUK",
             "FkFydGlmYWN0VmVyc2lvbkNyZWF0ZWQSGAoHdmVyc2lvbhgBIAEoBVIHdmVy",
             "c2lvbhIbCgltaW1lX3R5cGUYAiABKAlSCG1pbWVUeXBlEiEKDGlubGluZV9i",
             "eXRlcxgDIAEoDFILaW5saW5lQnl0ZXMSIwoNY2Fub25pY2FsX3VyaRgEIAEo",
@@ -192,63 +192,68 @@ namespace Kurrent.Agent.Schema.Events {
             "ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgljcmVh",
             "dGVkQXQSWAoKZXh0ZW5zaW9ucxgHIAMoCzI4Lmt1cnJlbnQuYWdlbnQudjIu",
             "QXJ0aWZhY3RWZXJzaW9uQ3JlYXRlZC5FeHRlbnNpb25zRW50cnlSCmV4dGVu",
+            "c2lvbnMSHwoLYXJ0aWZhY3RfaWQYCCABKAlSCmFydGlmYWN0SWQSGgoIZmls",
+            "ZW5hbWUYCSABKAlSCGZpbGVuYW1lEhYKBnNoYTI1NhgKIAEoCVIGc2hhMjU2",
+            "Eh0KCnNpemVfYnl0ZXMYCyABKARSCXNpemVCeXRlcxIhCgxwdWJsaXNoZWRf",
+            "YnkYDCABKAlSC3B1Ymxpc2hlZEJ5EjkKGXB1Ymxpc2hlZF9mcm9tX3Nlc3Np",
+            "b25faWQYDSABKAlSFnB1Ymxpc2hlZEZyb21TZXNzaW9uSWQaVgoPRXh0ZW5z",
+            "aW9uc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5Ei0KBXZhbHVlGAIgASgLMhcu",
+            "Z29vZ2xlLnByb3RvYnVmLlN0cnVjdFIFdmFsdWU6AjgBIscCCg5FdmFsUnVu",
+            "U3RhcnRlZBIdCgpzZXNzaW9uX2lkGAEgASgJUglzZXNzaW9uSWQSFgoGc2Nv",
+            "cmVyGAIgASgJUgZzY29yZXISGgoIY3JpdGVyaWEYAyABKAlSCGNyaXRlcmlh",
+            "EjgKCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3Rh",
+            "bXBSCXRpbWVzdGFtcBJQCgpleHRlbnNpb25zGAUgAygLMjAua3VycmVudC5h",
+            "Z2VudC52Mi5FdmFsUnVuU3RhcnRlZC5FeHRlbnNpb25zRW50cnlSCmV4dGVu",
             "c2lvbnMaVgoPRXh0ZW5zaW9uc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5Ei0K",
             "BXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIFdmFsdWU6",
-            "AjgBIscCCg5FdmFsUnVuU3RhcnRlZBIdCgpzZXNzaW9uX2lkGAEgASgJUglz",
-            "ZXNzaW9uSWQSFgoGc2NvcmVyGAIgASgJUgZzY29yZXISGgoIY3JpdGVyaWEY",
-            "AyABKAlSCGNyaXRlcmlhEjgKCXRpbWVzdGFtcBgEIAEoCzIaLmdvb2dsZS5w",
-            "cm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJQCgpleHRlbnNpb25zGAUg",
-            "AygLMjAua3VycmVudC5hZ2VudC52Mi5FdmFsUnVuU3RhcnRlZC5FeHRlbnNp",
-            "b25zRW50cnlSCmV4dGVuc2lvbnMaVgoPRXh0ZW5zaW9uc0VudHJ5EhAKA2tl",
-            "eRgBIAEoCVIDa2V5Ei0KBXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVm",
-            "LlN0cnVjdFIFdmFsdWU6AjgBIqcDCgpUdXJuU2NvcmVkEh0KCnNlc3Npb25f",
-            "aWQYASABKAlSCXNlc3Npb25JZBIdCgp0dXJuX2luZGV4GAIgASgFUgl0dXJu",
-            "SW5kZXgSFAoFaW5wdXQYAyABKAlSBWlucHV0EhYKBm91dHB1dBgEIAEoCVIG",
-            "b3V0cHV0EhQKBXNjb3JlGAUgASgBUgVzY29yZRIfCgtzY29yZV9sYWJlbBgG",
-            "IAEoCVIKc2NvcmVMYWJlbBIWCgZyZWFzb24YByABKAlSBnJlYXNvbhI4Cgl0",
-            "aW1lc3RhbXAYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgl0",
-            "aW1lc3RhbXASTAoKZXh0ZW5zaW9ucxgJIAMoCzIsLmt1cnJlbnQuYWdlbnQu",
-            "djIuVHVyblNjb3JlZC5FeHRlbnNpb25zRW50cnlSCmV4dGVuc2lvbnMaVgoP",
-            "RXh0ZW5zaW9uc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5Ei0KBXZhbHVlGAIg",
-            "ASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdFIFdmFsdWU6AjgBIuACCg1T",
-            "ZXNzaW9uU2NvcmVkEh0KCnNlc3Npb25faWQYASABKAlSCXNlc3Npb25JZBIU",
-            "CgVzY29yZRgCIAEoAVIFc2NvcmUSHwoLc2NvcmVfbGFiZWwYAyABKAlSCnNj",
-            "b3JlTGFiZWwSFgoGcmVhc29uGAQgASgJUgZyZWFzb24SOAoJdGltZXN0YW1w",
-            "GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJdGltZXN0YW1w",
-            "Ek8KCmV4dGVuc2lvbnMYBiADKAsyLy5rdXJyZW50LmFnZW50LnYyLlNlc3Np",
-            "b25TY29yZWQuRXh0ZW5zaW9uc0VudHJ5UgpleHRlbnNpb25zGlYKD0V4dGVu",
-            "c2lvbnNFbnRyeRIQCgNrZXkYASABKAlSA2tleRItCgV2YWx1ZRgCIAEoCzIX",
-            "Lmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVlOgI4ASL+AgoQRXZhbFJ1",
-            "bkNvbXBsZXRlZBIdCgpzZXNzaW9uX2lkGAEgASgJUglzZXNzaW9uSWQSIQoM",
-            "dHVybnNfc2NvcmVkGAIgASgFUgt0dXJuc1Njb3JlZBIjCg1hdmVyYWdlX3Nj",
-            "b3JlGAMgASgBUgxhdmVyYWdlU2NvcmUSHQoKdG90YWxfY29zdBgEIAEoAVIJ",
-            "dG90YWxDb3N0EjgKCXRpbWVzdGFtcBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1",
-            "Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBJSCgpleHRlbnNpb25zGAYgAygLMjIu",
-            "a3VycmVudC5hZ2VudC52Mi5FdmFsUnVuQ29tcGxldGVkLkV4dGVuc2lvbnNF",
-            "bnRyeVIKZXh0ZW5zaW9ucxpWCg9FeHRlbnNpb25zRW50cnkSEAoDa2V5GAEg",
-            "ASgJUgNrZXkSLQoFdmFsdWUYAiABKAsyFy5nb29nbGUucHJvdG9idWYuU3Ry",
-            "dWN0UgV2YWx1ZToCOAEi+gIKD1NraWxsc0F2YWlsYWJsZRIUCgViYXNpcxgB",
-            "IAEoCVIFYmFzaXMSGgoIY292ZXJhZ2UYAiABKAlSCGNvdmVyYWdlEjcKBnNr",
-            "aWxscxgDIAMoCzIfLmt1cnJlbnQuYWdlbnQudjIuU2tpbGxJZGVudGl0eVIG",
-            "c2tpbGxzEhcKB3R1cm5faWQYBCABKAlSBnR1cm5JZBI4Cgl0aW1lc3RhbXAY",
-            "BSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgl0aW1lc3RhbXAS",
-            "UQoKZXh0ZW5zaW9ucxgGIAMoCzIxLmt1cnJlbnQuYWdlbnQudjIuU2tpbGxz",
-            "QXZhaWxhYmxlLkV4dGVuc2lvbnNFbnRyeVIKZXh0ZW5zaW9ucxpWCg9FeHRl",
-            "bnNpb25zRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSLQoFdmFsdWUYAiABKAsy",
-            "Fy5nb29nbGUucHJvdG9idWYuU3RydWN0UgV2YWx1ZToCOAEiiQQKC1NraWxs",
-            "TG9hZGVkEjUKBXNraWxsGAEgASgLMh8ua3VycmVudC5hZ2VudC52Mi5Ta2ls",
-            "bElkZW50aXR5UgVza2lsbBIaCghldmlkZW5jZRgCIAEoCVIIZXZpZGVuY2US",
-            "HgoKY29uZmlkZW5jZRgDIAEoCVIKY29uZmlkZW5jZRIXCgd0dXJuX2lkGAQg",
-            "ASgJUgZ0dXJuSWQSJgoPc291cmNlX2V2ZW50X2lkGAUgASgJUg1zb3VyY2VF",
-            "dmVudElkEjEKBGNhbGwYBiABKAsyHS5rdXJyZW50LmFnZW50LnYyLlRvb2xD",
-            "YWxsUmVmUgRjYWxsEjIKFWF2YWlsYWJpbGl0eV9ldmVudF9pZBgHIAEoCVIT",
-            "YXZhaWxhYmlsaXR5RXZlbnRJZBI4Cgl0aW1lc3RhbXAYCCABKAsyGi5nb29n",
-            "bGUucHJvdG9idWYuVGltZXN0YW1wUgl0aW1lc3RhbXASTQoKZXh0ZW5zaW9u",
-            "cxgJIAMoCzItLmt1cnJlbnQuYWdlbnQudjIuU2tpbGxMb2FkZWQuRXh0ZW5z",
+            "AjgBIqcDCgpUdXJuU2NvcmVkEh0KCnNlc3Npb25faWQYASABKAlSCXNlc3Np",
+            "b25JZBIdCgp0dXJuX2luZGV4GAIgASgFUgl0dXJuSW5kZXgSFAoFaW5wdXQY",
+            "AyABKAlSBWlucHV0EhYKBm91dHB1dBgEIAEoCVIGb3V0cHV0EhQKBXNjb3Jl",
+            "GAUgASgBUgVzY29yZRIfCgtzY29yZV9sYWJlbBgGIAEoCVIKc2NvcmVMYWJl",
+            "bBIWCgZyZWFzb24YByABKAlSBnJlYXNvbhI4Cgl0aW1lc3RhbXAYCCABKAsy",
+            "Gi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgl0aW1lc3RhbXASTAoKZXh0",
+            "ZW5zaW9ucxgJIAMoCzIsLmt1cnJlbnQuYWdlbnQudjIuVHVyblNjb3JlZC5F",
+            "eHRlbnNpb25zRW50cnlSCmV4dGVuc2lvbnMaVgoPRXh0ZW5zaW9uc0VudHJ5",
+            "EhAKA2tleRgBIAEoCVIDa2V5Ei0KBXZhbHVlGAIgASgLMhcuZ29vZ2xlLnBy",
+            "b3RvYnVmLlN0cnVjdFIFdmFsdWU6AjgBIuACCg1TZXNzaW9uU2NvcmVkEh0K",
+            "CnNlc3Npb25faWQYASABKAlSCXNlc3Npb25JZBIUCgVzY29yZRgCIAEoAVIF",
+            "c2NvcmUSHwoLc2NvcmVfbGFiZWwYAyABKAlSCnNjb3JlTGFiZWwSFgoGcmVh",
+            "c29uGAQgASgJUgZyZWFzb24SOAoJdGltZXN0YW1wGAUgASgLMhouZ29vZ2xl",
+            "LnByb3RvYnVmLlRpbWVzdGFtcFIJdGltZXN0YW1wEk8KCmV4dGVuc2lvbnMY",
+            "BiADKAsyLy5rdXJyZW50LmFnZW50LnYyLlNlc3Npb25TY29yZWQuRXh0ZW5z",
             "aW9uc0VudHJ5UgpleHRlbnNpb25zGlYKD0V4dGVuc2lvbnNFbnRyeRIQCgNr",
             "ZXkYASABKAlSA2tleRItCgV2YWx1ZRgCIAEoCzIXLmdvb2dsZS5wcm90b2J1",
-            "Zi5TdHJ1Y3RSBXZhbHVlOgI4AUIeqgIbS3VycmVudC5BZ2VudC5TY2hlbWEu",
-            "RXZlbnRzYghlZGl0aW9uc3DpBw=="));
+            "Zi5TdHJ1Y3RSBXZhbHVlOgI4ASL+AgoQRXZhbFJ1bkNvbXBsZXRlZBIdCgpz",
+            "ZXNzaW9uX2lkGAEgASgJUglzZXNzaW9uSWQSIQoMdHVybnNfc2NvcmVkGAIg",
+            "ASgFUgt0dXJuc1Njb3JlZBIjCg1hdmVyYWdlX3Njb3JlGAMgASgBUgxhdmVy",
+            "YWdlU2NvcmUSHQoKdG90YWxfY29zdBgEIAEoAVIJdG90YWxDb3N0EjgKCXRp",
+            "bWVzdGFtcBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRp",
+            "bWVzdGFtcBJSCgpleHRlbnNpb25zGAYgAygLMjIua3VycmVudC5hZ2VudC52",
+            "Mi5FdmFsUnVuQ29tcGxldGVkLkV4dGVuc2lvbnNFbnRyeVIKZXh0ZW5zaW9u",
+            "cxpWCg9FeHRlbnNpb25zRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSLQoFdmFs",
+            "dWUYAiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0UgV2YWx1ZToCOAEi",
+            "+gIKD1NraWxsc0F2YWlsYWJsZRIUCgViYXNpcxgBIAEoCVIFYmFzaXMSGgoI",
+            "Y292ZXJhZ2UYAiABKAlSCGNvdmVyYWdlEjcKBnNraWxscxgDIAMoCzIfLmt1",
+            "cnJlbnQuYWdlbnQudjIuU2tpbGxJZGVudGl0eVIGc2tpbGxzEhcKB3R1cm5f",
+            "aWQYBCABKAlSBnR1cm5JZBI4Cgl0aW1lc3RhbXAYBSABKAsyGi5nb29nbGUu",
+            "cHJvdG9idWYuVGltZXN0YW1wUgl0aW1lc3RhbXASUQoKZXh0ZW5zaW9ucxgG",
+            "IAMoCzIxLmt1cnJlbnQuYWdlbnQudjIuU2tpbGxzQXZhaWxhYmxlLkV4dGVu",
+            "c2lvbnNFbnRyeVIKZXh0ZW5zaW9ucxpWCg9FeHRlbnNpb25zRW50cnkSEAoD",
+            "a2V5GAEgASgJUgNrZXkSLQoFdmFsdWUYAiABKAsyFy5nb29nbGUucHJvdG9i",
+            "dWYuU3RydWN0UgV2YWx1ZToCOAEiiQQKC1NraWxsTG9hZGVkEjUKBXNraWxs",
+            "GAEgASgLMh8ua3VycmVudC5hZ2VudC52Mi5Ta2lsbElkZW50aXR5UgVza2ls",
+            "bBIaCghldmlkZW5jZRgCIAEoCVIIZXZpZGVuY2USHgoKY29uZmlkZW5jZRgD",
+            "IAEoCVIKY29uZmlkZW5jZRIXCgd0dXJuX2lkGAQgASgJUgZ0dXJuSWQSJgoP",
+            "c291cmNlX2V2ZW50X2lkGAUgASgJUg1zb3VyY2VFdmVudElkEjEKBGNhbGwY",
+            "BiABKAsyHS5rdXJyZW50LmFnZW50LnYyLlRvb2xDYWxsUmVmUgRjYWxsEjIK",
+            "FWF2YWlsYWJpbGl0eV9ldmVudF9pZBgHIAEoCVITYXZhaWxhYmlsaXR5RXZl",
+            "bnRJZBI4Cgl0aW1lc3RhbXAYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGlt",
+            "ZXN0YW1wUgl0aW1lc3RhbXASTQoKZXh0ZW5zaW9ucxgJIAMoCzItLmt1cnJl",
+            "bnQuYWdlbnQudjIuU2tpbGxMb2FkZWQuRXh0ZW5zaW9uc0VudHJ5UgpleHRl",
+            "bnNpb25zGlYKD0V4dGVuc2lvbnNFbnRyeRIQCgNrZXkYASABKAlSA2tleRIt",
+            "CgV2YWx1ZRgCIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RSBXZhbHVl",
+            "OgI4AUIeqgIbS3VycmVudC5BZ2VudC5TY2hlbWEuRXZlbnRzYghlZGl0aW9u",
+            "c3DpBw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.StructReflection.Descriptor, global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, global::Kurrent.Agent.Schema.UsageReflection.Descriptor, global::Kurrent.Agent.Schema.Events.ValueTypesReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -268,7 +273,7 @@ namespace Kurrent.Agent.Schema.Events {
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.SubagentStarted), global::Kurrent.Agent.Schema.Events.SubagentStarted.Parser, new[]{ "AgentId", "AgentType", "Prompt", "SubsessionStream", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.SubagentCompleted), global::Kurrent.Agent.Schema.Events.SubagentCompleted.Parser, new[]{ "AgentId", "Outcome", "Summary", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.FactRetained), global::Kurrent.Agent.Schema.Events.FactRetained.Parser, new[]{ "Fact", "RetainedAt", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ArtifactVersionCreated), global::Kurrent.Agent.Schema.Events.ArtifactVersionCreated.Parser, new[]{ "Version", "MimeType", "InlineBytes", "CanonicalUri", "CustomMetadata", "CreatedAt", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.ArtifactVersionCreated), global::Kurrent.Agent.Schema.Events.ArtifactVersionCreated.Parser, new[]{ "Version", "MimeType", "InlineBytes", "CanonicalUri", "CustomMetadata", "CreatedAt", "Extensions", "ArtifactId", "Filename", "Sha256", "SizeBytes", "PublishedBy", "PublishedFromSessionId" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.EvalRunStarted), global::Kurrent.Agent.Schema.Events.EvalRunStarted.Parser, new[]{ "SessionId", "Scorer", "Criteria", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.TurnScored), global::Kurrent.Agent.Schema.Events.TurnScored.Parser, new[]{ "SessionId", "TurnIndex", "Input", "Output", "Score", "ScoreLabel", "Reason", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Kurrent.Agent.Schema.Events.SessionScored), global::Kurrent.Agent.Schema.Events.SessionScored.Parser, new[]{ "SessionId", "Score", "ScoreLabel", "Reason", "Timestamp", "Extensions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
@@ -8085,6 +8090,12 @@ namespace Kurrent.Agent.Schema.Events {
       customMetadata_ = other.customMetadata_ != null ? other.customMetadata_.Clone() : null;
       createdAt_ = other.createdAt_ != null ? other.createdAt_.Clone() : null;
       extensions_ = other.extensions_.Clone();
+      artifactId_ = other.artifactId_;
+      filename_ = other.filename_;
+      sha256_ = other.sha256_;
+      sizeBytes_ = other.sizeBytes_;
+      publishedBy_ = other.publishedBy_;
+      publishedFromSessionId_ = other.publishedFromSessionId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -8237,6 +8248,166 @@ namespace Kurrent.Agent.Schema.Events {
       get { return extensions_; }
     }
 
+    /// <summary>Field number for the "artifact_id" field.</summary>
+    public const int ArtifactIdFieldNumber = 8;
+    private readonly static string ArtifactIdDefaultValue = "";
+
+    private string artifactId_;
+    /// <summary>
+    /// Stable identity survives a rename. Legacy scope/filename streams omit it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ArtifactId {
+      get { return artifactId_ ?? ArtifactIdDefaultValue; }
+      set {
+        artifactId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "artifact_id" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasArtifactId {
+      get { return artifactId_ != null; }
+    }
+    /// <summary>Clears the value of the "artifact_id" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearArtifactId() {
+      artifactId_ = null;
+    }
+
+    /// <summary>Field number for the "filename" field.</summary>
+    public const int FilenameFieldNumber = 9;
+    private readonly static string FilenameDefaultValue = "";
+
+    private string filename_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Filename {
+      get { return filename_ ?? FilenameDefaultValue; }
+      set {
+        filename_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "filename" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasFilename {
+      get { return filename_ != null; }
+    }
+    /// <summary>Clears the value of the "filename" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearFilename() {
+      filename_ = null;
+    }
+
+    /// <summary>Field number for the "sha256" field.</summary>
+    public const int Sha256FieldNumber = 10;
+    private readonly static string Sha256DefaultValue = "";
+
+    private string sha256_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Sha256 {
+      get { return sha256_ ?? Sha256DefaultValue; }
+      set {
+        sha256_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "sha256" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSha256 {
+      get { return sha256_ != null; }
+    }
+    /// <summary>Clears the value of the "sha256" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSha256() {
+      sha256_ = null;
+    }
+
+    /// <summary>Field number for the "size_bytes" field.</summary>
+    public const int SizeBytesFieldNumber = 11;
+    private readonly static ulong SizeBytesDefaultValue = 0UL;
+
+    private ulong sizeBytes_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong SizeBytes {
+      get { if ((_hasBits0 & 2) != 0) { return sizeBytes_; } else { return SizeBytesDefaultValue; } }
+      set {
+        _hasBits0 |= 2;
+        sizeBytes_ = value;
+      }
+    }
+    /// <summary>Gets whether the "size_bytes" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSizeBytes {
+      get { return (_hasBits0 & 2) != 0; }
+    }
+    /// <summary>Clears the value of the "size_bytes" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSizeBytes() {
+      _hasBits0 &= ~2;
+    }
+
+    /// <summary>Field number for the "published_by" field.</summary>
+    public const int PublishedByFieldNumber = 12;
+    private readonly static string PublishedByDefaultValue = "";
+
+    private string publishedBy_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PublishedBy {
+      get { return publishedBy_ ?? PublishedByDefaultValue; }
+      set {
+        publishedBy_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "published_by" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasPublishedBy {
+      get { return publishedBy_ != null; }
+    }
+    /// <summary>Clears the value of the "published_by" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearPublishedBy() {
+      publishedBy_ = null;
+    }
+
+    /// <summary>Field number for the "published_from_session_id" field.</summary>
+    public const int PublishedFromSessionIdFieldNumber = 13;
+    private readonly static string PublishedFromSessionIdDefaultValue = "";
+
+    private string publishedFromSessionId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PublishedFromSessionId {
+      get { return publishedFromSessionId_ ?? PublishedFromSessionIdDefaultValue; }
+      set {
+        publishedFromSessionId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "published_from_session_id" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasPublishedFromSessionId {
+      get { return publishedFromSessionId_ != null; }
+    }
+    /// <summary>Clears the value of the "published_from_session_id" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearPublishedFromSessionId() {
+      publishedFromSessionId_ = null;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -8259,6 +8430,12 @@ namespace Kurrent.Agent.Schema.Events {
       if (!object.Equals(CustomMetadata, other.CustomMetadata)) return false;
       if (!object.Equals(CreatedAt, other.CreatedAt)) return false;
       if (!Extensions.Equals(other.Extensions)) return false;
+      if (ArtifactId != other.ArtifactId) return false;
+      if (Filename != other.Filename) return false;
+      if (Sha256 != other.Sha256) return false;
+      if (SizeBytes != other.SizeBytes) return false;
+      if (PublishedBy != other.PublishedBy) return false;
+      if (PublishedFromSessionId != other.PublishedFromSessionId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -8273,6 +8450,12 @@ namespace Kurrent.Agent.Schema.Events {
       if (customMetadata_ != null) hash ^= CustomMetadata.GetHashCode();
       if (createdAt_ != null) hash ^= CreatedAt.GetHashCode();
       hash ^= Extensions.GetHashCode();
+      if (HasArtifactId) hash ^= ArtifactId.GetHashCode();
+      if (HasFilename) hash ^= Filename.GetHashCode();
+      if (HasSha256) hash ^= Sha256.GetHashCode();
+      if (HasSizeBytes) hash ^= SizeBytes.GetHashCode();
+      if (HasPublishedBy) hash ^= PublishedBy.GetHashCode();
+      if (HasPublishedFromSessionId) hash ^= PublishedFromSessionId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -8316,6 +8499,30 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteMessage(CreatedAt);
       }
       extensions_.WriteTo(output, _map_extensions_codec);
+      if (HasArtifactId) {
+        output.WriteRawTag(66);
+        output.WriteString(ArtifactId);
+      }
+      if (HasFilename) {
+        output.WriteRawTag(74);
+        output.WriteString(Filename);
+      }
+      if (HasSha256) {
+        output.WriteRawTag(82);
+        output.WriteString(Sha256);
+      }
+      if (HasSizeBytes) {
+        output.WriteRawTag(88);
+        output.WriteUInt64(SizeBytes);
+      }
+      if (HasPublishedBy) {
+        output.WriteRawTag(98);
+        output.WriteString(PublishedBy);
+      }
+      if (HasPublishedFromSessionId) {
+        output.WriteRawTag(106);
+        output.WriteString(PublishedFromSessionId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -8351,6 +8558,30 @@ namespace Kurrent.Agent.Schema.Events {
         output.WriteMessage(CreatedAt);
       }
       extensions_.WriteTo(ref output, _map_extensions_codec);
+      if (HasArtifactId) {
+        output.WriteRawTag(66);
+        output.WriteString(ArtifactId);
+      }
+      if (HasFilename) {
+        output.WriteRawTag(74);
+        output.WriteString(Filename);
+      }
+      if (HasSha256) {
+        output.WriteRawTag(82);
+        output.WriteString(Sha256);
+      }
+      if (HasSizeBytes) {
+        output.WriteRawTag(88);
+        output.WriteUInt64(SizeBytes);
+      }
+      if (HasPublishedBy) {
+        output.WriteRawTag(98);
+        output.WriteString(PublishedBy);
+      }
+      if (HasPublishedFromSessionId) {
+        output.WriteRawTag(106);
+        output.WriteString(PublishedFromSessionId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -8380,6 +8611,24 @@ namespace Kurrent.Agent.Schema.Events {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(CreatedAt);
       }
       size += extensions_.CalculateSize(_map_extensions_codec);
+      if (HasArtifactId) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ArtifactId);
+      }
+      if (HasFilename) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Filename);
+      }
+      if (HasSha256) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Sha256);
+      }
+      if (HasSizeBytes) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(SizeBytes);
+      }
+      if (HasPublishedBy) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PublishedBy);
+      }
+      if (HasPublishedFromSessionId) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PublishedFromSessionId);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -8417,6 +8666,24 @@ namespace Kurrent.Agent.Schema.Events {
         CreatedAt.MergeFrom(other.CreatedAt);
       }
       extensions_.MergeFrom(other.extensions_);
+      if (other.HasArtifactId) {
+        ArtifactId = other.ArtifactId;
+      }
+      if (other.HasFilename) {
+        Filename = other.Filename;
+      }
+      if (other.HasSha256) {
+        Sha256 = other.Sha256;
+      }
+      if (other.HasSizeBytes) {
+        SizeBytes = other.SizeBytes;
+      }
+      if (other.HasPublishedBy) {
+        PublishedBy = other.PublishedBy;
+      }
+      if (other.HasPublishedFromSessionId) {
+        PublishedFromSessionId = other.PublishedFromSessionId;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -8470,6 +8737,30 @@ namespace Kurrent.Agent.Schema.Events {
             extensions_.AddEntriesFrom(input, _map_extensions_codec);
             break;
           }
+          case 66: {
+            ArtifactId = input.ReadString();
+            break;
+          }
+          case 74: {
+            Filename = input.ReadString();
+            break;
+          }
+          case 82: {
+            Sha256 = input.ReadString();
+            break;
+          }
+          case 88: {
+            SizeBytes = input.ReadUInt64();
+            break;
+          }
+          case 98: {
+            PublishedBy = input.ReadString();
+            break;
+          }
+          case 106: {
+            PublishedFromSessionId = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -8521,6 +8812,30 @@ namespace Kurrent.Agent.Schema.Events {
           }
           case 58: {
             extensions_.AddEntriesFrom(ref input, _map_extensions_codec);
+            break;
+          }
+          case 66: {
+            ArtifactId = input.ReadString();
+            break;
+          }
+          case 74: {
+            Filename = input.ReadString();
+            break;
+          }
+          case 82: {
+            Sha256 = input.ReadString();
+            break;
+          }
+          case 88: {
+            SizeBytes = input.ReadUInt64();
+            break;
+          }
+          case 98: {
+            PublishedBy = input.ReadString();
+            break;
+          }
+          case 106: {
+            PublishedFromSessionId = input.ReadString();
             break;
           }
         }

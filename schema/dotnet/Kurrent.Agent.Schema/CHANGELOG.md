@@ -2,6 +2,11 @@
 
 ## 0.6.0
 
+- Address artifacts by stable UUID or existing scoped filename. Add optional
+  filename, digest, size, publisher and source session. The JSON writer
+  rejects missing or conflicting content sources and inconsistent inline
+  integrity fields. Readers still accept legacy dual-source records.
+
 - Separate skill inventory (`SkillsAvailable`) from exposure (`SkillLoaded`).
   A native skill request keeps its own tool call.
 - Describe nested calls, MCP identity, hints and error evidence. Add targets
@@ -9,7 +14,6 @@
 - Keep the scalar ACP `tool_kind` and add ordered `operations`, invocation
   details and a per-call extension map to `ToolCallInfo`. Record observed
   effects and measurements in result and amendment `details`.
-
 - Preserve the proposed and approved arguments, call reference, structured
   questions and answers, decision source and authenticated responder on
   the interrupt pair. Existing records can omit these fields.

@@ -13,7 +13,7 @@ Backed by Protobuf codegen from [`schema/proto/`](../proto/). The JSON wire form
 - **Canonical event models** (generated Protobuf message classes): `SessionStarted`, `SessionEnded`, `SessionContinuedAs`, `UserMessageReceived`, `AssistantTextGenerated`, `AssistantToolCallsGenerated`, `AssistantThinkingGenerated`, `ToolProgressReported`, `ToolResultReceived`, `ToolResultAmended`, `SkillsAvailable`, `SkillLoaded`, `UsageApplied`, `InterruptIssued`, `InterruptResolved`, `SubagentStarted`, `SubagentCompleted`, `FactRetained`, `ArtifactVersionCreated`, `EvalRunStarted`, `TurnScored`, `SessionScored`, `EvalRunCompleted`.
 - **Value types**: `AgentConfig`, `ToolSpec`, `ToolCallInfo`, `ToolInvocation`, `ToolOperation`, `ToolInputRef`, `ToolMcpEndpoint`, `ToolMcpResult`, `ToolCallRef`, `ToolAgentAction`, `ToolPlanUpdate`, `ToolUserQuestion`, `SkillIdentity`, `ToolFileRead`, `ToolFileQuery`, `ToolFileChange`, `ToolFileChanges`, `ToolResultDetails`, `InterruptQuestion`, `InterruptOption`, `InterruptAnswer`, `UsageAttributionTarget`.
 - **Usage metadata**: `TokenUsage` on `$usage` metadata or in `UsageApplied`, once per charge.
-- **Stream-name builders**: `agent_session_stream`, `agent_subsession_stream`, `agent_memory_stream`, `agent_artifact_stream`, `eval_run_stream`.
+- **Stream-name builders**: `agent_session_stream`, `agent_subsession_stream`, `agent_memory_stream`, `agent_artifact_stream`, `agent_artifact_stream_by_id`, `eval_run_stream`.
 - **Type-name registry**: `EVENT_TYPE_NAMES` / `EVENT_TYPE_BY_NAME` for wiring up KurrentDB event-type to/from CLR-type conversion.
 
 ## What's not here
@@ -41,6 +41,14 @@ event = UserMessageReceived(
 # Inline usage goes in $usage metadata.
 usage = TokenUsage(input_tokens=1507, output_tokens=203, model="claude-sonnet-4-6")
 ```
+
+## Artifact versions
+
+Use `agent_artifact_stream_by_id(artifact_id)` for an artifact with a stable UUID.
+Keep `agent_artifact_stream` for artifacts identified by a scoped filename.
+Supply a zero-based version, a publication timestamp and exactly one of
+inline bytes or an immutable content reference. See the
+[artifact contract](../SCHEMA_v2.md#artifactversioncreated).
 
 ## Tool calls
 

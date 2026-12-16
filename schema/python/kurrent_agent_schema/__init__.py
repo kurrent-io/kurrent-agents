@@ -57,6 +57,7 @@ from kurrent_agent_schema.json import from_json, to_json
 from kurrent_agent_schema.registry import EVENT_TYPE_BY_NAME, EVENT_TYPE_NAMES
 from kurrent_agent_schema.streams import (
     agent_artifact_stream,
+    agent_artifact_stream_by_id,
     agent_memory_stream,
     agent_session_stream,
     agent_subsession_stream,
@@ -123,6 +124,7 @@ __all__ = [
     "agent_subsession_stream",
     "agent_memory_stream",
     "agent_artifact_stream",
+    "agent_artifact_stream_by_id",
     "eval_run_stream",
     # Helpers
     "to_json",

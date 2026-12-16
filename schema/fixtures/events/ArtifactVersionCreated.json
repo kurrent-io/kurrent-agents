@@ -1,7 +1,7 @@
 {
   "version": 3,
   "mime_type": "text/plain",
-  "canonical_uri": "s3://bucket/notes/notes.txt",
+  "canonical_uri": "s3://bucket/versions/3/notes.txt",
   "custom_metadata": {
     "author": "root"
   },
@@ -10,5 +10,11 @@
     "adk": {
       "artifact_delta_key": "notes.txt"
     }
-  }
+  },
+  "artifact_id": "eb1a6d01674e49ccb3720bf8af561399",
+  "filename": "notes.txt",
+  "size_bytes": "5",
+  "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+  "published_by": "user-12",
+  "published_from_session_id": "session-42"
 }
