@@ -723,6 +723,7 @@ async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replace
     from kurrent_agent_schema import InterruptIssued, InterruptResolved
 
     from kurrent_agent_framework import serialization
+    from kurrent_agent_framework.chat_history import _build_interrupt_resolved
 
     client = FakeClient()
     first = InterruptIssued(
@@ -753,7 +754,18 @@ async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replace
     assert response.approved is True
     assert response.function_call.call_id == "c"
     assert response.function_call.name == "send"
-    assert response.function_call.arguments == ({"to": "original"} if replacement is None else replacement)
+    expected = {"to": "original"} if replacement is None else replacement
+    assert response.function_call.arguments == expected
+
+    saved = _build_interrupt_resolved(response, "saved", datetime.now(UTC))
+    assert saved.HasField("updated_arguments") == (replacement is not None)
+    await client.append_to_stream(
+        stream_name="AgentSession-replay", current_version=None,
+        events=[serialization.serialize(event) for event in (first, saved)],
+    )
+    original, replay = await KurrentDBHistoryProvider(client).get_messages("replay")
+    assert original.contents[0].function_call.arguments == {"to": "original"}
+    assert replay.contents[0].function_call.arguments == expected
 
 
 async def test_scoped_pair_survives_a_new_response_and_a_carrier_message():

@@ -149,6 +149,8 @@ public static class ChatMessageConverter {
         };
         if (carrier.MessageId is { } mid) evt.MessageId         = mid;
         if (!string.IsNullOrWhiteSpace(tr.Reason)) evt.Response = tr.Reason;
+        if (tr.Approved && fc.Arguments is not null && tr.AdditionalProperties?.GetValueOrDefault("arguments_from_proposal") is not true)
+            evt.UpdatedArguments = JsonElementToStruct(JsonSerializer.SerializeToElement(fc.Arguments));
         if (identity.Agent.Length > 0) evt.AgentId = identity.Agent;
         evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, identity.Pair, identity.Request);
 
@@ -322,7 +324,8 @@ public static class ChatMessageConverter {
             args = request.ProposedArguments ?? args;
         }
 
-        args = reply?.UpdatedArguments ?? args;
+        if (reply?.UpdatedArguments is { } approved) args = approved;
+        else if (reply is not null) properties["arguments_from_proposal"] = true;
         var arguments = args is null ? null : StructToArguments(args) ?? new Dictionary<string, object?>();
         return (new FunctionCallContent(id ?? request?.RequestId ?? reply!.RequestId, name ?? "", arguments), properties);
     }

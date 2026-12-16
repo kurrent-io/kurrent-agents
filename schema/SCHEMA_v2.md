@@ -179,7 +179,7 @@ Keep reading existing representations, including `extensions.claude_code.permiss
 |---|---|---|---|
 | `responder_id` | string | no | Stable, authority-qualified principal ID when authenticated. |
 | `decision_source` | string | no | Open vocabulary including `remote_user`, `local_user`, `policy`, `system` and `timeout`. |
-| `updated_arguments` | object | no | Full effective arguments when changed by approval. An empty object replaces all original arguments. |
+| `updated_arguments` | object | no | Full effective arguments supplied by the approval. An empty object replaces all original arguments. Compare with the proposal to determine whether they changed. |
 | `answers` | `InterruptAnswer[]` | no | Structured selections and free text. |
 | `agent_id` | string | no | Same originating subagent as on the request. |
 | `evidence_limited` | bool | no | True if any response evidence was withheld or truncated. |
@@ -201,7 +201,7 @@ For integrations using the v2 post-hoc convention, an allowed gate's `request_id
 
 #### 3.3.2 Decision evidence
 
-Use `tool_name` and `proposed_arguments` for the action as presented. Preserve that snapshot even if the user edits the input. Use `updated_arguments` for the approved replacement. Neither is proof that the tool ran. For an elicitation, a single free-text prompt and response can use `prompt` and `response`. For structured input use the following [value types](./proto/kurrent/agent/v2/value_types.proto).
+Use `tool_name` and `proposed_arguments` for the action as presented. Preserve that snapshot even if the user edits the input. Use `updated_arguments` for an explicitly supplied approved snapshot. Omit it when replay only inherited the request arguments. Neither is proof that the tool ran. For an elicitation, a single free-text prompt and response can use `prompt` and `response`. For structured input use the following [value types](./proto/kurrent/agent/v2/value_types.proto).
 
 | Type | Fields | Matching rule |
 |---|---|---|

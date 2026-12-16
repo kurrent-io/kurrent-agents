@@ -495,8 +495,11 @@ def _read_proposal(
             name = request.tool_name
         if request.HasField("proposed_arguments"):
             args = MessageToDict(request.proposed_arguments)
-    if reply is not None and reply.HasField("updated_arguments"):
-        args = MessageToDict(reply.updated_arguments)
+    if reply is not None:
+        if reply.HasField("updated_arguments"):
+            args = MessageToDict(reply.updated_arguments)
+        else:
+            properties["arguments_from_proposal"] = True
     call = Content(type="function_call", call_id=call_id or source.request_id, name=name or "", arguments=args)
     return call, properties
 
@@ -560,6 +563,10 @@ def _build_interrupt_resolved(response: Any, carrier_message_id: str, timestamp:
         message_id=carrier_message_id,
         timestamp=timestamp,
     )
+    properties = getattr(response, "additional_properties", None) or {}
+    if response.approved and args is not None and not properties.get("arguments_from_proposal"):
+        event.updated_arguments.SetInParent()
+        event.updated_arguments.update(args)
     afw = _build_afw_interrupt_extension(
         call_id=fc.call_id or "",
         name=fc.name or "",

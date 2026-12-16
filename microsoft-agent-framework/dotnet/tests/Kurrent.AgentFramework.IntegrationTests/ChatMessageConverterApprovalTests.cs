@@ -33,6 +33,10 @@ public class ChatMessageConverterApprovalTests {
         await Assert.That(call.Name).IsEqualTo("send");
         await Assert.That(call.Arguments).IsNotNull();
         await Assert.That(call.Arguments!.Count).IsEqualTo(0);
+        var saved = ChatMessageConverter.ToEvents(new ChatMessage(ChatRole.User, [answer]), 1, Ts).OfType<InterruptResolved>().Single();
+        await Assert.That(saved.UpdatedArguments).IsNotNull();
+        var replay = ChatMessageConverter.MergeScoped([saved], index)!.Contents.OfType<ToolApprovalResponseContent>().Single();
+        await Assert.That(((FunctionCallContent)replay.ToolCall).Arguments!.Count).IsEqualTo(0);
         await Assert.That(((FunctionCallContent)request.ToolCall).Arguments!["to"]?.ToString()).IsEqualTo("original");
     }
 
@@ -74,6 +78,15 @@ public class ChatMessageConverterApprovalTests {
         var answer = ChatMessageConverter.MergeIntoChatMessage([reply], index)!.Contents.OfType<ToolApprovalResponseContent>().Single();
         await Assert.That(answer.AdditionalProperties!.ContainsKey("proposal_conflict")).IsFalse();
         await Assert.That(((FunctionCallContent)answer.ToolCall).Arguments!["to"]?.ToString()).IsEqualTo("edited");
+        var saved = ChatMessageConverter.ToEvents(new ChatMessage(ChatRole.User, [answer]), 1, Ts).OfType<InterruptResolved>().Single();
+        var replay = ChatMessageConverter.MergeIntoChatMessage([saved], index)!.Contents.OfType<ToolApprovalResponseContent>().Single();
+        await Assert.That(((FunctionCallContent)replay.ToolCall).Arguments!["to"]?.ToString()).IsEqualTo("edited");
+        await Assert.That(request.ProposedArguments.Fields["to"].StringValue).IsEqualTo("original");
+
+        var unchanged = new InterruptResolved { RequestId = "r", Outcome = "allow" };
+        var inherited = ChatMessageConverter.MergeIntoChatMessage([unchanged], index)!;
+        var recorded = ChatMessageConverter.ToEvents(inherited, 1, Ts).OfType<InterruptResolved>().Single();
+        await Assert.That(recorded.UpdatedArguments).IsNull();
     }
 
     [Test]
@@ -290,6 +303,7 @@ public class ChatMessageConverterApprovalTests {
         await Assert.That(ir!.RequestId).IsEqualTo("call-1");
         await Assert.That(ir.Outcome).IsEqualTo("allow");
         await Assert.That(ir.Response).IsEqualTo("Looks good.");
+        await Assert.That(ir.UpdatedArguments.Fields["to"].StringValue).IsEqualTo("alice");
         await Assert.That(ir.MessageId).IsEqualTo("user-msg-1");
 
         await Assert.That(
