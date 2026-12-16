@@ -1,0 +1,251 @@
+{
+  "expect": "The two records have distinct IDs and no common response identifier. Attribute 20 tokens to each, including cache creation, for 40 total. Only toolu_1 has a call here. Keep the second result as an unmatched failure. Do not assign the line’s stdout to either result.",
+  "inputs": [
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Claude/Fixtures/claude-parity.jsonl",
+      "line": 1,
+      "record": {
+        "type": "assistant",
+        "uuid": "10000000-0000-4000-8000-000000000001",
+        "parentUuid": "p0",
+        "timestamp": "2026-09-04T10:00:01Z",
+        "message": {
+          "model": "claude-x",
+          "content": [
+            {
+              "type": "text",
+              "text": "hello"
+            },
+            {
+              "type": "thinking",
+              "thinking": "hmm",
+              "signature": "sig"
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_1",
+              "name": "Bash",
+              "input": {
+                "command": "ls"
+              }
+            }
+          ],
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "cache_read_input_tokens": 3,
+            "cache_creation_input_tokens": 2
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "type": "AssistantTextGenerated",
+          "payload": {
+            "content": "hello",
+            "timestamp": "2026-09-04T10:00:01Z"
+          }
+        },
+        {
+          "id": "1acc0e2e-02ea-660e-c1e1-cc8f5f514555",
+          "type": "AssistantThinkingGenerated",
+          "payload": {
+            "content": "hmm",
+            "encrypted": false,
+            "signature": "sig",
+            "timestamp": "2026-09-04T10:00:01Z"
+          }
+        },
+        {
+          "id": "680645cd-41c7-ca6a-eee4-20c3bbf94326",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "toolu_1",
+                "tool_name": "Bash",
+                "arguments": {
+                  "command": "ls"
+                },
+                "tool_kind": "search",
+                "invocation": {
+                  "via": "shell",
+                  "inputs": [
+                    {
+                      "role": "command",
+                      "argument_pointer": "/command"
+                    }
+                  ]
+                },
+                "operations": [
+                  {
+                    "tool_kind": "search",
+                    "file_list": {}
+                  }
+                ]
+              }
+            ],
+            "timestamp": "2026-09-04T10:00:01Z"
+          }
+        },
+        {
+          "id": "usage-10000000-0000-4000-8000-000000000001",
+          "type": "UsageApplied",
+          "payload": {
+            "anchor_event_id": "10000000-0000-4000-8000-000000000001",
+            "usage": {
+              "input_tokens": "10",
+              "output_tokens": "5",
+              "total_tokens": "20",
+              "cached_input_tokens": "3",
+              "model": "claude-x",
+              "additional_counts": {
+                "cache_creation_input_tokens": 2
+              }
+            },
+            "targets": [
+              {
+                "event_id": "10000000-0000-4000-8000-000000000001",
+                "is_echo": false
+              }
+            ],
+            "timestamp": "2026-09-04T10:00:01Z"
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Claude/Fixtures/claude-parity.jsonl",
+      "line": 2,
+      "record": {
+        "type": "assistant",
+        "uuid": "10000000-0000-4000-8000-000000000002",
+        "timestamp": "2026-09-04T10:00:02Z",
+        "message": {
+          "model": "claude-x",
+          "content": [
+            {
+              "type": "text",
+              "text": "same response"
+            }
+          ],
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "cache_read_input_tokens": 3,
+            "cache_creation_input_tokens": 2
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "10000000-0000-4000-8000-000000000002",
+          "type": "AssistantTextGenerated",
+          "payload": {
+            "content": "same response",
+            "timestamp": "2026-09-04T10:00:02Z"
+          }
+        },
+        {
+          "id": "usage-10000000-0000-4000-8000-000000000002",
+          "type": "UsageApplied",
+          "payload": {
+            "anchor_event_id": "10000000-0000-4000-8000-000000000002",
+            "usage": {
+              "input_tokens": "10",
+              "output_tokens": "5",
+              "total_tokens": "20",
+              "cached_input_tokens": "3",
+              "model": "claude-x",
+              "additional_counts": {
+                "cache_creation_input_tokens": 2
+              }
+            },
+            "targets": [
+              {
+                "event_id": "10000000-0000-4000-8000-000000000002",
+                "is_echo": false
+              }
+            ],
+            "timestamp": "2026-09-04T10:00:02Z"
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Claude/Fixtures/claude-parity.jsonl",
+      "line": 3,
+      "record": {
+        "type": "user",
+        "uuid": "10000000-0000-4000-8000-000000000003",
+        "timestamp": "2026-09-04T10:00:03Z",
+        "toolUseResult": {
+          "stdout": "a"
+        },
+        "message": {
+          "content": [
+            {
+              "type": "tool_result",
+              "tool_use_id": "toolu_1",
+              "content": "done"
+            },
+            {
+              "type": "tool_result",
+              "tool_use_id": "toolu_2",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "x"
+                },
+                {
+                  "type": "text",
+                  "text": "y"
+                }
+              ],
+              "is_error": true
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "id": "10000000-0000-4000-8000-000000000003",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "toolu_1",
+            "result": "done",
+            "timestamp": "2026-09-04T10:00:03Z",
+            "outcome": "succeeded",
+            "origin": "reported"
+          }
+        },
+        {
+          "id": "d07a54eb-ea4d-d88c-a57f-f36b93b0dc8f",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "toolu_2",
+            "result": "x\n\ny",
+            "timestamp": "2026-09-04T10:00:03Z",
+            "extensions": {
+              "claude_code": {
+                "output_raw": [
+                  {
+                    "type": "text",
+                    "text": "x"
+                  },
+                  {
+                    "type": "text",
+                    "text": "y"
+                  }
+                ]
+              }
+            },
+            "outcome": "failed",
+            "origin": "reported"
+          }
+        }
+      ]
+    }
+  ]
+}

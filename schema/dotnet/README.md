@@ -10,12 +10,12 @@ Backed by Protobuf codegen from [`schema/proto/`](../proto/). The JSON wire form
 
 ## What's here
 
-- **Canonical event message classes** (`Kurrent.Agent.Schema.Events`, generated from Protobuf): `SessionStarted`, `SessionEnded`, `SessionContinuedAs`, `UserMessageReceived`, `AssistantTextGenerated`, `AssistantToolCallsGenerated`, `AssistantThinkingGenerated`, `ToolResultReceived`, `InterruptIssued`, `InterruptResolved`, `SubagentStarted`, `SubagentCompleted`, `FactRetained`, `ArtifactVersionCreated`, `EvalRunStarted`, `TurnScored`, `EvalRunCompleted`.
-- **Value types**: `AgentConfig`, `ToolSpec`, `ToolCallInfo`.
-- **Usage metadata**: `TokenUsage` + `UsageMetadata.Key` (the `$usage` KurrentDB metadata key).
+- **Canonical event message classes** (`Kurrent.Agent.Schema.Events`, generated from Protobuf): `SessionStarted`, `SessionEnded`, `SessionContinuedAs`, `UserMessageReceived`, `AssistantTextGenerated`, `AssistantToolCallsGenerated`, `AssistantThinkingGenerated`, `ToolProgressReported`, `ToolResultReceived`, `ToolResultAmended`, `SkillsAvailable`, `SkillLoaded`, `UsageApplied`, `InterruptIssued`, `InterruptResolved`, `SubagentStarted`, `SubagentCompleted`, `FactRetained`, `ArtifactVersionCreated`, `EvalRunStarted`, `TurnScored`, `SessionScored`, `EvalRunCompleted`.
+- **Value types**: `AgentConfig`, `ToolSpec`, `ToolCallInfo`, `ToolInvocation`, `ToolOperation`, `ToolInputRef`, `ToolMcpEndpoint`, `ToolMcpResult`, `ToolCallRef`, `ToolAgentAction`, `ToolPlanUpdate`, `ToolUserQuestion`, `SkillIdentity`, `ToolFileRead`, `ToolFileQuery`, `ToolFileChange`, `ToolFileChanges`, `ToolResultDetails`, `InterruptQuestion`, `InterruptOption`, `InterruptAnswer`, `UsageAttributionTarget`.
+- **Usage metadata**: `TokenUsage` on `$usage` metadata or in `UsageApplied`, once per charge.
 - **Stream-name builders**: `StreamNames.AgentSession`, `AgentSubsession`, `AgentMemory`, `AgentArtifact`, `EvalRun`.
 - **JSON helpers**: `SchemaJsonOptions.ToJson(message)` / `SchemaJsonOptions.FromJson<T>(src)` wrap `Google.Protobuf.JsonFormatter` / `JsonParser` with `preserve_proto_field_name` and tolerant-read settings.
-- **Event-type map**: `EventTypeMap.GetName(Type)` / `GetType(string)` / `All`.
+- **Event-type map**: `EventTypeMap.All`.
 
 ## What's not here
 
@@ -37,8 +37,12 @@ var json = SchemaJsonOptions.ToJson(evt);
 var roundTripped = SchemaJsonOptions.FromJson<UserMessageReceived>(json);
 
 var stream = StreamNames.AgentSession("sess-0001"); // "AgentSession-sess-0001"
-var eventTypeName = EventTypeMap.GetName(typeof(UserMessageReceived)); // "UserMessageReceived"
+var eventType = EventTypeMap.All["UserMessageReceived"]; // "UserMessageReceived"
 ```
+
+## Tool calls
+
+Read `tool_kind` for a whole-call summary and `operations` for the ordered targets. A native read and a literal shell read can both have kind `read`. A pipeline that also writes stays `execute` and can describe both operations under one call ID. Preserve the recorded arguments. Only `details.applied_changes` on a result or amendment reports actual changes. See [the schema](../SCHEMA_v2.md) sections 3.4 and 5.4.
 
 ## Drift guard
 
@@ -51,5 +55,5 @@ dotnet test
 
 ## Version
 
-- Package: `0.5.0` (Protobuf-generated source; see [`Kurrent.Agent.Schema/CHANGELOG.md`](./Kurrent.Agent.Schema/CHANGELOG.md) for breaking changes).
+- Package: `0.6.0` (Protobuf-generated source; see [`Kurrent.Agent.Schema/CHANGELOG.md`](./Kurrent.Agent.Schema/CHANGELOG.md) for breaking changes).
 - Schema: `SchemaVersion.Current = 2`, stamped on KurrentDB metadata under `$schema_version` by integration writers.

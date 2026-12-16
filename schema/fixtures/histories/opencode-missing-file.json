@@ -1,0 +1,69 @@
+{
+  "expect": "Keep the native read and its failed result separate even though the source represents them in a single tool block.",
+  "inputs": [
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/OpenCode/Fixtures/v2-shell-and-error.jsonl",
+      "line": 7,
+      "fields": {
+        "/type": "assistant",
+        "/time/created": 1795148282004,
+        "/content/0/id": "call_4121534558202143797",
+        "/content/0/name": "read",
+        "/content/0/state/input": {
+          "path": "missing-file.txt"
+        },
+        "/content/0/state/status": "error",
+        "/content/0/state/error": {
+          "type": "tool.execution",
+          "message": "File not found: missing-file.txt"
+        }
+      },
+      "events": [
+        {
+          "id": "0dfa9bf3-80fa-b80c-983d-528376aa7d10",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "call_4121534558202143797",
+                "tool_name": "read",
+                "arguments": {
+                  "path": "missing-file.txt"
+                },
+                "tool_kind": "read",
+                "invocation": {
+                  "via": "native"
+                },
+                "operations": [
+                  {
+                    "tool_kind": "read",
+                    "file_read": {
+                      "path": "missing-file.txt"
+                    }
+                  }
+                ]
+              }
+            ],
+            "timestamp": "2026-11-20T04:18:02.004Z"
+          }
+        },
+        {
+          "id": "9f9ef3a7-ebb2-747e-72ea-e3a36d445192",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "call_4121534558202143797",
+            "result": "File not found: missing-file.txt",
+            "timestamp": "2026-11-20T04:18:02.004000100Z",
+            "outcome": "failed",
+            "origin": "reported",
+            "extensions": {
+              "opencode": {
+                "error_type": "tool.execution"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -19,7 +19,7 @@ import json
 import logging
 import uuid
 from collections.abc import Awaitable, Callable, Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any, cast
 
@@ -32,8 +32,10 @@ from kurrent_agent_schema import (
     AssistantToolCallsGenerated,
     EvalRunCompleted,
     EvalRunStarted,
+    ToolResultAmended,
     ToolResultReceived,
     TurnScored,
+    UsageApplied,
     UserMessageReceived,
     agent_session_stream,
     eval_run_stream,
@@ -61,6 +63,11 @@ class ToolCall:
     result: str | None
     is_error: bool
     call_id: str | None = None
+    terminal_result: ToolResultReceived | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def has_result(self) -> bool:
+        return self.terminal_result is not None or self.result is not None or self.is_error
 
 
 @dataclass(frozen=True)
@@ -114,6 +121,14 @@ async def read_session_turns(
     """
     stream = agent_session_stream(session_id)
     turns: list[Turn] = []
+    seen: set[uuid.UUID] = set()
+    results: dict[str, ToolResultReceived] = {}
+    amendments: list[ToolResultAmended] = []
+    open_calls: dict[str, tuple[int, int] | None] = {}
+    early: dict[str, str | None] = {}
+    bindings: dict[tuple[int, int], str] = {}
+    members: dict[str, int] = {}
+    charges: dict[uuid.UUID, UsageApplied] = {}
 
     turn_open = False
     current_input: str | None = None
@@ -122,6 +137,13 @@ async def read_session_turns(
     input_tokens: int | None = None
     output_tokens: int | None = None
     turn_index = 0
+
+    def match_result(call_id: str, result_id: str) -> None:
+        if call_id not in open_calls:
+            early[call_id] = None if call_id in early else result_id
+        elif (slot := open_calls[call_id]) is not None:
+            bindings[slot] = result_id
+            del open_calls[call_id]
 
     def flush() -> None:
         nonlocal turn_open, current_input, current_output, current_tools
@@ -162,6 +184,17 @@ async def read_session_turns(
             if event is None:
                 continue
 
+            if isinstance(event, UsageApplied):
+                if charges.setdefault(recorded.id, event) != event:
+                    raise ValueError("Conflicting usage attribution for one event ID")
+                continue
+            if recorded.id in seen:
+                continue
+            seen.add(recorded.id)
+            if isinstance(event, (AssistantThinkingGenerated, AssistantTextGenerated, AssistantToolCallsGenerated)):
+                members[str(recorded.id)] = turn_index
+                input_tokens, output_tokens = _accumulate_usage(recorded, input_tokens, output_tokens)
+
             if isinstance(event, UserMessageReceived):
                 # ``UserMessageReceived.content`` is ``str | None``; a null user
                 # message still opens a turn boundary, so track openness with
@@ -171,61 +204,95 @@ async def read_session_turns(
                 turn_open = True
                 current_input = event.content if event.HasField("content") else None
             elif isinstance(event, AssistantToolCallsGenerated):
-                current_tools.extend(
-                    ToolCall(
+                for tc in event.tool_calls:
+                    slot = (turn_index, len(current_tools))
+                    current_tools.append(ToolCall(
                         name=tc.tool_name,
                         arguments=_arguments_to_str(tc.arguments) if tc.HasField("arguments") else None,
-                        result=None,
-                        is_error=False,
-                        call_id=tc.call_id or None,
-                    )
-                    for tc in event.tool_calls
-                )
-                input_tokens, output_tokens = _accumulate_usage(
-                    recorded, input_tokens, output_tokens
-                )
+                        result=None, is_error=False, call_id=tc.call_id or None,
+                    ))
+                    if tc.call_id:
+                        open_calls[tc.call_id] = None if tc.call_id in open_calls else slot
+
+                # A later slot in this event can make an earlier match ambiguous.
+                if early:
+                    for tc in event.tool_calls:
+                        if tc.call_id not in early:
+                            continue
+                        pending = early.pop(tc.call_id)
+                        if pending is None:
+                            open_calls[tc.call_id] = None
+                        else:
+                            match_result(tc.call_id, pending)
             elif isinstance(event, ToolResultReceived):
-                _attach_tool_result(current_tools, event)
+                result_id = str(recorded.id)
+                results[result_id] = event
+                if event.call_id:
+                    match_result(event.call_id, result_id)
+            elif isinstance(event, ToolResultAmended):
+                amendments.append(event)
             elif isinstance(event, AssistantTextGenerated):
                 current_output = event.content if event.HasField("content") else None
-                input_tokens, output_tokens = _accumulate_usage(
-                    recorded, input_tokens, output_tokens
-                )
-            elif isinstance(event, AssistantThinkingGenerated):
-                # Schema v2 §3.4: ``$usage`` rides on every assistant event,
-                # including thinking. The thinking content stays off the
-                # ``Turn`` (it isn't part of the user-visible exchange) but
-                # its token usage must contribute to per-turn totals.
-                input_tokens, output_tokens = _accumulate_usage(
-                    recorded, input_tokens, output_tokens
-                )
     except NotFoundError:
         return turns
 
     if turn_open:
         flush()
 
+    for change in amendments:
+        original = results.get(change.target_event_id)
+        if original is None:
+            logger.warning("Tool amendment has no matching result in %s", stream)
+            continue
+        if change.HasField("outcome"):
+            original.outcome = change.outcome
+        for key, value in change.extensions.items():
+            original.extensions[key].CopyFrom(value)
+        for descriptor, supplied in change.details.ListFields():
+            if descriptor.message_type is None:
+                setattr(original.details, descriptor.name, supplied)
+            else:
+                getattr(original.details, descriptor.name).CopyFrom(supplied)
+
+    for turn in turns:
+        tools = list(turn.tool_calls)
+        for index, call in enumerate(tools):
+            target = bindings.get((turn.index, index))
+            if target is None:
+                continue
+            result = results[target]
+            tools[index] = replace(
+                call, result=result.result if result.HasField("result") else None,
+                is_error=result.outcome in {"failed", "denied", "cancelled"}, terminal_result=result,
+            )
+        turns[turn.index] = replace(turn, tool_calls=tuple(tools))
+
+    # Attribution can arrive on either side of its owner, even after another turn starts.
+    for charge in charges.values():
+        targets = {target.event_id for target in charge.targets}
+        owners = [target.event_id for target in charge.targets if not target.is_echo]
+        if (
+            not charge.HasField("usage")
+            or len(owners) != 1
+            or any(not target.HasField("is_echo") for target in charge.targets)
+            or len(targets) != len(charge.targets)
+            or charge.anchor_event_id not in targets
+            or not targets.issubset(members)
+            or members[owners[0]] >= len(turns)
+        ):
+            logger.warning("Incomplete usage attribution in %s, withholding token totals", stream)
+            return [replace(turn, input_tokens=None, output_tokens=None) for turn in turns]
+        index = members[owners[0]]
+        turn = turns[index]
+        usage = charge.usage
+        turns[index] = replace(
+            turn,
+            input_tokens=(turn.input_tokens or 0) + usage.input_tokens
+            if usage.HasField("input_tokens") else turn.input_tokens,
+            output_tokens=(turn.output_tokens or 0) + usage.output_tokens
+            if usage.HasField("output_tokens") else turn.output_tokens,
+        )
     return turns
-
-
-def _attach_tool_result(current_tools: list[ToolCall], event: ToolResultReceived) -> None:
-    """Attach a ``ToolResultReceived`` to its originating ``ToolCall``.
-
-    Prefers the schema-level ``call_id`` correlation key so out-of-order
-    results land on the right call. Falls back to the most recent unresolved
-    call only when ``call_id`` is missing on either side (older streams or
-    integrations that didn't populate it).
-    """
-    result = event.result if event.HasField("result") else None
-    if event.call_id:
-        for i in range(len(current_tools) - 1, -1, -1):
-            if current_tools[i].call_id == event.call_id and current_tools[i].result is None:
-                current_tools[i] = replace(current_tools[i], result=result)
-                return
-    for i in range(len(current_tools) - 1, -1, -1):
-        if current_tools[i].result is None and not current_tools[i].call_id:
-            current_tools[i] = replace(current_tools[i], result=result)
-            return
 
 
 def _arguments_to_str(arguments: Struct) -> str | None:
@@ -246,13 +313,15 @@ def _accumulate_usage(
     usage = md.get("$usage")
     if not isinstance(usage, dict):
         return input_tokens, output_tokens
-    inp = usage.get("input_tokens")
-    outp = usage.get("output_tokens")
-    if isinstance(inp, int):
-        input_tokens = (input_tokens or 0) + inp
-    if isinstance(outp, int):
-        output_tokens = (output_tokens or 0) + outp
-    return input_tokens, output_tokens
+
+    def add(total: int | None, value: Any) -> int | None:
+        if isinstance(value, str) and len(value) <= 19 and value.isdecimal():
+            value = int(value)
+        if isinstance(value, int) and not isinstance(value, bool):
+            return (total or 0) + value
+        return total
+
+    return add(input_tokens, usage.get("input_tokens")), add(output_tokens, usage.get("output_tokens"))
 
 
 def _sum_optional(values: Iterable[int | None]) -> int | None:

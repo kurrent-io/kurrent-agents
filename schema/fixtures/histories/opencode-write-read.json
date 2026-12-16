@@ -1,0 +1,390 @@
+{
+  "expect": "One native write and one shell read of hello.txt. Each assistant message owns one charge. The title observation adds no tool or usage event.",
+  "inputs": [
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/OpenCode/Fixtures/v2-tool-turn.jsonl",
+      "line": 1,
+      "record": {
+        "id": "msg_1f72dee86001SIMcMpGL0wHOWI",
+        "time": {
+          "created": 1795148345014
+        },
+        "text": "Create a file hello.txt containing the word hi using a tool, then run the shell command 'cat hello.txt' and tell me what it printed. Keep it short.",
+        "files": [],
+        "type": "user"
+      },
+      "events": [
+        {
+          "id": "5d035d63-d017-8c6d-321b-d978a32c7dd2",
+          "type": "UserMessageReceived",
+          "payload": {
+            "content": "Create a file hello.txt containing the word hi using a tool, then run the shell command 'cat hello.txt' and tell me what it printed. Keep it short.",
+            "timestamp": "2026-11-20T04:19:05.014Z"
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/OpenCode/Fixtures/v2-tool-turn.jsonl",
+      "line": 2,
+      "record": {
+        "id": "msg_1f72deebf001W8aQjHceRaA0tX",
+        "time": {
+          "created": 1795148345027,
+          "firstToken": 1795148347105,
+          "streamed": 1795148347307,
+          "completed": 1795148347313
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "big-pickle",
+          "providerID": "opencode",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "I'll create the file and then read it."
+          },
+          {
+            "type": "tool",
+            "id": "chatcmpl-tool-b20214b65a82fb5e",
+            "name": "write",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "hello.txt",
+                "content": "hi"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Created file successfully: hello.txt"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1795148347233,
+              "ran": 1795148347306,
+              "completed": 1795148347312
+            }
+          }
+        ],
+        "finish": "tool-calls",
+        "rawFinish": "tool_calls",
+        "cost": 0,
+        "tokens": {
+          "input": 4103,
+          "output": 30,
+          "reasoning": 0,
+          "cache": {
+            "read": 1792,
+            "write": 0
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "8b2b59ef-a86b-02c5-84e6-5a870012eb0d",
+          "type": "AssistantTextGenerated",
+          "payload": {
+            "content": "I'll create the file and then read it.",
+            "timestamp": "2026-11-20T04:19:05.027Z"
+          }
+        },
+        {
+          "id": "3d708028-f8f0-1158-aa74-3a7ae76c0877",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "chatcmpl-tool-b20214b65a82fb5e",
+                "tool_name": "write",
+                "arguments": {
+                  "path": "hello.txt",
+                  "content": "hi"
+                },
+                "tool_kind": "edit",
+                "invocation": {
+                  "via": "native",
+                  "inputs": [
+                    {
+                      "role": "content",
+                      "argument_pointer": "/content"
+                    }
+                  ]
+                },
+                "operations": [
+                  {
+                    "tool_kind": "edit",
+                    "file_change": {
+                      "op": "write",
+                      "path": "hello.txt"
+                    }
+                  }
+                ]
+              }
+            ],
+            "timestamp": "2026-11-20T04:19:05.027000100Z"
+          }
+        },
+        {
+          "id": "6b5ed700-91e1-a8b3-0035-9c7605563bd7",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "chatcmpl-tool-b20214b65a82fb5e",
+            "result": "Created file successfully: hello.txt",
+            "timestamp": "2026-11-20T04:19:05.027000200Z",
+            "outcome": "succeeded",
+            "origin": "reported",
+            "details": {
+              "output_truncated": false
+            }
+          }
+        },
+        {
+          "id": "usage-8b2b59ef-a86b-02c5-84e6-5a870012eb0d",
+          "type": "UsageApplied",
+          "payload": {
+            "anchor_event_id": "8b2b59ef-a86b-02c5-84e6-5a870012eb0d",
+            "usage": {
+              "input_tokens": "4103",
+              "output_tokens": "30",
+              "total_tokens": "5925",
+              "cached_input_tokens": "1792",
+              "reasoning_tokens": "0",
+              "model": "big-pickle"
+            },
+            "targets": [
+              {
+                "event_id": "8b2b59ef-a86b-02c5-84e6-5a870012eb0d",
+                "is_echo": false
+              }
+            ],
+            "timestamp": "2026-11-20T04:19:05.027Z"
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/OpenCode/Fixtures/v2-tool-turn.jsonl",
+      "line": 3,
+      "record": {
+        "type": "session_title",
+        "title": "hello.txt creation and cat",
+        "time": 1795148348000
+      },
+      "events": []
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/OpenCode/Fixtures/v2-tool-turn.jsonl",
+      "line": 4,
+      "record": {
+        "id": "msg_1f72df7b40010zwchwEI0TPAuF",
+        "time": {
+          "created": 1795148347318,
+          "firstToken": 1795148349586,
+          "streamed": 1795148349680,
+          "completed": 1795148349747
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "big-pickle",
+          "providerID": "opencode",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "tool",
+            "id": "chatcmpl-tool-9c4bbfeb20c473a3",
+            "name": "shell",
+            "executed": false,
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": "cat hello.txt"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "hi"
+                }
+              ],
+              "metadata": {
+                "status": "completed",
+                "truncated": false,
+                "exit": 0
+              }
+            },
+            "time": {
+              "created": 1795148349587,
+              "ran": 1795148349679,
+              "completed": 1795148349746
+            }
+          }
+        ],
+        "finish": "tool-calls",
+        "rawFinish": "tool_calls",
+        "cost": 0,
+        "tokens": {
+          "input": 54,
+          "output": 15,
+          "reasoning": 0,
+          "cache": {
+            "read": 5888,
+            "write": 0
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "4e09869c-1cde-1d44-eb97-57e50d57492d",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "chatcmpl-tool-9c4bbfeb20c473a3",
+                "tool_name": "shell",
+                "arguments": {
+                  "command": "cat hello.txt"
+                },
+                "tool_kind": "read",
+                "invocation": {
+                  "via": "shell",
+                  "inputs": [
+                    {
+                      "role": "command",
+                      "argument_pointer": "/command"
+                    }
+                  ]
+                },
+                "operations": [
+                  {
+                    "tool_kind": "read",
+                    "file_read": {
+                      "path": "hello.txt"
+                    }
+                  }
+                ]
+              }
+            ],
+            "timestamp": "2026-11-20T04:19:07.318Z"
+          }
+        },
+        {
+          "id": "ea664ea0-3f98-a5d9-072f-b096dd70ba57",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "chatcmpl-tool-9c4bbfeb20c473a3",
+            "result": "hi",
+            "timestamp": "2026-11-20T04:19:07.318000100Z",
+            "outcome": "succeeded",
+            "origin": "reported",
+            "details": {
+              "exit_code": 0,
+              "output_truncated": false
+            }
+          }
+        },
+        {
+          "id": "usage-4e09869c-1cde-1d44-eb97-57e50d57492d",
+          "type": "UsageApplied",
+          "payload": {
+            "anchor_event_id": "4e09869c-1cde-1d44-eb97-57e50d57492d",
+            "usage": {
+              "input_tokens": "54",
+              "output_tokens": "15",
+              "total_tokens": "5957",
+              "cached_input_tokens": "5888",
+              "reasoning_tokens": "0",
+              "model": "big-pickle"
+            },
+            "targets": [
+              {
+                "event_id": "4e09869c-1cde-1d44-eb97-57e50d57492d",
+                "is_echo": false
+              }
+            ],
+            "timestamp": "2026-11-20T04:19:07.318Z"
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/OpenCode/Fixtures/v2-tool-turn.jsonl",
+      "line": 5,
+      "record": {
+        "id": "msg_1f72e0137001cErQnFr1oLub3G",
+        "time": {
+          "created": 1795148349753,
+          "firstToken": 1795148354412,
+          "streamed": 1795148354445,
+          "completed": 1795148354445
+        },
+        "type": "assistant",
+        "agent": "build",
+        "model": {
+          "id": "big-pickle",
+          "providerID": "opencode",
+          "variant": "default"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "The command printed `hi`."
+          }
+        ],
+        "finish": "stop",
+        "rawFinish": "stop",
+        "cost": 0,
+        "tokens": {
+          "input": 81,
+          "output": 8,
+          "reasoning": 0,
+          "cache": {
+            "read": 5888,
+            "write": 0
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "f3cbf9e5-9563-94f0-1d32-fec3848491fa",
+          "type": "AssistantTextGenerated",
+          "payload": {
+            "content": "The command printed `hi`.",
+            "timestamp": "2026-11-20T04:19:09.753Z"
+          }
+        },
+        {
+          "id": "usage-f3cbf9e5-9563-94f0-1d32-fec3848491fa",
+          "type": "UsageApplied",
+          "payload": {
+            "anchor_event_id": "f3cbf9e5-9563-94f0-1d32-fec3848491fa",
+            "usage": {
+              "input_tokens": "81",
+              "output_tokens": "8",
+              "total_tokens": "5977",
+              "cached_input_tokens": "5888",
+              "reasoning_tokens": "0",
+              "model": "big-pickle"
+            },
+            "targets": [
+              {
+                "event_id": "f3cbf9e5-9563-94f0-1d32-fec3848491fa",
+                "is_echo": false
+              }
+            ],
+            "timestamp": "2026-11-20T04:19:09.753Z"
+          }
+        }
+      ]
+    }
+  ]
+}

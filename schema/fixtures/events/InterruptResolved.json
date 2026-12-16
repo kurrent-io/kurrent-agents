@@ -4,6 +4,13 @@
   "response": "Looks good — proceed.",
   "message_id": "user_msg_43",
   "timestamp": "2026-04-29T10:00:25Z",
+  "responder_id": "team-a/user-17",
+  "decision_source": "remote_user",
+  "updated_arguments": {
+    "to": "alice@example.com",
+    "subject": "Public project update"
+  },
+  "agent_id": "research-1",
   "extensions": {
     "afw": {
       "interrupt": {

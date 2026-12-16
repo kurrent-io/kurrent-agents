@@ -5,6 +5,7 @@ package kurrent.agent.v2;
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 
+import "kurrent/agent/v2/usage.proto";
 import "kurrent/agent/v2/value_types.proto";
 
 option csharp_namespace = "Kurrent.Agent.Schema.Events";
@@ -99,6 +100,35 @@ message ToolResultReceived {
   int32 message_index = 7;
   google.protobuf.Timestamp timestamp = 8;
   map<string, google.protobuf.Struct> extensions = 9;
+  // A terminal response can still have an unknown outcome.
+  string outcome = 10;
+  string origin = 11;
+  ToolResultDetails details = 12;
+}
+
+// A consumer that skips progress must still see exactly one final response.
+message ToolProgressReported {
+  string call_id = 1;
+  string content = 2;
+  google.protobuf.Timestamp timestamp = 3;
+  map<string, google.protobuf.Struct> extensions = 4;
+}
+
+message ToolResultAmended {
+  string target_event_id = 1;
+  string outcome = 2;
+  google.protobuf.Timestamp timestamp = 3;
+  map<string, google.protobuf.Struct> extensions = 4;
+  ToolResultDetails details = 5;
+}
+
+// The event ID identifies one charge. The anchor can itself be an echo.
+message UsageApplied {
+  string anchor_event_id = 1;
+  TokenUsage usage = 2;
+  repeated UsageAttributionTarget targets = 3;
+  google.protobuf.Timestamp timestamp = 4;
+  map<string, google.protobuf.Struct> extensions = 5;
 }
 
 // =====================================================================
@@ -114,6 +144,15 @@ message InterruptIssued {
   string message_id = 5;
   google.protobuf.Timestamp timestamp = 6;
   map<string, google.protobuf.Struct> extensions = 7;
+  string call_id = 8;
+  google.protobuf.Struct proposed_arguments = 9;
+  repeated InterruptQuestion questions = 10;
+  // Set on both copies of a child request, including its root stream copy.
+  string agent_id = 11;
+  // Identify one occurrence if a provider reuses a call ID.
+  string call_event_id = 12;
+  uint32 call_index = 13;
+  bool evidence_limited = 14;
 }
 
 message InterruptResolved {
@@ -125,6 +164,13 @@ message InterruptResolved {
   string message_id = 4;
   google.protobuf.Timestamp timestamp = 5;
   map<string, google.protobuf.Struct> extensions = 6;
+  // Only the authenticating authority can attest a responder.
+  string responder_id = 7;
+  string decision_source = 8;
+  google.protobuf.Struct updated_arguments = 9;
+  repeated InterruptAnswer answers = 10;
+  string agent_id = 11;
+  bool evidence_limited = 12;
 }
 
 // =====================================================================
@@ -219,4 +265,27 @@ message EvalRunCompleted {
   double total_cost = 4;
   google.protobuf.Timestamp timestamp = 5;
   map<string, google.protobuf.Struct> extensions = 6;
+}
+
+// A snapshot for one source and evidence basis. An empty complete set is meaningful.
+message SkillsAvailable {
+  string basis = 1;
+  string coverage = 2;
+  repeated SkillIdentity skills = 3;
+  string turn_id = 4;
+  google.protobuf.Timestamp timestamp = 5;
+  map<string, google.protobuf.Struct> extensions = 6;
+}
+
+// Exposure evidence does not establish whether the agent followed the instructions.
+message SkillLoaded {
+  SkillIdentity skill = 1;
+  string evidence = 2;
+  string confidence = 3;
+  string turn_id = 4;
+  string source_event_id = 5;
+  ToolCallRef call = 6;
+  string availability_event_id = 7;
+  google.protobuf.Timestamp timestamp = 8;
+  map<string, google.protobuf.Struct> extensions = 9;
 }

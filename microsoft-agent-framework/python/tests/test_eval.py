@@ -624,3 +624,151 @@ async def test_llm_judge_normalises_none_inputs_in_prompt() -> None:
     assert seen_prompts, "judge should have been invoked"
     prompt = seen_prompts[0]
     assert "None" not in prompt, prompt
+
+
+async def test_late_usage_follows_the_charged_member_across_turns():
+    from kurrent_agent_schema import TokenUsage, UsageApplied, UsageAttributionTarget
+
+    client = FakeClient()
+    await _seed_session(
+        client, "late", UserMessageReceived(content="first"),
+        AssistantThinkingGenerated(content="reason"), AssistantTextGenerated(content="answer"),
+        UserMessageReceived(content="second"), AssistantTextGenerated(content="ok"),
+        metadata=[None, None, None, None, _usage(10, 5)],
+    )
+    stream = client.streams["AgentSession-late"]
+    anchor, owner = str(stream[1].id), str(stream[2].id)
+    charge = UsageApplied(
+        anchor_event_id=anchor,
+        usage=TokenUsage(input_tokens=10, output_tokens=5),
+        targets=[UsageAttributionTarget(event_id=anchor, is_echo=True),
+                 UsageAttributionTarget(event_id=owner, is_echo=False)],
+    )
+    await _seed_session(client, "late", charge)
+    stream.append(stream[-1])
+    turns = await read_session_turns(client, "late")
+    assert [(t.input_tokens, t.output_tokens) for t in turns] == [(10, 5), (10, 5)]
+
+
+async def test_incomplete_usage_withholds_the_subtotal_until_the_member_arrives(caplog):
+    from kurrent_agent_schema import TokenUsage, UsageApplied, UsageAttributionTarget
+
+    client = FakeClient()
+    await _seed_session(
+        client, "early", UserMessageReceived(content="first"),
+        AssistantThinkingGenerated(content="reason"), AssistantTextGenerated(content="answer"),
+        metadata=[None, {"$usage": {"input_tokens": "8"}}, None],
+    )
+    stream = client.streams["AgentSession-early"]
+    member = stream.pop()
+    await _seed_session(
+        client, "early", UsageApplied(
+            anchor_event_id=str(member.id),
+            usage=TokenUsage(input_tokens=12),
+            targets=[UsageAttributionTarget(event_id=str(member.id), is_echo=False)],
+        ),
+    )
+    turn, = await read_session_turns(client, "early")
+    assert turn.input_tokens is None
+    assert "Incomplete usage attribution" in caplog.text
+
+    stream.append(member)
+    turn, = await read_session_turns(client, "early")
+    assert turn.input_tokens == 20
+    assert turn.output_tokens is None
+
+
+async def test_retry_keeps_original_turn_and_amendment_follows_result_identity():
+    from kurrent_agent_schema import TokenUsage, ToolResultAmended, UsageApplied, UsageAttributionTarget
+
+    client = FakeClient()
+    await _seed_session(
+        client, "retry", UserMessageReceived(content="one"), AssistantThinkingGenerated(content="thought"),
+        AssistantToolCallsGenerated(tool_calls=[ToolCallInfo(call_id="c", tool_name="first")]),
+        ToolResultReceived(call_id="c", result="output"), AssistantTextGenerated(content="answer"),
+        metadata=[None, _usage(6, 2), None, None, None],
+    )
+    stream = client.streams["AgentSession-retry"]
+    target, owner = str(stream[3].id), str(stream[4].id)
+    await _seed_session(client, "retry", ToolResultAmended(target_event_id=target, outcome="succeeded"))
+    early = stream[-1]
+    await _seed_session(client, "retry", UserMessageReceived(content="two"))
+    stream.extend([stream[1], stream[4]])
+    await _seed_session(
+        client, "retry",
+        UsageApplied(
+            anchor_event_id=owner, usage=TokenUsage(input_tokens=10),
+            targets=[UsageAttributionTarget(event_id=owner, is_echo=False)],
+        ),
+        ToolResultAmended(target_event_id=target, outcome="failed"),
+    )
+    stream.append(early)
+    first, second = await read_session_turns(client, "retry")
+    assert (first.input_tokens, first.output_tokens) == (16, 2)
+    assert second.input_tokens is second.assistant_output is None
+    assert first.tool_calls[0].result == "output"
+    assert first.tool_calls[0].is_error
+
+
+async def test_an_early_result_requires_a_unique_slot_in_the_whole_call_event():
+    from kurrent_agent_schema import ToolResultAmended
+
+    client = FakeClient()
+    await _seed_session(
+        client, "slots", UserMessageReceived(content="hi"),
+        ToolResultReceived(call_id="x", result="ambiguous"),
+        ToolResultReceived(call_id="y", result="unique"),
+        AssistantToolCallsGenerated(tool_calls=[
+            ToolCallInfo(call_id="x", tool_name="first"),
+            ToolCallInfo(call_id="y", tool_name="second"),
+            ToolCallInfo(call_id="x", tool_name="third"),
+        ]),
+    )
+    early = client.streams["AgentSession-slots"][1]
+    await _seed_session(
+        client, "slots", ToolResultAmended(target_event_id=str(early.id), outcome="failed"),
+        ToolResultReceived(call_id="x", result="also ambiguous"),
+    )
+    turn, = await read_session_turns(client, "slots")
+    first, second, third = turn.tool_calls
+    assert first.terminal_result is third.terminal_result is None
+    assert second.result == "unique"
+
+
+async def test_early_results_stay_ambiguous_when_a_call_id_is_reused():
+    client = FakeClient()
+    calls = AssistantToolCallsGenerated(tool_calls=[ToolCallInfo(call_id="x", tool_name="ping")])
+    await _seed_session(
+        client, "ambiguous", UserMessageReceived(content="hi"),
+        ToolResultReceived(call_id="x", result="one"), ToolResultReceived(call_id="x", result="two"),
+        calls, calls, ToolResultReceived(call_id="x", result="three"),
+    )
+    turn, = await read_session_turns(client, "ambiguous")
+    assert len(turn.tool_calls) == 2
+    assert all(call.result is None for call in turn.tool_calls)
+
+
+async def test_bodyless_result_preserves_details_and_replaces_each_supplied_extension():
+    from kurrent_agent_schema import ToolResultAmended
+
+    client = FakeClient()
+    result = ToolResultReceived(call_id="x")
+    result.details.duration_ms = 20
+    result.extensions["sample"].update({"old": True})
+    await _seed_session(
+        client, "partial", AssistantToolCallsGenerated(tool_calls=[ToolCallInfo(call_id="x", tool_name="ping")]),
+        result, UserMessageReceived(content="hi"),
+    )
+    stream = client.streams["AgentSession-partial"]
+    target = str(stream[1].id)
+    change = ToolResultAmended(target_event_id=target)
+    change.details.exit_code = 0
+    change.extensions["sample"].update({"new": True})
+    await _seed_session(client, "partial", change, ToolResultAmended(target_event_id=target, outcome="succeeded"))
+    stream.insert(1, stream.pop(-2))
+    turn, = await read_session_turns(client, "partial")
+    call, = turn.tool_calls
+    assert call.has_result and call.result is None and not call.is_error
+    assert call.terminal_result.details.duration_ms == 20
+    assert call.terminal_result.details.HasField("exit_code")
+    assert call.terminal_result.extensions["sample"] == {"new": True}

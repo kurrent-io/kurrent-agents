@@ -22,13 +22,32 @@ public class FixtureRoundTripTests {
         var originalJson = File.ReadAllText(fixturePath);
         var originalNode = JsonNode.Parse(originalJson)!;
 
-        var parseMethod  = typeof(SchemaJsonOptions).GetMethod(nameof(SchemaJsonOptions.FromJson))!
-                            .MakeGenericMethod(clrType);
-        var parsed = (IMessage)parseMethod.Invoke(null, new object[] { originalJson })!;
-        var roundTripJson = SchemaJsonOptions.ToJson(parsed);
-        var roundTripNode = JsonNode.Parse(roundTripJson)!;
+        AssertPayload(originalNode, clrType, eventTypeName);
+    }
 
-        AssertStructurallyEqual(originalNode, roundTripNode, eventTypeName);
+    public static IEnumerable<object[]> Histories() =>
+        Directory.EnumerateFiles(Path.Combine(FixturesRoot, "histories"), "*.json")
+            .Select(path => new object[] { Path.GetFileName(path) });
+
+    [Theory]
+    [MemberData(nameof(Histories))]
+    public void History_payloads_round_trip(string fileName) {
+        var path = Path.Combine(FixturesRoot, "histories", fileName);
+        var inputs = JsonNode.Parse(File.ReadAllText(path))!["inputs"]!.AsArray();
+        var events = inputs.SelectMany(input => input!["events"]!.AsArray()).ToArray();
+        Assert.NotEmpty(events);
+        foreach (var e in events) {
+            var type = e!["type"]!.GetValue<string>();
+            AssertPayload(e["payload"]!, EventTypeMap.All[type], $"{fileName} / {e["id"]}");
+        }
+    }
+
+    static void AssertPayload(JsonNode originalNode, Type clrType, string context) {
+        var parseMethod = typeof(SchemaJsonOptions).GetMethod(nameof(SchemaJsonOptions.FromJson))!
+            .MakeGenericMethod(clrType);
+        var parsed = (IMessage)parseMethod.Invoke(null, new object[] { originalNode.ToJsonString() })!;
+        var roundTripNode = JsonNode.Parse(SchemaJsonOptions.ToJson(parsed))!;
+        AssertStructurallyEqual(originalNode, roundTripNode, context);
     }
 
     [Fact]

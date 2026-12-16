@@ -1,0 +1,271 @@
+{
+  "expect": "An exec script and one independently observed MCP call. No reliable parent ID. The direct shell call and its item share an ID. Save the exit status across restart and emit one terminal result for that call.",
+  "inputs": [
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-code-mode.jsonl",
+      "line": 1,
+      "record": {
+        "timestamp": "2026-12-15T12:00:00.000Z",
+        "type": "response_item",
+        "payload": {
+          "type": "custom_tool_call",
+          "id": "fc1",
+          "name": "exec",
+          "call_id": "outer",
+          "input": "const t = ALL_TOOLS.find(t => t.name.endsWith(\"__ping\")); text(await tools[t.name]({}))",
+          "internal_chat_message_metadata_passthrough": {
+            "turn_id": "turn-1"
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "script",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "outer",
+                "tool_name": "exec",
+                "tool_kind": "execute",
+                "arguments": {
+                  "input": "const t = ALL_TOOLS.find(t => t.name.endsWith(\"__ping\")); text(await tools[t.name]({}))"
+                },
+                "invocation": {
+                  "via": "code",
+                  "language": "javascript",
+                  "inputs": [
+                    {
+                      "role": "code",
+                      "argument_pointer": "/input"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-code-mode.jsonl",
+      "line": 2,
+      "record": {
+        "timestamp": "2026-12-15T12:00:01.000Z",
+        "type": "event_msg",
+        "payload": {
+          "type": "item_completed",
+          "thread_id": "root",
+          "turn_id": "turn-1",
+          "item": {
+            "type": "McpToolCall",
+            "id": "exec-inner",
+            "server": "sample-srv",
+            "tool": "ping",
+            "arguments": {},
+            "readOnlyHint": true,
+            "status": "completed",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "pong"
+                }
+              ],
+              "structuredContent": {
+                "count": 1
+              },
+              "isError": false
+            },
+            "duration": {
+              "secs": 0,
+              "nanos": 4000000
+            }
+          },
+          "started_at_ms": 1797336000996,
+          "completed_at_ms": 1797336001000
+        }
+      },
+      "events": [
+        {
+          "id": "ping",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "exec-inner",
+                "tool_name": "ping",
+                "tool_kind": "other",
+                "arguments": {},
+                "invocation": {
+                  "via": "mcp",
+                  "mcp": {
+                    "server": "sample-srv",
+                    "tool": "ping",
+                    "method": "tools/call",
+                    "provenance": "harness_reported",
+                    "read_only_hint": true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "pong",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "exec-inner",
+            "outcome": "succeeded",
+            "origin": "reported",
+            "result": "{\"content\":[{\"type\":\"text\",\"text\":\"pong\"}],\"structuredContent\":{\"count\":1},\"isError\":false}",
+            "details": {
+              "duration_ms": 4,
+              "mcp_result": {
+                "is_error": false,
+                "body_format": "call_tool_result"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-code-mode.jsonl",
+      "line": 3,
+      "record": {
+        "timestamp": "2026-12-15T12:00:02.000Z",
+        "type": "response_item",
+        "payload": {
+          "type": "custom_tool_call_output",
+          "call_id": "outer",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "{\"content\":[{\"type\":\"text\",\"text\":\"pong\"}],\"structuredContent\":{\"count\":1},\"isError\":false}"
+            }
+          ]
+        }
+      },
+      "events": [
+        {
+          "id": "script-result",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "outer",
+            "result": "{\"content\":[{\"type\":\"text\",\"text\":\"pong\"}],\"structuredContent\":{\"count\":1},\"isError\":false}",
+            "origin": "reported",
+            "outcome": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-code-mode.jsonl",
+      "line": 4,
+      "record": {
+        "timestamp": "2026-12-15T12:00:03.000Z",
+        "type": "response_item",
+        "payload": {
+          "type": "function_call",
+          "call_id": "cmd",
+          "name": "exec_command",
+          "arguments": "{\"cmd\":\"cat a.cs\"}"
+        }
+      },
+      "events": [
+        {
+          "id": "read",
+          "type": "AssistantToolCallsGenerated",
+          "payload": {
+            "tool_calls": [
+              {
+                "call_id": "cmd",
+                "tool_name": "exec_command",
+                "tool_kind": "read",
+                "arguments": {
+                  "cmd": "cat a.cs"
+                },
+                "invocation": {
+                  "via": "shell",
+                  "inputs": [
+                    {
+                      "role": "command",
+                      "argument_pointer": "/cmd"
+                    }
+                  ]
+                },
+                "operations": [
+                  {
+                    "tool_kind": "read",
+                    "file_read": {
+                      "path": "a.cs"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-code-mode.jsonl",
+      "line": 5,
+      "record": {
+        "timestamp": "2026-12-15T12:00:04.000Z",
+        "type": "event_msg",
+        "payload": {
+          "type": "item_completed",
+          "thread_id": "root",
+          "turn_id": "turn-1",
+          "item": {
+            "type": "CommandExecution",
+            "id": "cmd",
+            "command": [
+              "/bin/zsh",
+              "-c",
+              "cat a.cs"
+            ],
+            "cwd": "file:///project",
+            "source": "unified_exec_startup",
+            "status": "completed",
+            "aggregated_output": "ok",
+            "exit_code": 0
+          },
+          "started_at_ms": 1797336003996,
+          "completed_at_ms": 1797336004000
+        }
+      },
+      "events": []
+    },
+    {
+      "path": "test/Capacitor.Models.Transcripts.Tests.Unit/Harness/Codex/Fixtures/codex-code-mode.jsonl",
+      "line": 6,
+      "record": {
+        "timestamp": "2026-12-15T12:00:05.000Z",
+        "type": "response_item",
+        "payload": {
+          "type": "function_call_output",
+          "call_id": "cmd",
+          "output": "ok"
+        }
+      },
+      "events": [
+        {
+          "id": "read-result",
+          "type": "ToolResultReceived",
+          "payload": {
+            "call_id": "cmd",
+            "outcome": "succeeded",
+            "origin": "reported",
+            "result": "ok",
+            "details": {
+              "exit_code": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

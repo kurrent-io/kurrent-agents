@@ -9,7 +9,7 @@ plugins:
     out: python/kurrent_agent_schema/_generated
   - remote: buf.build/protocolbuffers/pyi:v32.1
     out: python/kurrent_agent_schema/_generated
-  - remote: buf.build/protocolbuffers/csharp
+  - remote: buf.build/protocolbuffers/csharp:v34.1
     out: dotnet/Kurrent.Agent.Schema/Generated
 inputs:
   - directory: proto

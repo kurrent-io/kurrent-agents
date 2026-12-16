@@ -448,7 +448,7 @@ def test_merge_events_assistant_text_and_interrupt_rebuilds_contents():
     events = list(_message_to_events(original, message_index=0, timestamp=datetime.now(UTC)))
     from kurrent_agent_schema import InterruptIssued as _InterruptIssued
     issued_by_request_id = {
-        e.request_id: e for e in events if isinstance(e, _InterruptIssued)
+        (e.agent_id, e.request_id): e for e in events if isinstance(e, _InterruptIssued)
     }
 
     rebuilt = _merge_events_into_message(events, issued_by_request_id)
@@ -715,3 +715,123 @@ def test_message_to_events_approval_with_empty_args_round_trips():
     fc = approval.function_call
     # The empty dict round-trips as an empty dict, not None.
     assert fc.arguments == {}
+
+
+@pytest.mark.parametrize("replacement", [{}, {"to": "edited"}, None])
+@pytest.mark.parametrize("legacy", ["original", "conflicting"])
+async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replacement, legacy):
+    from kurrent_agent_schema import InterruptIssued, InterruptResolved
+
+    from kurrent_agent_framework import serialization
+    from kurrent_agent_framework.chat_history import _build_interrupt_resolved
+
+    client = FakeClient()
+    first = InterruptIssued(
+        request_id="r", agent_id="child", kind="approval", tool_name="send", call_id="c",
+        proposed_arguments={"to": "original"}, message_id="ask",
+    )
+    first.extensions["afw"].update({
+        "interrupt": {"proposed_call": {"id": "c", "name": "send", "arguments": {"to": legacy}}}
+    })
+    other = InterruptIssued(request_id="r", kind="approval", tool_name="other", message_id="ask")
+    decision = InterruptResolved(request_id="r", agent_id="child", outcome="allow_once")
+    if replacement is not None:
+        decision.updated_arguments.SetInParent()
+        decision.updated_arguments.update(replacement)
+    await client.append_to_stream(
+        stream_name="AgentSession-scoped", current_version=None,
+        events=[serialization.serialize(event) for event in (first, other, decision)],
+    )
+
+    messages = await KurrentDBHistoryProvider(client).get_messages("scoped")
+    assert len(messages) == 3
+    request, root, response = [message.contents[0] for message in messages]
+    assert request.id == response.id != root.id
+    assert request.additional_properties["agent_id"] == "child"
+    for content in (request, response):
+        assert content.additional_properties.get("proposal_conflict", False) == (legacy != "original")
+    assert request.function_call.arguments == {"to": "original"}
+    assert response.approved is True
+    assert response.function_call.call_id == "c"
+    assert response.function_call.name == "send"
+    expected = {"to": "original"} if replacement is None else replacement
+    assert response.function_call.arguments == expected
+
+    saved = _build_interrupt_resolved(response, "saved", datetime.now(UTC))
+    assert saved.HasField("updated_arguments") == (replacement is not None)
+    await client.append_to_stream(
+        stream_name="AgentSession-replay", current_version=None,
+        events=[serialization.serialize(event) for event in (first, saved)],
+    )
+    original, replay = await KurrentDBHistoryProvider(client).get_messages("replay")
+    assert original.contents[0].function_call.arguments == {"to": "original"}
+    assert replay.contents[0].function_call.arguments == expected
+
+
+@pytest.mark.parametrize("change", ["unchanged", "edit", "clear"])
+def test_saving_an_inherited_approval_preserves_subsequent_edits(change):
+    from kurrent_agent_schema import InterruptIssued, InterruptResolved
+
+    from kurrent_agent_framework.chat_history import _build_approval_response_content, _build_interrupt_resolved
+
+    request = InterruptIssued(
+        request_id="r", kind="approval", call_id="c", tool_name="send",
+        proposed_arguments={"to": "team", "options": {"notify": True}},
+    )
+    index = {("", "r"): request}
+    reply = InterruptResolved(request_id="r", outcome="allow")
+    inherited = _build_approval_response_content(reply, index)
+    args = inherited.function_call.arguments
+    if change == "clear":
+        args.clear()
+    elif change == "edit":
+        args["options"]["notify"] = 1.0
+
+    saved = _build_interrupt_resolved(inherited, "answer", datetime.now(UTC))
+    assert saved.HasField("updated_arguments") == (change != "unchanged")
+    replay = _build_approval_response_content(saved, index)
+    actual = replay.function_call.arguments
+    assert json.dumps(actual, sort_keys=True) == json.dumps(args, sort_keys=True)
+    assert request.proposed_arguments["options"]["notify"] is True
+
+
+async def test_scoped_pair_survives_a_new_response_and_a_carrier_message():
+    from agent_framework import Content
+    from kurrent_agent_schema import AssistantTextGenerated, InterruptIssued
+
+    from kurrent_agent_framework import serialization
+    from kurrent_agent_framework.chat_history import _build_interrupt_issued, _build_interrupt_resolved
+
+    client = FakeClient()
+    child = InterruptIssued(
+        agent_id="child", request_id="r", call_id="c", kind="approval", tool_name="send", message_id="m",
+    )
+    carrier = AssistantTextGenerated(content="please confirm", message_id="m")
+    await client.append_to_stream(
+        stream_name="AgentSession-child", current_version=None,
+        events=[serialization.serialize(event) for event in (carrier, child)],
+    )
+    provider = KurrentDBHistoryProvider(client)
+    message, = await provider.get_messages("child")
+    assert message.text == "please confirm"
+    request = message.contents[1]
+    now = datetime.now(UTC)
+    saved_request = _build_interrupt_issued(request, "m", now)
+    assert (saved_request.agent_id, saved_request.request_id) == ("child", "r")
+    reply = Content.from_function_approval_response(approved=True, id=request.id, function_call=request.function_call)
+    saved = _build_interrupt_resolved(reply, "answer", now)
+    assert (saved.agent_id, saved.request_id) == ("child", "r")
+    await client.append_to_stream(
+        stream_name="AgentSession-child", current_version=None, events=[serialization.serialize(saved)],
+    )
+    _, answer = await provider.get_messages("child")
+    assert answer.contents[0].id == request.id
+
+    root = InterruptIssued(request_id="r", tool_name="other", kind="approval", message_id="m")
+    await client.append_to_stream(
+        stream_name="AgentSession-child", current_version=None, events=[serialization.serialize(root)],
+    )
+    messages = await provider.get_messages("child")
+    assert len(messages) == 4
+    assert messages[0].text == "please confirm"
+    assert all(len(message.contents) == 1 for message in messages)

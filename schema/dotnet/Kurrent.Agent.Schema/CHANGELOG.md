@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.6.0
+
+- Separate skill inventory (`SkillsAvailable`) from exposure (`SkillLoaded`).
+  A native skill request keeps its own tool call.
+- Describe nested calls, MCP identity, hints and error evidence. Add targets
+  for agent actions, plan updates, media views and user questions.
+- Keep the scalar ACP `tool_kind` and add ordered `operations`, invocation
+  details and a per-call extension map to `ToolCallInfo`. Record observed
+  effects and measurements in result and amendment `details`.
+
+- Preserve the proposed and approved arguments, call reference, structured
+  questions and answers, decision source and authenticated responder on
+  the interrupt pair. Existing records can omit these fields.
+- Add optional outcome and origin to `ToolResultReceived`. Progress and
+  corrections have their own events, `ToolProgressReported` and `ToolResultAmended`.
+- Add `UsageApplied` to associate one charge with several assistant events.
+  Use either inline `$usage` or a targeted event for each attribution.
+- Schema version remains 2. Upgrade readers before relying on the new
+  events for authoritative totals, outcomes or decision audits.
+
 ## 0.5.0
 
 - Add `ToolCallInfo.ToolKind` (field 4, `string`) — a vendor-neutral

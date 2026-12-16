@@ -10,9 +10,9 @@ Backed by Protobuf codegen from [`schema/proto/`](../proto/). The JSON wire form
 
 ## What's here
 
-- **Canonical event models** (generated Protobuf message classes): `SessionStarted`, `SessionEnded`, `SessionContinuedAs`, `UserMessageReceived`, `AssistantTextGenerated`, `AssistantToolCallsGenerated`, `AssistantThinkingGenerated`, `ToolResultReceived`, `InterruptIssued`, `InterruptResolved`, `SubagentStarted`, `SubagentCompleted`, `FactRetained`, `ArtifactVersionCreated`, `EvalRunStarted`, `TurnScored`, `EvalRunCompleted`.
-- **Value types**: `AgentConfig`, `ToolSpec`, `ToolCallInfo`.
-- **Usage metadata**: `TokenUsage` (carried on KurrentDB event metadata under the `$usage` key, not as a standalone event).
+- **Canonical event models** (generated Protobuf message classes): `SessionStarted`, `SessionEnded`, `SessionContinuedAs`, `UserMessageReceived`, `AssistantTextGenerated`, `AssistantToolCallsGenerated`, `AssistantThinkingGenerated`, `ToolProgressReported`, `ToolResultReceived`, `ToolResultAmended`, `SkillsAvailable`, `SkillLoaded`, `UsageApplied`, `InterruptIssued`, `InterruptResolved`, `SubagentStarted`, `SubagentCompleted`, `FactRetained`, `ArtifactVersionCreated`, `EvalRunStarted`, `TurnScored`, `SessionScored`, `EvalRunCompleted`.
+- **Value types**: `AgentConfig`, `ToolSpec`, `ToolCallInfo`, `ToolInvocation`, `ToolOperation`, `ToolInputRef`, `ToolMcpEndpoint`, `ToolMcpResult`, `ToolCallRef`, `ToolAgentAction`, `ToolPlanUpdate`, `ToolUserQuestion`, `SkillIdentity`, `ToolFileRead`, `ToolFileQuery`, `ToolFileChange`, `ToolFileChanges`, `ToolResultDetails`, `InterruptQuestion`, `InterruptOption`, `InterruptAnswer`, `UsageAttributionTarget`.
+- **Usage metadata**: `TokenUsage` on `$usage` metadata or in `UsageApplied`, once per charge.
 - **Stream-name builders**: `agent_session_stream`, `agent_subsession_stream`, `agent_memory_stream`, `agent_artifact_stream`, `eval_run_stream`.
 - **Type-name registry**: `EVENT_TYPE_NAMES` / `EVENT_TYPE_BY_NAME` for wiring up KurrentDB event-type to/from CLR-type conversion.
 
@@ -38,9 +38,13 @@ event = UserMessageReceived(
     extensions={"adk": {"invocation_id": "inv_abc"}},
 )
 
-# $usage goes on KurrentDB metadata, not the payload
+# Inline usage goes in $usage metadata.
 usage = TokenUsage(input_tokens=1507, output_tokens=203, model="claude-sonnet-4-6")
 ```
+
+## Tool calls
+
+Read `tool_kind` for a whole-call summary and `operations` for the ordered targets. A native read and a literal shell read can both have kind `read`. A pipeline that also writes stays `execute` and can describe both operations under one call ID. Preserve the recorded arguments. Only `details.applied_changes` on a result or amendment reports actual changes. See [the schema](../SCHEMA_v2.md) sections 3.4 and 5.4.
 
 ## Drift guard
 
@@ -54,5 +58,5 @@ pytest
 
 ## Version
 
-- Package: `0.5.0` (Protobuf-generated source; see [`CHANGELOG.md`](./CHANGELOG.md) for breaking changes).
+- Package: `0.6.0` (Protobuf-generated source; see [`CHANGELOG.md`](./CHANGELOG.md) for breaking changes).
 - Schema: `SCHEMA_VERSION = 2`, stamped on KurrentDB metadata under `$schema_version` by integration writers.

@@ -75,7 +75,7 @@ Important schema docs and packages:
 - [`schema/dotnet`](./schema/dotnet/) — .NET generated schema package.
 - [`schema/fixtures`](./schema/fixtures/) — JSON fixtures used for cross-language drift tests.
 
-Most session streams use `AgentSession-{session_id}`. Memory streams use `AgentMemory-{app_name}-{user_id}`. Token usage is stored in KurrentDB event metadata under `$usage`, not in event payloads. See the schema spec for the complete stream naming, metadata, and extension conventions.
+Most session streams use `AgentSession-{session_id}`. Memory streams use `AgentMemory-{app_name}-{user_id}`. Record each charge once, using inline `$usage` metadata or a targeted `UsageApplied` event. Session events preserve approval decisions independently of runtime streams. See the schema spec for the complete stream naming, metadata, and extension conventions.
 
 ## Repository layout
 

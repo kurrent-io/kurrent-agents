@@ -10,8 +10,7 @@ import "google/protobuf/struct.proto";
 // Kurrent.Agent.Schema root namespace; events stay under .Events.
 option csharp_namespace = "Kurrent.Agent.Schema";
 
-// Token-usage record placed on KurrentDB event metadata under the $usage key.
-// See SCHEMA_v2.md §3.6.
+// Use either inline $usage metadata or a targeted UsageApplied event per charge.
 message TokenUsage {
   int64 input_tokens = 1;
   int64 output_tokens = 2;

@@ -5,6 +5,14 @@
   "prompt": "Approve calling send_email(to=\"alice@example.com\", subject=\"Project update\")?",
   "message_id": "asst_msg_42",
   "timestamp": "2026-04-29T10:00:10Z",
+  "call_id": "call_send_email_001",
+  "proposed_arguments": {
+    "to": "alice@example.com",
+    "subject": "Project update"
+  },
+  "call_event_id": "evt-42",
+  "call_index": 0,
+  "agent_id": "research-1",
   "extensions": {
     "afw": {
       "interrupt": {

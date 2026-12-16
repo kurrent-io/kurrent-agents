@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Google.Protobuf.Collections;
 using Google.Protobuf.WellKnownTypes;
@@ -120,16 +122,18 @@ public static class ChatMessageConverter {
         // ToolCallContent subtype here, fail loudly rather than silently emit a
         // schema-invalid event with an empty extensions.afw struct.
         var fc = (FunctionCallContent)ta.ToolCall;
+        var identity = ApprovalIdentity(ta.RequestId, fc.CallId ?? "");
 
         var evt = new InterruptIssued {
-            RequestId = fc.CallId ?? "",
+            RequestId = identity.Request,
             Kind      = "approval",
             Prompt    = BuildApprovalPrompt(fc),
             Timestamp = Timestamp.FromDateTimeOffset(ts),
         };
         if (!string.IsNullOrEmpty(fc.Name)) evt.ToolName = fc.Name;
         if (carrier.MessageId is { } mid) evt.MessageId  = mid;
-        evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, ta.RequestId);
+        if (identity.Agent.Length > 0) evt.AgentId = identity.Agent;
+        evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, identity.Pair, identity.Request);
 
         return evt;
     }
@@ -137,15 +141,23 @@ public static class ChatMessageConverter {
     static InterruptResolved BuildInterruptResolved(ToolApprovalResponseContent tr, ChatMessage carrier, DateTimeOffset ts) {
         // Hard cast: MAF's approval flow always wraps a FunctionCallContent here. See BuildInterruptIssued for rationale.
         var fc = (FunctionCallContent)tr.ToolCall;
+        var identity = ApprovalIdentity(tr.RequestId, fc.CallId ?? "");
 
         var evt = new InterruptResolved {
-            RequestId = fc.CallId ?? "",
+            RequestId = identity.Request,
             Outcome   = tr.Approved ? "allow" : "deny",
             Timestamp = Timestamp.FromDateTimeOffset(ts),
         };
         if (carrier.MessageId is { } mid) evt.MessageId         = mid;
         if (!string.IsNullOrWhiteSpace(tr.Reason)) evt.Response = tr.Reason;
-        evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, tr.RequestId);
+        if (tr.Approved && fc.Arguments is not null) {
+            var current = JsonElementToStruct(JsonSerializer.SerializeToElement(fc.Arguments));
+            if (tr.AdditionalProperties?.GetValueOrDefault("inherited_arguments_sha256") is not string baseline
+                || ArgumentDigest(current) != baseline)
+                evt.UpdatedArguments = current;
+        }
+        if (identity.Agent.Length > 0) evt.AgentId = identity.Agent;
+        evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, identity.Pair, identity.Request);
 
         return evt;
     }
@@ -157,7 +169,17 @@ public static class ChatMessageConverter {
     public static ChatMessage? MergeIntoChatMessage(
             IReadOnlyList<object>                        events,
             IReadOnlyDictionary<string, InterruptIssued> issuedByRequestId
-        ) {
+        ) => Merge(events, response =>
+            issuedByRequestId.TryGetValue(response.RequestId, out var request) && request.AgentId == response.AgentId
+                ? request
+                : null);
+
+    internal static ChatMessage? MergeScoped(
+            IReadOnlyList<object> events,
+            IReadOnlyDictionary<(string Agent, string Request), InterruptIssued> issued
+        ) => Merge(events, response => issued.GetValueOrDefault((response.AgentId, response.RequestId)));
+
+    static ChatMessage? Merge(IReadOnlyList<object> events, Func<InterruptResolved, InterruptIssued?> findRequest) {
         if (events.Count == 0) return null;
 
         var role = DetermineRole(events);
@@ -216,7 +238,7 @@ public static class ChatMessageConverter {
                     break;
 
                 case InterruptResolved ir:
-                    if (BuildApprovalResponseContent(ir, issuedByRequestId) is { } far) contents.Add(far);
+                    if (BuildApprovalResponseContent(ir, findRequest(ir)) is { } far) contents.Add(far);
                     msgId ??= ir.HasMessageId ? ir.MessageId : null;
 
                     break;
@@ -250,84 +272,80 @@ public static class ChatMessageConverter {
         return null;
     }
 
-    static ToolApprovalRequestContent BuildApprovalRequestContent(InterruptIssued ii) {
-        var (fcCallId, fcName, fcArgs) = ReadProposedCall(ii.Extensions, ii.RequestId, ii.HasToolName ? ii.ToolName : null);
-        var fc     = new FunctionCallContent(fcCallId, fcName ?? "", fcArgs);
-        var pairId = ReadApprovalPairId(ii.Extensions) ?? ii.RequestId;
-
-        return new(pairId, fc);
+    static ToolApprovalRequestContent BuildApprovalRequestContent(InterruptIssued request) {
+        var (call, properties) = ReadProposal(request, null);
+        var pair = ReadApprovalPairId(request.Extensions) ?? request.RequestId;
+        return new(ScopedPairId(request.AgentId, request.RequestId, pair, call.CallId), call) { AdditionalProperties = properties };
     }
 
-    static ToolApprovalResponseContent? BuildApprovalResponseContent(
-            InterruptResolved                            ir,
-            IReadOnlyDictionary<string, InterruptIssued> issuedByRequestId
-        ) {
-        string?                       toolName;
-        string                        callId;
-        IDictionary<string, object?>? args;
+    static ToolApprovalResponseContent? BuildApprovalResponseContent(InterruptResolved reply, InterruptIssued? request) {
+        if (request is null && LegacyProposal(reply.Extensions) is null) return null;
+        var (call, properties) = ReadProposal(request, reply);
+        var pair = (request is null ? null : ReadApprovalPairId(request.Extensions))
+            ?? ReadApprovalPairId(reply.Extensions) ?? reply.RequestId;
+        var allowed = reply.Outcome is "allow" or "allow_once" or "allow_always";
+        var response = new ToolApprovalResponseContent(ScopedPairId(reply.AgentId, reply.RequestId, pair, call.CallId), allowed, call) {
+            AdditionalProperties = properties
+        };
+        if (reply.HasResponse) response.Reason = reply.Response;
+        return response;
+    }
 
-        if (issuedByRequestId.TryGetValue(ir.RequestId, out var ii)) {
-            (callId, toolName, args) = ReadProposedCall(ii.Extensions, ii.RequestId, ii.HasToolName ? ii.ToolName : null);
-        } else if (TryReadProposedCall(ir.Extensions, ir.RequestId, out var c, out var n, out var a)) {
-            callId   = c;
-            toolName = n;
-            args     = a;
-        } else {
-            // Pathological — no Issued, no proposed_call on the Resolved either. Skip.
-            return null;
+    // A newly constructed framework response carries only the pair ID and tool call.
+    static string ScopedPairId(string agent, string request, string pair, string callId) {
+        if (agent.Length == 0 && request == callId && !pair.StartsWith("kcap:", StringComparison.Ordinal)) return pair;
+        static string Encode(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value));
+        return $"kcap:{Encode(agent)}:{Encode(request)}:{pair}";
+    }
+
+    static (string Agent, string Request, string Pair) ApprovalIdentity(string pair, string callId) {
+        if (pair.Split(':', 4) is ["kcap", var agent, var request, var original]) {
+            try {
+                static string Decode(string encoded) => Encoding.UTF8.GetString(Convert.FromBase64String(encoded));
+                return (Decode(agent), Decode(request), original);
+            } catch (FormatException) { }
+        }
+        return ("", callId, pair);
+    }
+
+    static (FunctionCallContent Call, AdditionalPropertiesDictionary Properties) ReadProposal(
+            InterruptIssued? request, InterruptResolved? reply
+        ) {
+        var legacy = LegacyProposal(request?.Extensions ?? reply!.Extensions);
+        var id = legacy?.Fields.GetValueOrDefault("id")?.StringValue;
+        var name = legacy?.Fields.GetValueOrDefault("name")?.StringValue;
+        var args = legacy?.Fields.GetValueOrDefault("arguments")?.StructValue;
+        var agent = request?.AgentId ?? reply!.AgentId;
+        var properties = new AdditionalPropertiesDictionary();
+        if (agent.Length > 0) properties["agent_id"] = agent;
+        if (request is not null) {
+            if (request.HasCallId && id is not null && request.CallId != id
+                || request.HasToolName && name is not null && request.ToolName != name
+                || request.ProposedArguments is not null && args is not null && !request.ProposedArguments.Equals(args))
+                properties["proposal_conflict"] = true;
+
+            if (request.HasCallId) id = request.CallId;
+            if (request.HasToolName) name = request.ToolName;
+            args = request.ProposedArguments ?? args;
         }
 
-        var fc     = new FunctionCallContent(callId, toolName ?? "", args);
-        var pairId = ReadApprovalPairId(ir.Extensions) ?? ir.RequestId;
-        var resp   = new ToolApprovalResponseContent(pairId, ir.Outcome == "allow", fc);
-
-        if (ir.HasResponse) resp.Reason = ir.Response;
-
-        return resp;
+        if (reply?.UpdatedArguments is { } approved) args = approved;
+        else if (reply is not null && args is not null) properties["inherited_arguments_sha256"] = ArgumentDigest(args);
+        var arguments = args is null ? null : StructToArguments(args) ?? new Dictionary<string, object?>();
+        return (new FunctionCallContent(id ?? request?.RequestId ?? reply!.RequestId, name ?? "", arguments), properties);
     }
 
-    static (string CallId, string? Name, IDictionary<string, object?>? Args) ReadProposedCall(
-            MapField<string, Struct> extensions,
-            string                   fallbackCallId,
-            string?                  fallbackName
-        ) {
-        return TryReadProposedCall(extensions, fallbackCallId, out var c, out var n, out var a)
-            ? (c, n, a)
-            : (fallbackCallId, fallbackName, null);
+    // Nested arguments can be edited in place. Keep a stable baseline without copying the proposal into metadata.
+    static string ArgumentDigest(Struct args) {
+        var bytes = new byte[args.CalculateSize()];
+        using var output = new Google.Protobuf.CodedOutputStream(bytes) { Deterministic = true };
+        args.WriteTo(output);
+        return Convert.ToHexString(SHA256.HashData(bytes));
     }
 
-    static bool TryReadProposedCall(
-            MapField<string, Struct>          extensions,
-            string                            fallbackCallId,
-            out string                        callId,
-            out string?                       toolName,
-            out IDictionary<string, object?>? arguments
-        ) {
-        callId    = fallbackCallId;
-        toolName  = null;
-        arguments = null;
-
-        if (!extensions.TryGetValue("afw", out var afw)) return false;
-
-        if (!afw.Fields.TryGetValue("interrupt", out var interruptValue)
-         || interruptValue.KindCase != Value.KindOneofCase.StructValue) return false;
-
-        var interrupt = interruptValue.StructValue;
-
-        if (!interrupt.Fields.TryGetValue("proposed_call", out var proposedValue)
-         || proposedValue.KindCase != Value.KindOneofCase.StructValue) return false;
-
-        var proposed = proposedValue.StructValue;
-
-        if (proposed.Fields.TryGetValue("id", out var idVal)     && idVal.KindCase   == Value.KindOneofCase.StringValue) callId   = idVal.StringValue;
-        if (proposed.Fields.TryGetValue("name", out var nameVal) && nameVal.KindCase == Value.KindOneofCase.StringValue) toolName = nameVal.StringValue;
-
-        if (proposed.Fields.TryGetValue("arguments", out var argsVal) && argsVal.KindCase == Value.KindOneofCase.StructValue) {
-            arguments = StructToArguments(argsVal.StructValue);
-        }
-
-        return true;
-    }
+    static Struct? LegacyProposal(MapField<string, Struct> extensions) =>
+        extensions.GetValueOrDefault("afw")?.Fields.GetValueOrDefault("interrupt")?.StructValue
+            ?.Fields.GetValueOrDefault("proposed_call")?.StructValue;
 
     static string? ReadApprovalPairId(Google.Protobuf.Collections.MapField<string, Struct> extensions) {
         if (!extensions.TryGetValue("afw", out var afw)) return null;
@@ -453,7 +471,7 @@ public static class ChatMessageConverter {
         _                    => Value.ForNull(),
     };
 
-    internal static Struct BuildAfwInterruptExtension(FunctionCallContent fc, string? approvalPairId) {
+    internal static Struct BuildAfwInterruptExtension(FunctionCallContent fc, string? approvalPairId, string? requestId = null) {
         var proposed = new Struct();
         proposed.Fields["id"]   = Value.ForString(fc.CallId ?? "");
         proposed.Fields["name"] = Value.ForString(fc.Name   ?? "");
@@ -470,7 +488,7 @@ public static class ChatMessageConverter {
             }
         };
 
-        if (!string.IsNullOrEmpty(approvalPairId) && approvalPairId != fc.CallId) {
+        if (!string.IsNullOrEmpty(approvalPairId) && approvalPairId != (requestId ?? fc.CallId)) {
             interrupt.Fields["approval_pair_id"] = Value.ForString(approvalPairId);
         }
 

@@ -145,8 +145,8 @@ public sealed class EvalRunner(KurrentDBClient client) {
             sessionId,
             scoredMetrics,
             perMetricAverage,
-            turns.Where(t => t.InputTokens.HasValue).Sum(t => t.InputTokens!.Value),
-            turns.Where(t => t.OutputTokens.HasValue).Sum(t => t.OutputTokens!.Value)
+            turns.Any(t => t.InputTokens.HasValue) ? turns.Sum(t => t.InputTokens) : null,
+            turns.Any(t => t.OutputTokens.HasValue) ? turns.Sum(t => t.OutputTokens) : null
         );
     }
 
@@ -248,113 +248,76 @@ public sealed class EvalRunner(KurrentDBClient client) {
 
     static async Task<(IList<ChatMessage> Messages, ChatResponse Response, long? InputTokens, long? OutputTokens)>
         FlattenSessionAsync(KurrentDBClient client, string sessionId, CancellationToken ct) {
-        var          streamName    = StreamNames.AgentSession(sessionId);
         var          messages      = new List<ChatMessage>();
-        long?        inputTokens   = null;
-        long?        outputTokens  = null;
+        var          usage         = new SessionUsage();
         ChatMessage? lastAssistant = null;
 
-        try {
-            var events = client.ReadStreamAsync(Direction.Forwards, streamName, StreamPosition.Start, cancellationToken: ct);
+        var history = await SessionReplay.ReadAsync(client, sessionId, usage, perTurn: false, ct).ConfigureAwait(false);
+        foreach (var domainEvent in history) {
+            switch (domainEvent) {
+                case UserMessageReceived userMsg:
+                    if (userMsg.HasContent)
+                        messages.Add(new ChatMessage(ChatRole.User, userMsg.Content));
 
-            await foreach (var resolved in events.ConfigureAwait(false)) {
-                var domainEvent = EventSerializer.Deserialize(resolved);
+                    break;
 
-                if (domainEvent is null) continue;
+                case AssistantTextGenerated asstMsg:
+                    if (asstMsg.HasContent) {
+                        var msg = new ChatMessage(ChatRole.Assistant, asstMsg.Content);
+                        messages.Add(msg);
+                        lastAssistant = msg;
+                    } else {
+                        // A content-less AssistantTextGenerated signals turn-end without a final
+                        // text response. Clear lastAssistant so the response falls through to the
+                        // empty default rather than wrapping a prior tool-call message.
+                        lastAssistant = null;
+                    }
 
-                switch (domainEvent) {
-                    case UserMessageReceived userMsg:
-                        if (userMsg.HasContent)
-                            messages.Add(new ChatMessage(ChatRole.User, userMsg.Content));
+                    break;
 
-                        break;
+                case AssistantToolCallsGenerated toolCalls:
+                    var toolMsg = new ChatMessage(ChatRole.Assistant, toolCalls.HasContent ? toolCalls.Content : null);
 
-                    case AssistantTextGenerated asstMsg:
-                        if (asstMsg.HasContent) {
-                            var msg = new ChatMessage(ChatRole.Assistant, asstMsg.Content);
-                            messages.Add(msg);
-                            lastAssistant = msg;
-                        } else {
-                            // A content-less AssistantTextGenerated signals turn-end without a final
-                            // text response. Clear lastAssistant so the response falls through to the
-                            // empty default rather than wrapping a prior tool-call message.
-                            lastAssistant = null;
-                        }
+                    foreach (var tc in toolCalls.ToolCalls) {
+                        // Use tc.CallId verbatim (even if empty) so it pairs with the
+                        // matching ToolResultReceived.CallId. Per-turn ToChat synthesises
+                        // call-{i} because Turn.ToolCall has no upstream id; canonical
+                        // ToolCallInfo does, so synthesising here would break pairing.
+                        toolMsg.Contents.Add(
+                            new FunctionCallContent(
+                                callId: tc.CallId,
+                                name: tc.ToolName,
+                                arguments: ParseToolArguments(StructToJson(tc.Arguments))
+                            )
+                        );
+                    }
 
-                        ReadUsageFromMetadata(resolved, ref inputTokens, ref outputTokens);
+                    messages.Add(toolMsg);
+                    lastAssistant = toolMsg;
 
-                        break;
+                    break;
 
-                    case AssistantToolCallsGenerated toolCalls:
-                        var toolMsg = new ChatMessage(ChatRole.Assistant, toolCalls.HasContent ? toolCalls.Content : null);
-
-                        foreach (var tc in toolCalls.ToolCalls) {
-                            // Use tc.CallId verbatim (even if empty) so it pairs with the
-                            // matching ToolResultReceived.CallId. Per-turn ToChat synthesises
-                            // call-{i} because Turn.ToolCall has no upstream id; canonical
-                            // ToolCallInfo does, so synthesising here would break pairing.
-                            toolMsg.Contents.Add(
-                                new FunctionCallContent(
-                                    callId: tc.CallId,
-                                    name: tc.ToolName,
-                                    arguments: ParseToolArguments(StructToJson(tc.Arguments))
-                                )
-                            );
-                        }
-
-                        messages.Add(toolMsg);
-                        lastAssistant = toolMsg;
-                        ReadUsageFromMetadata(resolved, ref inputTokens, ref outputTokens);
-
-                        break;
-
-                    case ToolResultReceived toolResult:
-                        if (toolResult.HasResult) {
-                            messages.Add(
-                                new(
-                                    ChatRole.Tool,
-                                    [
-                                        new FunctionResultContent(
-                                            callId: toolResult.CallId,
-                                            result: toolResult.Result
-                                        )
-                                    ]
-                                )
-                            );
-                        }
-
-                        break;
-                }
+                case ToolResultReceived result:
+                    var content = new FunctionResultContent(result.CallId, result.HasResult ? result.Result : null) {
+                        Exception = SessionReplay.IsError(result) ? new InvalidOperationException(result.Outcome) : null
+                    };
+                    messages.Add(new ChatMessage(ChatRole.Tool, [content]));
+                    break;
             }
-        } catch (StreamNotFoundException) { }
+        }
 
         var response = lastAssistant is null
             ? new ChatResponse(new ChatMessage(ChatRole.Assistant, ""))
             : new ChatResponse(lastAssistant);
 
-        return (messages, response, inputTokens, outputTokens);
+        var totals = usage.Finish().GetValueOrDefault(0);
+        return (messages, response, totals.Input, totals.Output);
     }
 
     static string? StructToJson(Struct? args) =>
         args is null || args.Fields.Count == 0
             ? null
             : JsonFormatter.Default.Format(args);
-
-    static void ReadUsageFromMetadata(ResolvedEvent resolved, ref long? inputTokens, ref long? outputTokens) {
-        if (resolved.Event.Metadata.Length == 0) return;
-
-        try {
-            var meta = JsonSerializer.Deserialize<JsonElement>(resolved.Event.Metadata.Span);
-
-            if (!meta.TryGetProperty("$usage", out var usage)) return;
-
-            if (usage.TryGetProperty("input_tokens", out var inp) && inp.ValueKind == JsonValueKind.Number)
-                inputTokens = (inputTokens ?? 0) + inp.GetInt64();
-
-            if (usage.TryGetProperty("output_tokens", out var outp) && outp.ValueKind == JsonValueKind.Number)
-                outputTokens = (outputTokens ?? 0) + outp.GetInt64();
-        } catch { }
-    }
 
     static (IList<ChatMessage> Messages, ChatResponse Response) ToChat(Turn turn) {
         var messages = new List<ChatMessage> { new(ChatRole.User, turn.UserInput ?? "") };
@@ -376,7 +339,7 @@ public sealed class EvalRunner(KurrentDBClient client) {
                 )
             );
 
-            if (tc.Result is not null)
+            if (tc.HasResult)
                 assistant.Contents.Add(
                     new FunctionResultContent(callId: callId, result: tc.Result) {
                         Exception = tc.IsError ? new InvalidOperationException(tc.Result) : null,

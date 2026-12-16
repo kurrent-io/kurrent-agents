@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import struct_pb2 as google_dot_protobuf_dot_struct__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\"kurrent/agent/v2/value_types.proto\x12\x10kurrent.agent.v2\x1a\x1cgoogle/protobuf/struct.proto\"\x94\x01\n\x08ToolSpec\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12 \n\x0b\x64\x65scription\x18\x02 \x01(\tR\x0b\x64\x65scription\x12:\n\x0cinput_schema\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\x0binputSchema\x12\x16\n\x06source\x18\x04 \x01(\tR\x06source\"\xe9\x01\n\x0b\x41gentConfig\x12\x30\n\x05tools\x18\x01 \x03(\x0b\x32\x1a.kurrent.agent.v2.ToolSpecR\x05tools\x12\x18\n\x07plugins\x18\x02 \x03(\tR\x07plugins\x12J\n\x14\x63onversation_manager\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\x13\x63onversationManager\x12\x42\n\x10model_parameters\x18\x04 \x01(\x0b\x32\x17.google.protobuf.StructR\x0fmodelParameters\"\x98\x01\n\x0cToolCallInfo\x12\x17\n\x07\x63\x61ll_id\x18\x01 \x01(\tR\x06\x63\x61llId\x12\x1b\n\ttool_name\x18\x02 \x01(\tR\x08toolName\x12\x35\n\targuments\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\targuments\x12\x1b\n\ttool_kind\x18\x04 \x01(\tR\x08toolKindB\x1e\xaa\x02\x1bKurrent.Agent.Schema.Eventsb\x08\x65\x64itionsp\xe9\x07')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\"kurrent/agent/v2/value_types.proto\x12\x10kurrent.agent.v2\x1a\x1cgoogle/protobuf/struct.proto\"\x94\x01\n\x08ToolSpec\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12 \n\x0b\x64\x65scription\x18\x02 \x01(\tR\x0b\x64\x65scription\x12:\n\x0cinput_schema\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\x0binputSchema\x12\x16\n\x06source\x18\x04 \x01(\tR\x06source\"\xe9\x01\n\x0b\x41gentConfig\x12\x30\n\x05tools\x18\x01 \x03(\x0b\x32\x1a.kurrent.agent.v2.ToolSpecR\x05tools\x12\x18\n\x07plugins\x18\x02 \x03(\tR\x07plugins\x12J\n\x14\x63onversation_manager\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\x13\x63onversationManager\x12\x42\n\x10model_parameters\x18\x04 \x01(\x0b\x32\x17.google.protobuf.StructR\x0fmodelParameters\"\xc3\x03\n\x0cToolCallInfo\x12\x17\n\x07\x63\x61ll_id\x18\x01 \x01(\tR\x06\x63\x61llId\x12\x1b\n\ttool_name\x18\x02 \x01(\tR\x08toolName\x12\x35\n\targuments\x18\x03 \x01(\x0b\x32\x17.google.protobuf.StructR\targuments\x12\x1b\n\ttool_kind\x18\x04 \x01(\tR\x08toolKind\x12@\n\ninvocation\x18\x05 \x01(\x0b\x32 .kurrent.agent.v2.ToolInvocationR\ninvocation\x12?\n\noperations\x18\x06 \x03(\x0b\x32\x1f.kurrent.agent.v2.ToolOperationR\noperations\x12N\n\nextensions\x18\x07 \x03(\x0b\x32..kurrent.agent.v2.ToolCallInfo.ExtensionsEntryR\nextensions\x1aV\n\x0f\x45xtensionsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12-\n\x05value\x18\x02 \x01(\x0b\x32\x17.google.protobuf.StructR\x05value:\x02\x38\x01\"\xc8\x02\n\x0eToolInvocation\x12\x10\n\x03via\x18\x01 \x01(\tR\x03via\x12\x14\n\x05\x61\x63tor\x18\x02 \x01(\tR\x05\x61\x63tor\x12\x1a\n\x08language\x18\x03 \x01(\tR\x08language\x12+\n\x11working_directory\x18\x04 \x01(\tR\x10workingDirectory\x12\x33\n\x03mcp\x18\x05 \x01(\x0b\x32!.kurrent.agent.v2.ToolMcpEndpointR\x03mcp\x12\x36\n\x06inputs\x18\x06 \x03(\x0b\x32\x1e.kurrent.agent.v2.ToolInputRefR\x06inputs\x12\x18\n\x07partial\x18\x07 \x01(\x08R\x07partial\x12>\n\x0bparent_call\x18\x08 \x01(\x0b\x32\x1d.kurrent.agent.v2.ToolCallRefR\nparentCall\"P\n\x0bToolCallRef\x12\"\n\rcall_event_id\x18\x01 \x01(\tR\x0b\x63\x61llEventId\x12\x1d\n\ncall_index\x18\x02 \x01(\rR\tcallIndex\"\xfe\x01\n\x0fToolMcpEndpoint\x12\x16\n\x06server\x18\x01 \x01(\tR\x06server\x12\x12\n\x04tool\x18\x02 \x01(\tR\x04tool\x12\x1d\n\nserver_key\x18\x03 \x01(\tR\tserverKey\x12\x1e\n\nprovenance\x18\x04 \x01(\tR\nprovenance\x12$\n\x0eread_only_hint\x18\x05 \x01(\x08R\x0creadOnlyHint\x12\x16\n\x06method\x18\x06 \x01(\tR\x06method\x12!\n\x0cresource_uri\x18\x07 \x01(\tR\x0bresourceUri\x12\x1f\n\x0bprompt_name\x18\x08 \x01(\tR\npromptName\"j\n\rToolMcpResult\x12\x19\n\x08is_error\x18\x01 \x01(\x08R\x07isError\x12\x1d\n\nerror_kind\x18\x02 \x01(\tR\terrorKind\x12\x1f\n\x0b\x62ody_format\x18\x03 \x01(\tR\nbodyFormat\"v\n\x0cToolInputRef\x12\x12\n\x04role\x18\x01 \x01(\tR\x04role\x12)\n\x10\x61rgument_pointer\x18\x02 \x01(\tR\x0f\x61rgumentPointer\x12\'\n\x0foperation_index\x18\x03 \x01(\rR\x0eoperationIndex\"\xee\x05\n\rToolOperation\x12\x1b\n\ttool_kind\x18\x01 \x01(\tR\x08toolKind\x12=\n\tfile_read\x18\x02 \x01(\x0b\x32\x1e.kurrent.agent.v2.ToolFileReadH\x00R\x08\x66ileRead\x12\x43\n\x0b\x66ile_change\x18\x03 \x01(\x0b\x32 .kurrent.agent.v2.ToolFileChangeH\x00R\nfileChange\x12\x42\n\x0b\x66ile_search\x18\x04 \x01(\x0b\x32\x1f.kurrent.agent.v2.ToolFileQueryH\x00R\nfileSearch\x12>\n\tfile_list\x18\x05 \x01(\x0b\x32\x1f.kurrent.agent.v2.ToolFileQueryH\x00R\x08\x66ileList\x12*\n\x10web_search_query\x18\x06 \x01(\tH\x00R\x0ewebSearchQuery\x12$\n\rweb_fetch_url\x18\x07 \x01(\tH\x00R\x0bwebFetchUrl\x12,\n\x11tool_search_query\x18\x08 \x01(\tH\x00R\x0ftoolSearchQuery\x12\x1f\n\nskill_name\x18\t \x01(\tH\x00R\tskillName\x12!\n\x0btarget_mode\x18\n \x01(\tH\x00R\ntargetMode\x12\x39\n\x05\x61gent\x18\x0b \x01(\x0b\x32!.kurrent.agent.v2.ToolAgentActionH\x00R\x05\x61gent\x12\x43\n\x0bplan_update\x18\x0c \x01(\x0b\x32 .kurrent.agent.v2.ToolPlanUpdateH\x00R\nplanUpdate\x12\x1f\n\nmedia_path\x18\r \x01(\tH\x00R\tmediaPath\x12I\n\ruser_question\x18\x0e \x01(\x0b\x32\".kurrent.agent.v2.ToolUserQuestionH\x00R\x0cuserQuestionB\x08\n\x06target\"F\n\x0fToolAgentAction\x12\x16\n\x06\x61\x63tion\x18\x01 \x01(\tR\x06\x61\x63tion\x12\x1b\n\tagent_ids\x18\x02 \x03(\tR\x08\x61gentIds\"A\n\x0eToolPlanUpdate\x12\x16\n\x06\x61\x63tion\x18\x01 \x01(\tR\x06\x61\x63tion\x12\x17\n\x07task_id\x18\x02 \x01(\tR\x06taskId\"9\n\x10ToolUserQuestion\x12%\n\x0equestion_count\x18\x01 \x01(\rR\rquestionCount\"W\n\x0cToolFileRead\x12\x12\n\x04path\x18\x01 \x01(\tR\x04path\x12\x1d\n\nfirst_line\x18\x02 \x01(\rR\tfirstLine\x12\x14\n\x05limit\x18\x03 \x01(\rR\x05limit\"S\n\rToolFileQuery\x12\x14\n\x05query\x18\x01 \x01(\tR\x05query\x12\x12\n\x04path\x18\x02 \x01(\tR\x04path\x12\x18\n\x07pattern\x18\x03 \x01(\tR\x07pattern\"D\n\x0eToolFileChange\x12\x0e\n\x02op\x18\x01 \x01(\tR\x02op\x12\x12\n\x04path\x18\x02 \x01(\tR\x04path\x12\x0e\n\x02to\x18\x03 \x01(\tR\x02to\"I\n\x0fToolFileChanges\x12\x36\n\x05items\x18\x01 \x03(\x0b\x32 .kurrent.agent.v2.ToolFileChangeR\x05items\"\x87\x03\n\x11ToolResultDetails\x12\x1b\n\texit_code\x18\x01 \x01(\x05R\x08\x65xitCode\x12\x1f\n\x0b\x64uration_ms\x18\x02 \x01(\rR\ndurationMs\x12\x14\n\x05lines\x18\x03 \x01(\rR\x05lines\x12\x18\n\x07matches\x18\x04 \x01(\rR\x07matches\x12)\n\x10output_truncated\x18\x05 \x01(\x08R\x0foutputTruncated\x12J\n\x0f\x61pplied_changes\x18\x06 \x01(\x0b\x32!.kurrent.agent.v2.ToolFileChangesR\x0e\x61ppliedChanges\x12\x33\n\x03mcp\x18\x07 \x01(\x0b\x32!.kurrent.agent.v2.ToolMcpEndpointR\x03mcp\x12\x18\n\x07partial\x18\x08 \x01(\x08R\x07partial\x12>\n\nmcp_result\x18\t \x01(\x0b\x32\x1f.kurrent.agent.v2.ToolMcpResultR\tmcpResult\"\x8b\x01\n\rSkillIdentity\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x15\n\x06\x64oc_id\x18\x02 \x01(\tR\x05\x64ocId\x12\x12\n\x04slug\x18\x03 \x01(\tR\x04slug\x12\x18\n\x07version\x18\x04 \x01(\rR\x07version\x12!\n\x0c\x63ontent_hash\x18\x05 \x01(\tR\x0b\x63ontentHash\"Y\n\x0fInterruptOption\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n\x05label\x18\x02 \x01(\tR\x05label\x12 \n\x0b\x64\x65scription\x18\x03 \x01(\tR\x0b\x64\x65scription\"\x9b\x01\n\x11InterruptQuestion\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n\x06prompt\x18\x02 \x01(\tR\x06prompt\x12;\n\x07options\x18\x03 \x03(\x0b\x32!.kurrent.agent.v2.InterruptOptionR\x07options\x12!\n\x0cmulti_select\x18\x04 \x01(\x08R\x0bmultiSelect\"e\n\x0fInterruptAnswer\x12\x1f\n\x0bquestion_id\x18\x01 \x01(\tR\nquestionId\x12\x1d\n\noption_ids\x18\x02 \x03(\tR\toptionIds\x12\x12\n\x04text\x18\x03 \x01(\tR\x04text\"L\n\x16UsageAttributionTarget\x12\x19\n\x08\x65vent_id\x18\x01 \x01(\tR\x07\x65ventId\x12\x17\n\x07is_echo\x18\x02 \x01(\x08R\x06isEchoB\x1e\xaa\x02\x1bKurrent.Agent.Schema.Eventsb\x08\x65\x64itionsp\xe9\x07')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,10 +33,52 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'kurrent.agent.v2.value_type
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\252\002\033Kurrent.Agent.Schema.Events'
+  _globals['_TOOLCALLINFO_EXTENSIONSENTRY']._loaded_options = None
+  _globals['_TOOLCALLINFO_EXTENSIONSENTRY']._serialized_options = b'8\001'
   _globals['_TOOLSPEC']._serialized_start=87
   _globals['_TOOLSPEC']._serialized_end=235
   _globals['_AGENTCONFIG']._serialized_start=238
   _globals['_AGENTCONFIG']._serialized_end=471
   _globals['_TOOLCALLINFO']._serialized_start=474
-  _globals['_TOOLCALLINFO']._serialized_end=626
+  _globals['_TOOLCALLINFO']._serialized_end=925
+  _globals['_TOOLCALLINFO_EXTENSIONSENTRY']._serialized_start=839
+  _globals['_TOOLCALLINFO_EXTENSIONSENTRY']._serialized_end=925
+  _globals['_TOOLINVOCATION']._serialized_start=928
+  _globals['_TOOLINVOCATION']._serialized_end=1256
+  _globals['_TOOLCALLREF']._serialized_start=1258
+  _globals['_TOOLCALLREF']._serialized_end=1338
+  _globals['_TOOLMCPENDPOINT']._serialized_start=1341
+  _globals['_TOOLMCPENDPOINT']._serialized_end=1595
+  _globals['_TOOLMCPRESULT']._serialized_start=1597
+  _globals['_TOOLMCPRESULT']._serialized_end=1703
+  _globals['_TOOLINPUTREF']._serialized_start=1705
+  _globals['_TOOLINPUTREF']._serialized_end=1823
+  _globals['_TOOLOPERATION']._serialized_start=1826
+  _globals['_TOOLOPERATION']._serialized_end=2576
+  _globals['_TOOLAGENTACTION']._serialized_start=2578
+  _globals['_TOOLAGENTACTION']._serialized_end=2648
+  _globals['_TOOLPLANUPDATE']._serialized_start=2650
+  _globals['_TOOLPLANUPDATE']._serialized_end=2715
+  _globals['_TOOLUSERQUESTION']._serialized_start=2717
+  _globals['_TOOLUSERQUESTION']._serialized_end=2774
+  _globals['_TOOLFILEREAD']._serialized_start=2776
+  _globals['_TOOLFILEREAD']._serialized_end=2863
+  _globals['_TOOLFILEQUERY']._serialized_start=2865
+  _globals['_TOOLFILEQUERY']._serialized_end=2948
+  _globals['_TOOLFILECHANGE']._serialized_start=2950
+  _globals['_TOOLFILECHANGE']._serialized_end=3018
+  _globals['_TOOLFILECHANGES']._serialized_start=3020
+  _globals['_TOOLFILECHANGES']._serialized_end=3093
+  _globals['_TOOLRESULTDETAILS']._serialized_start=3096
+  _globals['_TOOLRESULTDETAILS']._serialized_end=3487
+  _globals['_SKILLIDENTITY']._serialized_start=3490
+  _globals['_SKILLIDENTITY']._serialized_end=3629
+  _globals['_INTERRUPTOPTION']._serialized_start=3631
+  _globals['_INTERRUPTOPTION']._serialized_end=3720
+  _globals['_INTERRUPTQUESTION']._serialized_start=3723
+  _globals['_INTERRUPTQUESTION']._serialized_end=3878
+  _globals['_INTERRUPTANSWER']._serialized_start=3880
+  _globals['_INTERRUPTANSWER']._serialized_end=3981
+  _globals['_USAGEATTRIBUTIONTARGET']._serialized_start=3983
+  _globals['_USAGEATTRIBUTIONTARGET']._serialized_end=4059
 # @@protoc_insertion_point(module_scope)
