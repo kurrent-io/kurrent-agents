@@ -159,12 +159,23 @@ def test_legacy_state_decodes_before_struct_can_round_integers() -> None:
         "extensions": {"adk": {"actions": {"state_delta": state}}},
     }
     event = NewEvent(type="UserMessageReceived", data=json.dumps(data).encode())
-    decoded = _serialization.deserialize(_recorded(event))
+    escaped = event.data.replace(b'"adk"', b'"\\u0061dk"')
+    decoded = _serialization.deserialize(_recorded(NewEvent(type=event.type, data=escaped)))
     assert isinstance(decoded, UserMessageReceived)
+    assert json.loads(_serialization.serialize(decoded).data) == data
     recovered = adk_extensions(decoded)["actions"]["state_delta"]
     assert recovered == state
     assert type(recovered["nested"][0]) is int
     assert type(recovered["nested"][1]) is float
+
+
+def test_legacy_tool_call_preserves_exact_arguments_in_both_directions() -> None:
+    args = {"ids": [1, 1.0, 2**60 + 1]}
+    data = {"tool_calls": [{"call_id": "one", "tool_name": "lookup", "arguments": args}]}
+    event = NewEvent(type="AssistantToolCallsGenerated", data=json.dumps(data).encode())
+    decoded = _serialization.deserialize(_recorded(event))
+    assert decoded is not None
+    assert json.loads(_serialization.serialize(decoded).data) == data
 
 
 def test_invalid_state_json_is_skipped_on_read() -> None:

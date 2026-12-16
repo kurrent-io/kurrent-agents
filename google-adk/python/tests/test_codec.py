@@ -123,6 +123,20 @@ class TestAssistantText:
 
 
 class TestAssistantToolCalls:
+    def test_numeric_arguments_survive_reconstruction(self) -> None:
+        args = {"ids": [1, 1.0, 2**60 + 1]}
+        event = _make_event(
+            author="root_agent",
+            content=types.Content(role="model", parts=[
+                types.Part(function_call=types.FunctionCall(id="one", name="lookup", args=args))
+            ]),
+        )
+        [result] = canonical_to_events(event_to_canonical(event))
+        recovered = result.get_function_calls()[0].args
+        assert recovered == args
+        assert type(recovered["ids"][0]) is int
+        assert type(recovered["ids"][1]) is float
+
     def test_tool_calls_only(self) -> None:
         original = _make_event(
             author="root_agent",

@@ -7,7 +7,7 @@ are emitted by this service directly; conversation and state events go through
 the codec.
 
 **v1 scope.** Single session stream per ``session_id``; state deltas ride in
-``extensions.adk.actions.state_delta_json`` within each canonical event. App-scoped
+``extensions.adk.actions.state_delta`` within each canonical event. App-scoped
 and user-scoped state routing (to separate ``AppState`` / ``UserState``
 streams) is a follow-up.
 """
@@ -359,7 +359,7 @@ def _apply_usage_metadata(
 def _fold_session_state(canonical_events: list) -> dict[str, Any]:
     """Rebuild ``Session.state`` from canonical events' extensions envelope.
 
-    ADK state deltas live under ``extensions.adk.actions.state_delta_json`` on each
+    ADK state deltas live under ``extensions.adk.actions.state_delta`` on each
     emitted canonical event (the codec preserves them verbatim). Folding is
     left-to-right, most-recent-write-wins, honouring rewind boundaries.
     """

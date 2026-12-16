@@ -31,6 +31,7 @@ from kurrentdbclient import NewEvent, RecordedEvent
 from .events import (
     ADK_EXTENSION_KEY,
     AgentTransferred,
+    AssistantToolCallsGenerated,
     CanonicalEvent,
     Compaction,
     CredentialSaved,
@@ -38,8 +39,10 @@ from .events import (
     StateDelta,
     UserMessageReceived,
     _EventBase,
-    _map_state,
     adk_extensions,
+    proto_extensions,
+    retain_arguments,
+    tool_arguments,
 )
 
 logger = logging.getLogger("kurrent_google_adk._serialization")
@@ -86,7 +89,7 @@ def serialize(
     version stays authoritative.
     """
     data = (
-        to_json(event) if isinstance(event, Message)
+        _canonical_json(event) if isinstance(event, Message)
         else event.model_dump_json(exclude_none=True, by_alias=True)
     ).encode("utf-8")
     effective: dict[str, Any] = dict(metadata) if metadata else {}
@@ -100,18 +103,49 @@ def serialize(
     )
 
 
-def _preserve_legacy_state(src: str) -> str:
-    # Read legacy dictionaries before Protobuf can round their integer values.
+def _canonical_json(event: Message) -> str:
+    src = to_json(event)
+    if ADK_EXTENSION_KEY not in getattr(event, "extensions", {}) and not isinstance(event, AssistantToolCallsGenerated):
+        return src
     payload = json.loads(src)
-    extensions = payload.get("extensions") if isinstance(payload, dict) else None
-    if not isinstance(extensions, dict) or not isinstance(extensions.get(ADK_EXTENSION_KEY), dict):
-        return src
-    adk = extensions[ADK_EXTENSION_KEY]
-    mapped = _map_state(adk, encode=True)
-    if mapped == adk:
-        return src
-    extensions[ADK_EXTENSION_KEY] = mapped
-    return json.dumps(payload)
+    if ADK_EXTENSION_KEY in event.extensions:
+        payload["extensions"][ADK_EXTENSION_KEY] = adk_extensions(event)
+    if isinstance(event, AssistantToolCallsGenerated):
+        for item, call in zip(payload.get("tool_calls", []), event.tool_calls, strict=True):
+            extensions = item.get("extensions", {})
+            adk = extensions.get(ADK_EXTENSION_KEY, {})
+            if "arguments_json" in adk:
+                item["arguments"] = tool_arguments(call)
+                del adk["arguments_json"]
+                if not adk:
+                    del extensions[ADK_EXTENSION_KEY]
+                if not extensions:
+                    del item["extensions"]
+    return json.dumps(payload, allow_nan=False, separators=(",", ":"))
+
+
+def _canonical_event(cls: type[Message], src: str) -> Message:
+    message = from_json(cls, src)
+    has_adk = ADK_EXTENSION_KEY in getattr(message, "extensions", {})
+    if not has_adk and not isinstance(message, AssistantToolCallsGenerated):
+        return message
+    # Recover the original maps from JSON before using any Struct-converted numbers.
+    payload = json.loads(src)
+    if has_adk:
+        fields = payload["extensions"][ADK_EXTENSION_KEY]
+        if not isinstance(fields, dict):
+            raise ValueError("Invalid ADK extension")
+        message.extensions[ADK_EXTENSION_KEY].CopyFrom(proto_extensions(fields)[ADK_EXTENSION_KEY])
+        adk_extensions(message)
+    if isinstance(message, AssistantToolCallsGenerated):
+        items = payload.get("tool_calls", payload.get("toolCalls", [])) or []
+        for call, item in zip(message.tool_calls, items, strict=True):
+            ext = call.extensions.get(ADK_EXTENSION_KEY)
+            if ext is not None and "arguments_json" in ext:
+                raise ValueError("Reserved ADK argument field")
+            if call.HasField("arguments"):
+                retain_arguments(call, item["arguments"])
+    return message
 
 
 def deserialize(recorded: RecordedEvent) -> CanonicalEvent | None:
@@ -131,10 +165,7 @@ def deserialize(recorded: RecordedEvent) -> CanonicalEvent | None:
     try:
         if issubclass(cls, Message):
             src = recorded.data.decode("utf-8") if recorded.data else "{}"
-            if '"adk"' in src:
-                src = _preserve_legacy_state(src)
-            message = from_json(cls, src)
-            adk_extensions(message)
+            message = _canonical_event(cls, src)
             if isinstance(message, UserMessageReceived) and not message.HasField("timestamp"):
                 raise ValueError("Missing user message timestamp")
             return message

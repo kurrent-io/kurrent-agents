@@ -58,19 +58,22 @@ class _EventBase(BaseModel):
 CanonicalEvent = Message | _EventBase
 
 
-def _check_json(value: Any) -> None:
+def _check_json(value: Any) -> bool:
+    """Validate a JSON tree and report whether any number has integer type."""
+    has_integer = type(value) is int
     if type(value) is dict:
         for key, item in value.items():
             if not isinstance(key, str):
                 raise ValueError("ADK JSON keys must be strings")
-            _check_json(item)
+            has_integer |= _check_json(item)
     elif type(value) is list:
         for item in value:
-            _check_json(item)
+            has_integer |= _check_json(item)
     elif type(value) is float and not math.isfinite(value):
         raise ValueError("ADK JSON numbers must be finite")
     elif value is not None and type(value) not in (str, int, float, bool):
         raise ValueError("ADK state and metadata require JSON values")
+    return has_integer
 
 
 def _map_state(fields: dict[str, Any], *, encode: bool) -> dict[str, Any]:
@@ -112,6 +115,20 @@ def proto_extensions(fields: dict[str, Any]) -> dict[str, Struct]:
 def adk_extensions(event: CanonicalEvent) -> dict[str, Any]:
     value = (getattr(event, "extensions", None) or {}).get(ADK_EXTENSION_KEY)
     return _map_state(MessageToDict(value), encode=False) if isinstance(value, Struct) else value or {}
+
+
+def retain_arguments(call: ToolCallInfo, arguments: dict[str, Any]) -> None:
+    # This temporary field never goes on the wire. Struct cannot retain JSON integer types.
+    if _check_json(arguments):
+        call.extensions[ADK_EXTENSION_KEY]["arguments_json"] = json.dumps(arguments, allow_nan=False)
+        call.ClearField("arguments")
+
+
+def tool_arguments(call: ToolCallInfo) -> dict[str, Any] | None:
+    ext = call.extensions.get(ADK_EXTENSION_KEY)
+    if ext is not None and "arguments_json" in ext:
+        return json.loads(ext["arguments_json"])
+    return MessageToDict(call.arguments) if call.HasField("arguments") else None
 
 
 def event_timestamp(value: datetime | Timestamp) -> float:

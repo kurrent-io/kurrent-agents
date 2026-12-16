@@ -128,7 +128,7 @@ class TestAppendAndGet:
                     parts=[
                         types.Part(
                             function_call=types.FunctionCall(
-                                id="c1", name="search", args={"q": "x"}
+                                id="c1", name="search", args={"q": "x", "user_id": 2**60 + 1}
                             )
                         )
                     ],
@@ -156,7 +156,10 @@ class TestAppendAndGet:
         reloaded = await service.get_session(app_name=app, user_id=user, session_id=sid)
         assert reloaded is not None
         assert len(reloaded.events) == 3
-        assert reloaded.events[1].get_function_calls()[0].name == "search"
+        call = reloaded.events[1].get_function_calls()[0]
+        assert call.name == "search"
+        assert call.args == {"q": "x", "user_id": 2**60 + 1}
+        assert type(call.args["user_id"]) is int
         assert reloaded.events[2].get_function_responses()[0].response == {"hits": 3}
 
 

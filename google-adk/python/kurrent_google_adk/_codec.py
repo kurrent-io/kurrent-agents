@@ -26,7 +26,7 @@ See ``DESIGN.md`` §5 and ``SCHEMA_v2.md`` §5.2 for the full mapping rules.
 - State routing (``app:`` / ``user:`` prefix splitting to separate streams)
   is the session service's responsibility, not the codec's. The codec
   preserves the full ``state_delta`` verbatim in
-  ``extensions.adk.actions.state_delta_json``. The
+  ``extensions.adk.actions.state_delta``. The
   service is responsible for writing unprefixed keys as ``StateDelta``
   events on the session stream and routing prefixed keys to
   ``AppState`` / ``UserState`` streams.
@@ -41,7 +41,6 @@ from typing import Any
 from google.adk.events.event import Event as AdkEvent
 from google.adk.events.event_actions import EventActions, EventCompaction
 from google.genai import types
-from google.protobuf.json_format import MessageToDict
 
 from .events import (
     ADK_EXTENSION_KEY,
@@ -58,6 +57,8 @@ from .events import (
     adk_extensions,
     event_timestamp,
     proto_extensions,
+    retain_arguments,
+    tool_arguments,
 )
 
 # ----- Write path ------------------------------------------------------------
@@ -294,14 +295,15 @@ def _classify_parts(
 
 
 def _tool_call_info(fc: types.FunctionCall) -> ToolCallInfo:
-    # Preserve empty-dict args distinctly from missing args: Anthropic expects
-    # ``tool_use.input`` to be a dict even when the tool takes no parameters,
-    # so ``args={}`` must round-trip as ``{}`` rather than collapsing to ``None``.
-    return ToolCallInfo(
+    # Providers require an explicit empty input for tools without parameters.
+    call = ToolCallInfo(
         call_id=fc.id or "",
         tool_name=fc.name or "",
         arguments=dict(fc.args) if fc.args is not None else None,
     )
+    if fc.args is not None:
+        retain_arguments(call, fc.args)
+    return call
 
 
 def _serialize_response(response: Any) -> str | None:
@@ -444,10 +446,7 @@ def _reconstruct_one(group: list[CanonicalEvent]) -> AdkEvent:
                         function_call=types.FunctionCall(
                             id=tc.call_id or None,
                             name=tc.tool_name or None,
-                            # Round-trip empty-dict args as ``{}``, not ``None``
-                            # — LLM providers (Anthropic, at least) reject
-                            # ``tool_use.input: null``.
-                            args=MessageToDict(tc.arguments) if tc.HasField("arguments") else None,
+                            args=tool_arguments(tc),
                         )
                     )
                 )
