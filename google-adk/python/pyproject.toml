@@ -13,10 +13,7 @@ authors = [{ name = "Kurrent, Inc." }]
 keywords = ["kurrentdb", "eventsourcing", "google-adk", "llm", "agents"]
 dependencies = [
   "google-adk >= 1.0.0",
-  # 0.1.1 is the first release with the schema-v2 canonical event surface
-  # (AssistantThinkingGenerated, SubagentStarted/Completed, SessionContinuedAs,
-  # InterruptIssued/Resolved) plus TokenUsage.additional_counts.
-  "kurrent-agent-schema >= 0.1.1",
+  "kurrent-agent-schema >= 0.6.0",
   "kurrentdbclient >= 1.2.0",
   "pydantic >= 2.5",
 ]

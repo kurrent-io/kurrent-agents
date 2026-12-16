@@ -4,16 +4,20 @@ Five event types live here because they describe ADK-specific session
 mechanics (agent handoff, rewind boundary, event-range compaction,
 session-scoped state delta, tool credential persistence) and are not
 canonical across frameworks. The remaining canonical types are re-exported
-from ``kurrent_agent_schema.events`` so internal callers have a single
+from ``kurrent_agent_schema`` so internal callers have a single
 import path.
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
-from kurrent_agent_schema.events import (
+from google.protobuf.json_format import MessageToDict
+from google.protobuf.message import Message
+from google.protobuf.struct_pb2 import Struct
+from google.protobuf.timestamp_pb2 import Timestamp
+from kurrent_agent_schema import (
     AgentConfig,
     ArtifactVersionCreated,
     AssistantTextGenerated,
@@ -33,9 +37,8 @@ from kurrent_agent_schema.events import (
     ToolResultReceived,
     TurnScored,
     UserMessageReceived,
-    _EventBase,
 )
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 
 ADK_EXTENSION_KEY: str = "adk"
 """Slug used in ``extensions.<slug>`` for ADK-specific fields. Per
@@ -43,6 +46,31 @@ SCHEMA_v2 §5.3 each integration owns one slug; this is ours."""
 
 
 # --- ADK-specific event types (registered in _serialization alongside canonical) ---
+
+
+class _EventBase(BaseModel):
+    model_config = ConfigDict(extra="ignore", frozen=True, populate_by_name=True)
+    extensions: dict[str, dict[str, Any]] | None = None
+
+
+CanonicalEvent = Message | _EventBase
+
+
+def proto_extensions(fields: dict[str, Any]) -> dict[str, Struct]:
+    value = Struct()
+    value.update(fields)
+    return {ADK_EXTENSION_KEY: value}
+
+
+def adk_extensions(event: CanonicalEvent) -> dict[str, Any]:
+    value = (getattr(event, "extensions", None) or {}).get(ADK_EXTENSION_KEY)
+    return MessageToDict(value) if isinstance(value, Struct) else value or {}
+
+
+def event_timestamp(value: datetime | Timestamp) -> float:
+    if isinstance(value, Timestamp):
+        value = value.ToDatetime(tzinfo=UTC)
+    return value.timestamp()
 
 
 class AgentTransferred(_EventBase):

@@ -12,9 +12,10 @@ from google.adk.events.event import Event as AdkEvent
 from google.adk.events.event_actions import EventActions
 from google.adk.sessions.base_session_service import GetSessionConfig
 from google.genai import types
-from kurrentdbclient import AsyncKurrentDBClient
+from kurrentdbclient import AsyncKurrentDBClient, NewEvent, StreamState
 
-from kurrent_google_adk import KurrentDBSessionService, StaleSessionError
+from kurrent_google_adk import KurrentDBSessionService
+from kurrent_google_adk._streams import for_session
 
 
 def _new_session_ids() -> tuple[str, str, str]:
@@ -82,6 +83,23 @@ class TestAppendAndGet:
         assert reloaded.events[0].content.parts[0].text == "hello"
         assert reloaded.events[1].author == "root_agent"
         assert reloaded.events[1].content.parts[0].text == "hi back"
+
+    async def test_skill_snapshot_does_not_create_a_chat_message(
+        self, kurrentdb_client: AsyncKurrentDBClient
+    ) -> None:
+        service = KurrentDBSessionService(kurrentdb_client)
+        app, user, sid = _new_session_ids()
+        session = await service.create_session(app_name=app, user_id=user, session_id=sid)
+        await service.append_event(session, _user_text_event("hello"))
+        await kurrentdb_client.append_to_stream(
+            for_session(sid),
+            events=NewEvent(type="SkillsAvailable", data=b'{"timestamp":"2026-04-21T10:20:00Z"}'),
+            current_version=StreamState.ANY,
+        )
+        reloaded = await service.get_session(app_name=app, user_id=user, session_id=sid)
+        assert reloaded is not None
+        assert [e.author for e in reloaded.events] == ["user"]
+        await service.append_event(reloaded, _assistant_text_event("hi"))
 
     async def test_missing_session_returns_none(
         self, kurrentdb_client: AsyncKurrentDBClient

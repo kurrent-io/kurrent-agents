@@ -1,8 +1,8 @@
 """Canonical-event ↔ KurrentDB wire serialization.
 
 Thin adapter over the shared :mod:`kurrent_agent_schema` type registry. The
-four event types specific to this integration (``AgentTransferred``,
-``Rewind``, ``Compaction``, ``StateDelta``) live in :mod:`.events` and are
+five event types specific to this integration (``AgentTransferred``,
+``Rewind``, ``Compaction``, ``StateDelta``, ``CredentialSaved``) live in :mod:`.events` and are
 registered locally alongside the canonical set.
 
 ``$schema_version`` is stamped on every serialised event's metadata per
@@ -17,12 +17,27 @@ import logging
 import uuid
 from typing import Any
 
-from kurrent_agent_schema import SCHEMA_VERSION
-from kurrent_agent_schema.events import EVENT_TYPE_BY_NAME, EVENT_TYPE_NAMES, _EventBase
+from google.protobuf.json_format import ParseError
+from google.protobuf.message import Message
+from kurrent_agent_schema import (
+    EVENT_TYPE_BY_NAME,
+    EVENT_TYPE_NAMES,
+    SCHEMA_VERSION,
+    from_json,
+    to_json,
+)
 from kurrentdbclient import NewEvent, RecordedEvent
-from pydantic import ValidationError
 
-from .events import AgentTransferred, Compaction, CredentialSaved, Rewind, StateDelta
+from .events import (
+    AgentTransferred,
+    CanonicalEvent,
+    Compaction,
+    CredentialSaved,
+    Rewind,
+    StateDelta,
+    UserMessageReceived,
+    _EventBase,
+)
 
 logger = logging.getLogger("kurrent_google_adk._serialization")
 
@@ -37,17 +52,17 @@ _ADK_LOCAL_TYPES: dict[type[_EventBase], str] = {
     CredentialSaved: "CredentialSaved",
 }
 
-_TYPE_TO_NAME: dict[type[_EventBase], str] = {
+_TYPE_TO_NAME: dict[type[CanonicalEvent], str] = {
     **EVENT_TYPE_NAMES,
     **_ADK_LOCAL_TYPES,
 }
-_NAME_TO_TYPE: dict[str, type[_EventBase]] = {
+_NAME_TO_TYPE: dict[str, type[CanonicalEvent]] = {
     **EVENT_TYPE_BY_NAME,
     **{name: cls for cls, name in _ADK_LOCAL_TYPES.items()},
 }
 
 
-def name_for(event: _EventBase) -> str:
+def name_for(event: CanonicalEvent) -> str:
     """Return the wire event-type name for a canonical or ADK-specific event."""
     name = _TYPE_TO_NAME.get(type(event))
     if name is None:
@@ -56,7 +71,7 @@ def name_for(event: _EventBase) -> str:
 
 
 def serialize(
-    event: _EventBase,
+    event: CanonicalEvent,
     *,
     event_id: uuid.UUID | None = None,
     metadata: dict[str, Any] | None = None,
@@ -67,7 +82,10 @@ def serialize(
     stamped last and wins over any caller-supplied value so the wire
     version stays authoritative.
     """
-    data = event.model_dump_json(exclude_none=True, by_alias=True).encode("utf-8")
+    data = (
+        to_json(event) if isinstance(event, Message)
+        else event.model_dump_json(exclude_none=True, by_alias=True)
+    ).encode("utf-8")
     effective: dict[str, Any] = dict(metadata) if metadata else {}
     effective[SCHEMA_VERSION_METADATA_KEY] = SCHEMA_VERSION
     metadata_bytes = json.dumps(effective, separators=(",", ":")).encode("utf-8")
@@ -79,7 +97,7 @@ def serialize(
     )
 
 
-def deserialize(recorded: RecordedEvent) -> _EventBase | None:
+def deserialize(recorded: RecordedEvent) -> CanonicalEvent | None:
     """Deserialize a ``RecordedEvent`` into a known type, or ``None`` if the
     event type is unregistered *or* the payload cannot be parsed.
 
@@ -94,12 +112,15 @@ def deserialize(recorded: RecordedEvent) -> _EventBase | None:
     if cls is None:
         return None
     try:
+        if issubclass(cls, Message):
+            message = from_json(cls, recorded.data.decode("utf-8") if recorded.data else "{}")
+            if isinstance(message, UserMessageReceived) and not message.HasField("timestamp"):
+                raise ValueError("Missing user message timestamp")
+            return message
         payload = json.loads(recorded.data) if recorded.data else {}
         return cls.model_validate(payload)
-    except (json.JSONDecodeError, ValidationError, UnicodeDecodeError) as exc:
-        # Log only the exception class name, not the full exception string —
-        # ValidationError messages can include payload-derived field values
-        # (user message text, assistant content). See Qodo review on PR #32.
+    except (ValueError, ParseError) as exc:
+        # Parse errors can contain private event content.
         logger.warning(
             "Skipping unparseable event (type=%r, stream=%r, position=%r, error=%s)",
             recorded.type,

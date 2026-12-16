@@ -22,6 +22,7 @@ matching the ``BaseArtifactService`` contract.
 
 from __future__ import annotations
 
+import hashlib
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
@@ -31,6 +32,7 @@ from google.adk.artifacts.base_artifact_service import (
     ensure_part,
 )
 from google.genai import types
+from google.protobuf.json_format import MessageToDict
 from kurrentdbclient import StreamState
 from kurrentdbclient.exceptions import NotFoundError, StreamIsDeletedError
 
@@ -109,19 +111,17 @@ class KurrentDBArtifactService(BaseArtifactService):
                 "Pluggable blob offload is not implemented in v1."
             )
 
-        merged_metadata: dict[str, Any] = {_PART_KIND_KEY: payload.kind}
-        if custom_metadata:
-            merged_metadata.update(custom_metadata)
+        merged_metadata = {**(custom_metadata or {}), _PART_KIND_KEY: payload.kind}
+        data = payload.inline_bytes
 
         event = _events.ArtifactVersionCreated(
             version=next_version,
             mime_type=payload.mime_type,
-            inline_bytes=payload.inline_bytes,
-            canonical_uri=(
-                payload.canonical_uri
-                if payload.canonical_uri is not None
-                else _synthesize_stream_uri(stream, next_version)
-            ),
+            filename=filename,
+            inline_bytes=data,
+            canonical_uri=payload.canonical_uri,
+            size_bytes=len(data) if data is not None else None,
+            sha256=hashlib.sha256(data).hexdigest() if data is not None else None,
             custom_metadata=merged_metadata,
             created_at=datetime.now(UTC),
         )
@@ -138,7 +138,7 @@ class KurrentDBArtifactService(BaseArtifactService):
         await self._client.append_to_stream(
             stream,
             events=[_serialization.serialize(event, metadata=scope_metadata)],
-            current_version=StreamState.ANY,
+            current_version=next_version - 1 if next_version else StreamState.NO_STREAM,
         )
         return next_version
 
@@ -419,32 +419,13 @@ def _encode_part(part: types.Part) -> _Payload:
 
 
 def _decode_part(event: _events.ArtifactVersionCreated) -> types.Part:
-    kind = (event.custom_metadata or {}).get(_PART_KIND_KEY)
-    if kind == _PART_KIND_TEXT and event.inline_bytes is not None:
-        return types.Part(text=event.inline_bytes.decode("utf-8"))
-    if kind == _PART_KIND_FILE and event.canonical_uri is not None:
-        return types.Part(
-            file_data=types.FileData(
-                file_uri=event.canonical_uri,
-                mime_type=event.mime_type,
-            )
-        )
-    # Default / inline_data (kind may be missing in legacy events).
-    if event.inline_bytes is not None:
-        return types.Part(
-            inline_data=types.Blob(
-                data=event.inline_bytes, mime_type=event.mime_type
-            )
-        )
-    if event.canonical_uri is not None:
-        # Event only has a URI but wasn't marked as file_data — treat as file_data.
-        return types.Part(
-            file_data=types.FileData(
-                file_uri=event.canonical_uri,
-                mime_type=event.mime_type,
-            )
-        )
-    # Nothing to decode — unusual but not fatal.
+    mime_type = event.mime_type if event.HasField("mime_type") else None
+    if event.HasField("inline_bytes"):
+        if MessageToDict(event.custom_metadata).get(_PART_KIND_KEY) == _PART_KIND_TEXT:
+            return types.Part(text=event.inline_bytes.decode("utf-8"))
+        return types.Part(inline_data=types.Blob(data=event.inline_bytes, mime_type=mime_type))
+    if event.HasField("canonical_uri"):
+        return types.Part(file_data=types.FileData(file_uri=event.canonical_uri, mime_type=mime_type))
     return types.Part()
 
 
@@ -469,10 +450,10 @@ def _to_artifact_version(
         version=event.version,
         canonical_uri=(
             event.canonical_uri
-            if event.canonical_uri is not None
+            if event.HasField("canonical_uri")
             else _synthesize_stream_uri(stream, event.version)
         ),
-        custom_metadata=dict(event.custom_metadata or {}),
-        create_time=event.created_at.timestamp(),
-        mime_type=event.mime_type,
+        custom_metadata=MessageToDict(event.custom_metadata),
+        create_time=event.created_at.ToDatetime(tzinfo=UTC).timestamp(),
+        mime_type=event.mime_type if event.HasField("mime_type") else None,
     )

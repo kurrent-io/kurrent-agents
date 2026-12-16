@@ -225,7 +225,11 @@ Wider scopes (`AgentMemory-{app}` app-shared, `AgentMemory` global) are reserved
 
 One stream per artifact: `AgentArtifact-{app}-{user}-{session}-{filename}` (or `AgentArtifact-{app}-{user}-{filename}` when `session_id=None`). Each `save_artifact` call emits a canonical `ArtifactVersionCreated` event (`SCHEMA_v2.md §3.7`); version equals stream revision (first save returns `0`, per `BaseArtifactService` contract in `artifacts/base_artifact_service.py:88`).
 
-Binary payloads above a configurable threshold (default `1 MiB`) are offloaded; the event carries `canonical_uri` pointing to external storage (S3, GCS, filesystem — pluggable via a small `BlobSink` interface). Smaller payloads stay inline as base64.
+Inline text and binary data carry byte length and SHA-256. The service rejects
+inline payloads larger than the configured threshold (default 1 MiB). For a
+file reference the caller supplies the URI. Only the ADK response needs a
+synthetic stream URI for inline content. Readers accept existing records
+that include both inline bytes and a synthetic URI.
 
 ### 7.4 `KurrentDBCredentialService`
 

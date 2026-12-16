@@ -12,8 +12,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from kurrent_agent_schema import SCHEMA_VERSION
-from kurrent_agent_schema.usage import USAGE_METADATA_KEY, TokenUsage
+from kurrent_agent_schema import SCHEMA_VERSION, TokenUsage, from_json, to_json
+from kurrent_agent_schema.usage import USAGE_METADATA_KEY
 from kurrentdbclient import RecordedEvent
 
 from kurrent_google_adk import _serialization
@@ -181,14 +181,11 @@ def test_deserialize_malformed_json_logs_and_returns_none(caplog: pytest.LogCapt
     with caplog.at_level("WARNING", logger="kurrent_google_adk._serialization"):
         assert _serialization.deserialize(bad) is None
     assert any("Skipping unparseable event" in rec.message for rec in caplog.records)
-    # The log line should carry the exception class name, not the raw exception
-    # message — Qodo flagged that ValidationError messages can leak payload
-    # content into WARNING logs.
-    assert any("error=JSONDecodeError" in rec.message for rec in caplog.records)
+    assert all("not-json" not in rec.message for rec in caplog.records)
+    assert any("error=ParseError" in rec.message for rec in caplog.records)
 
 
 def test_deserialize_schema_mismatch_logs_and_returns_none(caplog: pytest.LogCaptureFixture) -> None:
-    # UserMessageReceived requires `message_index: int` and `timestamp: datetime`.
     bad = RecordedEvent(
         type="UserMessageReceived",
         data=b'{"content": "hi"}',
@@ -203,7 +200,7 @@ def test_deserialize_schema_mismatch_logs_and_returns_none(caplog: pytest.LogCap
     with caplog.at_level("WARNING", logger="kurrent_google_adk._serialization"):
         assert _serialization.deserialize(bad) is None
     assert any("Skipping unparseable event" in rec.message for rec in caplog.records)
-    assert any("error=ValidationError" in rec.message for rec in caplog.records)
+    assert any("error=ValueError" in rec.message for rec in caplog.records)
 
 
 # --- Fixture round-trip ------------------------------------------------------
@@ -220,15 +217,17 @@ def test_event_fixture_round_trip(fixture: Path) -> None:
     expected = json.loads(fixture.read_text(encoding="utf-8"))
     event_type_name = fixture.stem
     cls = _serialization._NAME_TO_TYPE[event_type_name]
-    event = cls.model_validate(expected)
-    actual = json.loads(event.model_dump_json(exclude_none=True, by_alias=True))
+    event = from_json(cls, json.dumps(expected))
+    encoded = _serialization.serialize(event)
+    assert _serialization.deserialize(_recorded(encoded)) == event
+    actual = json.loads(encoded.data)
     assert actual == expected, f"{fixture.name} drifted on round-trip"
 
 
 def test_usage_fixture_round_trip() -> None:
     expected = json.loads(USAGE_FIXTURE.read_text(encoding="utf-8"))
-    usage = TokenUsage.model_validate(expected)
-    actual = json.loads(usage.model_dump_json(exclude_none=True, by_alias=True))
+    usage = from_json(TokenUsage, json.dumps(expected))
+    actual = json.loads(to_json(usage))
     assert actual == expected
 
 

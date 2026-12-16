@@ -1508,12 +1508,12 @@ name = "kurrent-agent-schema"
 version = "0.6.0"
 source = { editable = "../../schema/python" }
 dependencies = [
-    { name = "pydantic" },
+    { name = "protobuf" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "pydantic", specifier = ">=2.5" },
+    { name = "protobuf", specifier = ">=6.32.1,<8" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
 ]

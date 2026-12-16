@@ -137,7 +137,7 @@ class TestAssistantToolCalls:
         canonical = event_to_canonical(original)
         assert len(canonical) == 1
         assert isinstance(canonical[0], AssistantToolCallsGenerated)
-        assert canonical[0].content is None
+        assert not canonical[0].HasField("content")
         assert canonical[0].tool_calls[0].call_id == "c1"
         assert canonical[0].tool_calls[0].tool_name == "search"
         assert canonical[0].tool_calls[0].arguments == {"q": "kurrent"}
@@ -512,7 +512,7 @@ def test_thought_part_emits_assistant_thinking_generated() -> None:
     thinking = next(c for c in canonical if isinstance(c, AssistantThinkingGenerated))
     assert thinking.content == "planning steps"
     assert thinking.encrypted is False
-    assert thinking.signature is None
+    assert not thinking.HasField("signature")
 
     text = next(c for c in canonical if isinstance(c, AssistantTextGenerated))
     assert text.content == "here is the answer"
