@@ -29,6 +29,7 @@ from kurrent_agent_schema import (
 from kurrentdbclient import NewEvent, RecordedEvent
 
 from .events import (
+    ADK_EXTENSION_KEY,
     AgentTransferred,
     CanonicalEvent,
     Compaction,
@@ -37,6 +38,8 @@ from .events import (
     StateDelta,
     UserMessageReceived,
     _EventBase,
+    _map_state,
+    adk_extensions,
 )
 
 logger = logging.getLogger("kurrent_google_adk._serialization")
@@ -97,6 +100,20 @@ def serialize(
     )
 
 
+def _preserve_legacy_state(src: str) -> str:
+    # Read legacy dictionaries before Protobuf can round their integer values.
+    payload = json.loads(src)
+    extensions = payload.get("extensions") if isinstance(payload, dict) else None
+    if not isinstance(extensions, dict) or not isinstance(extensions.get(ADK_EXTENSION_KEY), dict):
+        return src
+    adk = extensions[ADK_EXTENSION_KEY]
+    mapped = _map_state(adk, encode=True)
+    if mapped == adk:
+        return src
+    extensions[ADK_EXTENSION_KEY] = mapped
+    return json.dumps(payload)
+
+
 def deserialize(recorded: RecordedEvent) -> CanonicalEvent | None:
     """Deserialize a ``RecordedEvent`` into a known type, or ``None`` if the
     event type is unregistered *or* the payload cannot be parsed.
@@ -113,7 +130,11 @@ def deserialize(recorded: RecordedEvent) -> CanonicalEvent | None:
         return None
     try:
         if issubclass(cls, Message):
-            message = from_json(cls, recorded.data.decode("utf-8") if recorded.data else "{}")
+            src = recorded.data.decode("utf-8") if recorded.data else "{}"
+            if '"adk"' in src:
+                src = _preserve_legacy_state(src)
+            message = from_json(cls, src)
+            adk_extensions(message)
             if isinstance(message, UserMessageReceived) and not message.HasField("timestamp"):
                 raise ValueError("Missing user message timestamp")
             return message

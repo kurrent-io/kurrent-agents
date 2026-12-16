@@ -174,13 +174,16 @@ class TestState:
                 author="root_agent",
                 invocation_id="inv_1",
                 content=types.Content(role="model", parts=[types.Part(text="ok")]),
-                actions=EventActions(state_delta={"counter": 1, "last_query": "x"}),
+                actions=EventActions(state_delta={"counter": 1, "nested": [2**60 + 1, 1.0]}),
             ),
         )
 
         reloaded = await service.get_session(app_name=app, user_id=user, session_id=sid)
         assert reloaded is not None
-        assert reloaded.state == {"counter": 1, "last_query": "x"}
+        assert reloaded.state == {"counter": 1, "nested": [2**60 + 1, 1.0]}
+        assert type(reloaded.state["counter"]) is int
+        assert type(reloaded.state["nested"][0]) is int
+        assert type(reloaded.state["nested"][1]) is float
 
 
 class TestGetSessionConfig:

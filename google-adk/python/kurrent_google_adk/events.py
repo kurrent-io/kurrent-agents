@@ -10,6 +10,8 @@ import path.
 
 from __future__ import annotations
 
+import json
+import math
 from datetime import UTC, datetime
 from typing import Any
 
@@ -56,15 +58,60 @@ class _EventBase(BaseModel):
 CanonicalEvent = Message | _EventBase
 
 
+def _check_json(value: Any) -> None:
+    if type(value) is dict:
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ValueError("ADK JSON keys must be strings")
+            _check_json(item)
+    elif type(value) is list:
+        for item in value:
+            _check_json(item)
+    elif type(value) is float and not math.isfinite(value):
+        raise ValueError("ADK JSON numbers must be finite")
+    elif value is not None and type(value) not in (str, int, float, bool):
+        raise ValueError("ADK state and metadata require JSON values")
+
+
+def _map_state(fields: dict[str, Any], *, encode: bool) -> dict[str, Any]:
+    # Protobuf Struct converts every number to double, including integer IDs.
+    out = fields.copy()
+    if isinstance(out.get("actions"), dict):
+        out["actions"] = out["actions"].copy()
+    for obj, keys in (
+        (out, ("custom_metadata", "source_metadata")),
+        (out.get("actions", {}), ("state_delta", "agent_state", "artifact_delta")),
+    ):
+        if not isinstance(obj, dict):
+            raise ValueError("Invalid ADK actions")
+        for key in keys:
+            encoded = key + "_json"
+            if key in obj and encoded in obj:
+                raise ValueError("Ambiguous ADK state representation")
+            if encode and key in obj:
+                value = obj.pop(key)
+                if not isinstance(value, dict):
+                    raise ValueError("Expected an ADK JSON object")
+                _check_json(value)
+                obj[encoded] = json.dumps(value, allow_nan=False, separators=(",", ":"))
+            elif not encode and encoded in obj:
+                raw = obj.pop(encoded)
+                if not isinstance(raw, str) or not isinstance(value := json.loads(raw), dict):
+                    raise ValueError("Invalid ADK JSON object")
+                _check_json(value)
+                obj[key] = value
+    return out
+
+
 def proto_extensions(fields: dict[str, Any]) -> dict[str, Struct]:
     value = Struct()
-    value.update(fields)
+    value.update(_map_state(fields, encode=True))
     return {ADK_EXTENSION_KEY: value}
 
 
 def adk_extensions(event: CanonicalEvent) -> dict[str, Any]:
     value = (getattr(event, "extensions", None) or {}).get(ADK_EXTENSION_KEY)
-    return MessageToDict(value) if isinstance(value, Struct) else value or {}
+    return _map_state(MessageToDict(value), encode=False) if isinstance(value, Struct) else value or {}
 
 
 def event_timestamp(value: datetime | Timestamp) -> float:

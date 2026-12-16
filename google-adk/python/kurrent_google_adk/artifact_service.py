@@ -421,9 +421,14 @@ def _encode_part(part: types.Part) -> _Payload:
 def _decode_part(event: _events.ArtifactVersionCreated) -> types.Part:
     mime_type = event.mime_type if event.HasField("mime_type") else None
     if event.HasField("inline_bytes"):
+        data = event.inline_bytes
+        if event.HasField("size_bytes") and event.size_bytes != len(data):
+            raise ValueError("Artifact integrity check failed for size_bytes")
+        if event.HasField("sha256") and event.sha256 != hashlib.sha256(data).hexdigest():
+            raise ValueError("Artifact integrity check failed for sha256")
         if MessageToDict(event.custom_metadata).get(_PART_KIND_KEY) == _PART_KIND_TEXT:
-            return types.Part(text=event.inline_bytes.decode("utf-8"))
-        return types.Part(inline_data=types.Blob(data=event.inline_bytes, mime_type=mime_type))
+            return types.Part(text=data.decode("utf-8"))
+        return types.Part(inline_data=types.Blob(data=data, mime_type=mime_type))
     if event.HasField("canonical_uri"):
         return types.Part(file_data=types.FileData(file_uri=event.canonical_uri, mime_type=mime_type))
     return types.Part()

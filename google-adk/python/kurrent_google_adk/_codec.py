@@ -26,7 +26,7 @@ See ``DESIGN.md`` §5 and ``SCHEMA_v2.md`` §5.2 for the full mapping rules.
 - State routing (``app:`` / ``user:`` prefix splitting to separate streams)
   is the session service's responsibility, not the codec's. The codec
   preserves the full ``state_delta`` verbatim in
-  ``extensions.adk.actions.state_delta`` so round-trip is lossless; the
+  ``extensions.adk.actions.state_delta_json``. The
   service is responsible for writing unprefixed keys as ``StateDelta``
   events on the session stream and routing prefixed keys to
   ``AppState`` / ``UserState`` streams.

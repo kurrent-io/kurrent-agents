@@ -87,6 +87,28 @@ class TestSaveLoad:
         part = await KurrentDBArtifactService(kurrentdb_client).load_artifact(**key)
         assert part is not None and part.text == "a"
 
+    @pytest.mark.parametrize("metadata", [{"size_bytes": "2"}, {"sha256": hashlib.sha256(b"b").hexdigest()}])
+    @pytest.mark.parametrize("kind", ["text", "inline_data"])
+    async def test_corrupt_inline_data_is_not_returned(
+        self, kurrentdb_client: AsyncKurrentDBClient, kind: str, metadata: dict[str, str]
+    ) -> None:
+        app, user, sid = _ids()
+        key = dict(app_name=app, user_id=user, session_id=sid, filename="broken.txt")
+        payload = {
+            "version": 0,
+            "created_at": "2026-04-21T10:20:00Z",
+            "inline_bytes": "YQ==",
+            "custom_metadata": {"__part_kind__": kind},
+            **metadata,
+        }
+        await kurrentdb_client.append_to_stream(
+            for_artifact(**key),
+            events=NewEvent(type="ArtifactVersionCreated", data=json.dumps(payload).encode()),
+            current_version=StreamState.NO_STREAM,
+        )
+        with pytest.raises(ValueError, match="integrity"):
+            await KurrentDBArtifactService(kurrentdb_client).load_artifact(**key)
+
     async def test_round_trip_inline_data(
         self, kurrentdb_client: AsyncKurrentDBClient
     ) -> None:

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from kurrent_agent_schema import SCHEMA_VERSION, TokenUsage, from_json, to_json
 from kurrent_agent_schema.usage import USAGE_METADATA_KEY
-from kurrentdbclient import RecordedEvent
+from kurrentdbclient import NewEvent, RecordedEvent
 
 from kurrent_google_adk import _serialization
 from kurrent_google_adk.events import (
@@ -26,6 +26,7 @@ from kurrent_google_adk.events import (
     SessionStarted,
     StateDelta,
     UserMessageReceived,
+    adk_extensions,
 )
 
 FIXTURES_ROOT = Path(__file__).resolve().parents[3] / "schema" / "fixtures"
@@ -149,6 +150,30 @@ def test_state_delta_round_trip() -> None:
 
 
 # --- Hardened deserialize ----------------------------------------------------
+
+
+def test_legacy_state_decodes_before_struct_can_round_integers() -> None:
+    state = {"n": 2**60 + 1, "nested": [1, 1.0]}
+    data = {
+        "timestamp": "2026-04-21T10:20:00Z",
+        "extensions": {"adk": {"actions": {"state_delta": state}}},
+    }
+    event = NewEvent(type="UserMessageReceived", data=json.dumps(data).encode())
+    decoded = _serialization.deserialize(_recorded(event))
+    assert isinstance(decoded, UserMessageReceived)
+    recovered = adk_extensions(decoded)["actions"]["state_delta"]
+    assert recovered == state
+    assert type(recovered["nested"][0]) is int
+    assert type(recovered["nested"][1]) is float
+
+
+def test_invalid_state_json_is_skipped_on_read() -> None:
+    data = {
+        "timestamp": "2026-04-21T10:20:00Z",
+        "extensions": {"adk": {"actions": {"state_delta_json": "[invalid"}}},
+    }
+    event = NewEvent(type="UserMessageReceived", data=json.dumps(data).encode())
+    assert _serialization.deserialize(_recorded(event)) is None
 
 
 def test_deserialize_unknown_type_returns_none() -> None:

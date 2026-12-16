@@ -10,6 +10,9 @@ For each representative ADK Event shape we assert:
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
+import pytest
 from google.adk.events.event import Event as AdkEvent
 from google.adk.events.event_actions import EventActions, EventCompaction
 from google.genai import types
@@ -363,6 +366,16 @@ class TestMetaEvents:
 
 
 class TestActionsPreservation:
+    @pytest.mark.parametrize("value", [datetime(2026, 1, 1, tzinfo=UTC), {"x"}, (1, 2), float("nan"), {1: "value"}])
+    def test_non_json_state_is_rejected_before_persistence(self, value) -> None:
+        event = _make_event(
+            author="root",
+            content=types.Content(role="model", parts=[types.Part(text="ok")]),
+            actions=EventActions(state_delta={"value": value}),
+        )
+        with pytest.raises(ValueError, match="JSON"):
+            event_to_canonical(event)
+
     def test_state_delta_round_trips_verbatim(self) -> None:
         """State delta is preserved in extensions.adk; session service routes
         by prefix separately."""

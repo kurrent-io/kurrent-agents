@@ -120,10 +120,17 @@ Everything that doesn't land on a canonical field rides under `extensions.adk` o
 - `extensions.adk.invocation_id`
 - `extensions.adk.branch`
 - `extensions.adk.long_running_tool_ids` (pause semantics — §9)
-- `extensions.adk.actions.agent_state` (resume — §9)
+- `extensions.adk.actions.agent_state_json` (resume — §9)
 - `extensions.adk.actions.end_of_agent` (resume — §9)
 
 All remaining `EventActions` fields and every `LlmResponse` field go under `extensions.adk.actions.*` and `extensions.adk.llm_response.*` respectively.
+
+For canonical events, store the ADK action maps `state_delta`, `agent_state`
+and `artifact_delta` and memory maps `custom_metadata` and `source_metadata`
+as JSON strings with a `_json` suffix on their keys. Protobuf Struct uses
+double precision for numbers. Encoding each map preserves large integers
+and distinguishes `1` from `1.0`. Require JSON values and string object keys.
+The reader also accepts the original object form.
 
 ### 5.3 Reconstruction on read
 
