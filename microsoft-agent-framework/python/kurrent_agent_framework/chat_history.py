@@ -10,6 +10,7 @@ to the MAF .NET mirror.
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import logging
 from collections.abc import Iterable, Sequence
@@ -498,10 +499,17 @@ def _read_proposal(
     if reply is not None:
         if reply.HasField("updated_arguments"):
             args = MessageToDict(reply.updated_arguments)
-        else:
-            properties["arguments_from_proposal"] = True
+        elif args is not None:
+            properties["inherited_arguments_sha256"] = _argument_digest(args)
     call = Content(type="function_call", call_id=call_id or source.request_id, name=name or "", arguments=args)
     return call, properties
+
+
+def _argument_digest(args: dict[str, Any]) -> str:
+    # Nested arguments can be edited in place. Avoid copying the proposal into metadata.
+    snapshot = Struct()
+    snapshot.update(args)
+    return hashlib.sha256(snapshot.SerializeToString(deterministic=True)).hexdigest().upper()
 
 
 def _read_approval_pair_id(extensions: Any) -> str | None:
@@ -564,7 +572,8 @@ def _build_interrupt_resolved(response: Any, carrier_message_id: str, timestamp:
         timestamp=timestamp,
     )
     properties = getattr(response, "additional_properties", None) or {}
-    if response.approved and args is not None and not properties.get("arguments_from_proposal"):
+    baseline = properties.get("inherited_arguments_sha256")
+    if response.approved and args is not None and (baseline is None or _argument_digest(args) != baseline):
         event.updated_arguments.SetInParent()
         event.updated_arguments.update(args)
     afw = _build_afw_interrupt_extension(

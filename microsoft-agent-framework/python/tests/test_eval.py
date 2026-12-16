@@ -710,6 +710,31 @@ async def test_retry_keeps_original_turn_and_amendment_follows_result_identity()
     assert first.tool_calls[0].is_error
 
 
+async def test_an_early_result_requires_a_unique_slot_in_the_whole_call_event():
+    from kurrent_agent_schema import ToolResultAmended
+
+    client = FakeClient()
+    await _seed_session(
+        client, "slots", UserMessageReceived(content="hi"),
+        ToolResultReceived(call_id="x", result="ambiguous"),
+        ToolResultReceived(call_id="y", result="unique"),
+        AssistantToolCallsGenerated(tool_calls=[
+            ToolCallInfo(call_id="x", tool_name="first"),
+            ToolCallInfo(call_id="y", tool_name="second"),
+            ToolCallInfo(call_id="x", tool_name="third"),
+        ]),
+    )
+    early = client.streams["AgentSession-slots"][1]
+    await _seed_session(
+        client, "slots", ToolResultAmended(target_event_id=str(early.id), outcome="failed"),
+        ToolResultReceived(call_id="x", result="also ambiguous"),
+    )
+    turn, = await read_session_turns(client, "slots")
+    first, second, third = turn.tool_calls
+    assert first.terminal_result is third.terminal_result is None
+    assert second.result == "unique"
+
+
 async def test_early_results_stay_ambiguous_when_a_call_id_is_reused():
     client = FakeClient()
     calls = AssistantToolCallsGenerated(tool_calls=[ToolCallInfo(call_id="x", tool_name="ping")])

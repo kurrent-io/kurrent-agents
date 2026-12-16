@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Google.Protobuf.Collections;
@@ -149,8 +150,12 @@ public static class ChatMessageConverter {
         };
         if (carrier.MessageId is { } mid) evt.MessageId         = mid;
         if (!string.IsNullOrWhiteSpace(tr.Reason)) evt.Response = tr.Reason;
-        if (tr.Approved && fc.Arguments is not null && tr.AdditionalProperties?.GetValueOrDefault("arguments_from_proposal") is not true)
-            evt.UpdatedArguments = JsonElementToStruct(JsonSerializer.SerializeToElement(fc.Arguments));
+        if (tr.Approved && fc.Arguments is not null) {
+            var current = JsonElementToStruct(JsonSerializer.SerializeToElement(fc.Arguments));
+            if (tr.AdditionalProperties?.GetValueOrDefault("inherited_arguments_sha256") is not string baseline
+                || ArgumentDigest(current) != baseline)
+                evt.UpdatedArguments = current;
+        }
         if (identity.Agent.Length > 0) evt.AgentId = identity.Agent;
         evt.Extensions["afw"] = BuildAfwInterruptExtension(fc, identity.Pair, identity.Request);
 
@@ -325,9 +330,17 @@ public static class ChatMessageConverter {
         }
 
         if (reply?.UpdatedArguments is { } approved) args = approved;
-        else if (reply is not null) properties["arguments_from_proposal"] = true;
+        else if (reply is not null && args is not null) properties["inherited_arguments_sha256"] = ArgumentDigest(args);
         var arguments = args is null ? null : StructToArguments(args) ?? new Dictionary<string, object?>();
         return (new FunctionCallContent(id ?? request?.RequestId ?? reply!.RequestId, name ?? "", arguments), properties);
+    }
+
+    // Nested arguments can be edited in place. Keep a stable baseline without copying the proposal into metadata.
+    static string ArgumentDigest(Struct args) {
+        var bytes = new byte[args.CalculateSize()];
+        using var output = new Google.Protobuf.CodedOutputStream(bytes) { Deterministic = true };
+        args.WriteTo(output);
+        return Convert.ToHexString(SHA256.HashData(bytes));
     }
 
     static Struct? LegacyProposal(MapField<string, Struct> extensions) =>

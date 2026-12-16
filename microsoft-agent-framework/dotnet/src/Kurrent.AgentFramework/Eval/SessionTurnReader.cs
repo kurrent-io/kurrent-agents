@@ -24,24 +24,19 @@ public static class SessionTurnReader {
                     foreach (var call in calls.ToolCalls) {
                         var slot = (tools, tools.Count);
                         tools.Add(new ToolCall(call.ToolName, StructToJson(call.Arguments), null, false));
-                        if (call.CallId.Length == 0) continue;
-                        if (early.Remove(call.CallId, out var result)) {
-                            if (result is not null) Attach(slot, result);
-                            else open[call.CallId] = null;
-                        } else if (!open.TryAdd(call.CallId, slot)) {
-                            open[call.CallId] = null;
-                        }
+                        if (call.CallId.Length > 0 && !open.TryAdd(call.CallId, slot)) open[call.CallId] = null;
+                    }
+
+                    // A later slot in this event can make an earlier match ambiguous.
+                    if (early.Count == 0) break;
+                    foreach (var call in calls.ToolCalls) {
+                        if (!early.Remove(call.CallId, out var result)) continue;
+                        if (result is null) open[call.CallId] = null;
+                        else Match(call.CallId, result);
                     }
                     break;
                 case ToolResultReceived result when result.CallId.Length > 0:
-                    if (open.TryGetValue(result.CallId, out var pending)) {
-                        if (pending is { } slot) {
-                            Attach(slot, result);
-                            open.Remove(result.CallId);
-                        }
-                    } else if (!early.TryAdd(result.CallId, result)) {
-                        early[result.CallId] = null;
-                    }
+                    Match(result.CallId, result);
                     break;
                 case AssistantTextGenerated text when turns.Count > 0:
                     turns[^1] = turns[^1] with { AssistantOutput = text.HasContent ? text.Content : null };
@@ -54,6 +49,15 @@ public static class SessionTurnReader {
             turns[index] = turns[index] with { InputTokens = totals.Input, OutputTokens = totals.Output };
         }
         return turns;
+
+        void Match(string id, ToolResultReceived result) {
+            if (!open.TryGetValue(id, out var slot)) {
+                if (!early.TryAdd(id, result)) early[id] = null;
+            } else if (slot is { } unique) {
+                Attach(unique, result);
+                open.Remove(id);
+            }
+        }
     }
 
     static void Attach((List<ToolCall> Calls, int Index) slot, ToolResultReceived result) {

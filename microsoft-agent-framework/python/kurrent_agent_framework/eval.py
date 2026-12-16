@@ -138,6 +138,13 @@ async def read_session_turns(
     output_tokens: int | None = None
     turn_index = 0
 
+    def match_result(call_id: str, result_id: str) -> None:
+        if call_id not in open_calls:
+            early[call_id] = None if call_id in early else result_id
+        elif (slot := open_calls[call_id]) is not None:
+            bindings[slot] = result_id
+            del open_calls[call_id]
+
     def flush() -> None:
         nonlocal turn_open, current_input, current_output, current_tools
         nonlocal input_tokens, output_tokens, turn_index
@@ -204,28 +211,24 @@ async def read_session_turns(
                         arguments=_arguments_to_str(tc.arguments) if tc.HasField("arguments") else None,
                         result=None, is_error=False, call_id=tc.call_id or None,
                     ))
-                    if not tc.call_id:
-                        continue
-                    if tc.call_id in early:
-                        pending = early.pop(tc.call_id)
-                        if pending is not None:
-                            bindings[slot] = pending
-                        else:
-                            open_calls[tc.call_id] = None
-                    else:
+                    if tc.call_id:
                         open_calls[tc.call_id] = None if tc.call_id in open_calls else slot
+
+                # A later slot in this event can make an earlier match ambiguous.
+                if early:
+                    for tc in event.tool_calls:
+                        if tc.call_id not in early:
+                            continue
+                        pending = early.pop(tc.call_id)
+                        if pending is None:
+                            open_calls[tc.call_id] = None
+                        else:
+                            match_result(tc.call_id, pending)
             elif isinstance(event, ToolResultReceived):
                 result_id = str(recorded.id)
                 results[result_id] = event
-                if not event.call_id:
-                    continue
-                if event.call_id in open_calls:
-                    match = open_calls[event.call_id]
-                    if match is not None:
-                        bindings[match] = result_id
-                        del open_calls[event.call_id]
-                else:
-                    early[event.call_id] = None if event.call_id in early else result_id
+                if event.call_id:
+                    match_result(event.call_id, result_id)
             elif isinstance(event, ToolResultAmended):
                 amendments.append(event)
             elif isinstance(event, AssistantTextGenerated):

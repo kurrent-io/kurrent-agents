@@ -768,6 +768,33 @@ async def test_approval_replay_scopes_the_request_and_keeps_the_proposal(replace
     assert replay.contents[0].function_call.arguments == expected
 
 
+@pytest.mark.parametrize("change", ["unchanged", "edit", "clear"])
+def test_saving_an_inherited_approval_preserves_subsequent_edits(change):
+    from kurrent_agent_schema import InterruptIssued, InterruptResolved
+
+    from kurrent_agent_framework.chat_history import _build_approval_response_content, _build_interrupt_resolved
+
+    request = InterruptIssued(
+        request_id="r", kind="approval", call_id="c", tool_name="send",
+        proposed_arguments={"to": "team", "options": {"notify": True}},
+    )
+    index = {("", "r"): request}
+    reply = InterruptResolved(request_id="r", outcome="allow")
+    inherited = _build_approval_response_content(reply, index)
+    args = inherited.function_call.arguments
+    if change == "clear":
+        args.clear()
+    elif change == "edit":
+        args["options"]["notify"] = 1.0
+
+    saved = _build_interrupt_resolved(inherited, "answer", datetime.now(UTC))
+    assert saved.HasField("updated_arguments") == (change != "unchanged")
+    replay = _build_approval_response_content(saved, index)
+    actual = replay.function_call.arguments
+    assert json.dumps(actual, sort_keys=True) == json.dumps(args, sort_keys=True)
+    assert request.proposed_arguments["options"]["notify"] is True
+
+
 async def test_scoped_pair_survives_a_new_response_and_a_carrier_message():
     from agent_framework import Content
     from kurrent_agent_schema import AssistantTextGenerated, InterruptIssued

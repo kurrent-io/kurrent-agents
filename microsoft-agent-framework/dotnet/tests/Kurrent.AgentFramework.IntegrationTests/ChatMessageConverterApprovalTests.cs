@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Kurrent.Agent.Schema.Events;
 using Kurrent.AgentFramework.ChatHistory;
 using Kurrent.AgentFramework.Serialization;
@@ -82,11 +83,33 @@ public class ChatMessageConverterApprovalTests {
         var replay = ChatMessageConverter.MergeIntoChatMessage([saved], index)!.Contents.OfType<ToolApprovalResponseContent>().Single();
         await Assert.That(((FunctionCallContent)replay.ToolCall).Arguments!["to"]?.ToString()).IsEqualTo("edited");
         await Assert.That(request.ProposedArguments.Fields["to"].StringValue).IsEqualTo("original");
+    }
 
-        var unchanged = new InterruptResolved { RequestId = "r", Outcome = "allow" };
-        var inherited = ChatMessageConverter.MergeIntoChatMessage([unchanged], index)!;
-        var recorded = ChatMessageConverter.ToEvents(inherited, 1, Ts).OfType<InterruptResolved>().Single();
-        await Assert.That(recorded.UpdatedArguments).IsNull();
+    [Test]
+    [Arguments("unchanged")]
+    [Arguments("edit")]
+    [Arguments("clear")]
+    public async Task Saving_an_inherited_approval_preserves_subsequent_edits(string change) {
+        var request = new InterruptIssued {
+            RequestId = "r", Kind = "approval", ToolName = "send", CallId = "c",
+            ProposedArguments = Google.Protobuf.WellKnownTypes.Struct.Parser.ParseJson("""{"to":"team","options":{"notify":true}}""")
+        };
+        var index = new Dictionary<string, InterruptIssued> { ["r"] = request };
+        var reply = new InterruptResolved { RequestId = "r", Outcome = "allow" };
+        var inherited = ChatMessageConverter.MergeIntoChatMessage([reply], index)!;
+        var response = inherited.Contents.OfType<ToolApprovalResponseContent>().Single();
+        var args = ((FunctionCallContent)response.ToolCall).Arguments!;
+        if (change == "clear") args.Clear();
+        if (change == "edit") ((IDictionary<string, object?>)args["options"]!)["notify"] = 1;
+        var expected = JsonSerializer.SerializeToElement(args);
+
+        var saved = ChatMessageConverter.ToEvents(inherited, 1, Ts).OfType<InterruptResolved>().Single();
+        await Assert.That(saved.UpdatedArguments is not null).IsEqualTo(change != "unchanged");
+
+        var replay = ChatMessageConverter.MergeIntoChatMessage([saved], index)!.Contents.OfType<ToolApprovalResponseContent>().Single();
+        var actual = ((FunctionCallContent)replay.ToolCall).Arguments;
+        await Assert.That(JsonElement.DeepEquals(expected, JsonSerializer.SerializeToElement(actual))).IsTrue();
+        await Assert.That(request.ProposedArguments.Fields["options"].StructValue.Fields["notify"].BoolValue).IsTrue();
     }
 
     [Test]

@@ -111,6 +111,30 @@ public class SessionEvalRunnerTests(KurrentDbFixture db) {
     }
 
     [Test]
+    public async Task An_early_result_requires_a_unique_slot_in_the_whole_call_event() {
+        await using var client = db.CreateClient();
+        var session = Guid.NewGuid().ToString("N");
+        var early = Uuid.NewUuid();
+        await SeedSessionAsync(client, session,
+            EventFor(UserMsg("hi", "u", 0)),
+            EventSerializer.Serialize(new ToolResultReceived { CallId = "x", Result = "ambiguous" }, early),
+            EventFor(new ToolResultReceived { CallId = "y", Result = "unique" }),
+            EventFor(new AssistantToolCallsGenerated {
+                ToolCalls = {
+                    new ToolCallInfo { CallId = "x", ToolName = "first" },
+                    new ToolCallInfo { CallId = "y", ToolName = "second" },
+                    new ToolCallInfo { CallId = "x", ToolName = "third" }
+                }
+            }),
+            EventFor(new ToolResultAmended { TargetEventId = early.ToString(), Outcome = "failed" }),
+            EventFor(new ToolResultReceived { CallId = "x", Result = "also ambiguous" }));
+        var calls = (await SessionTurnReader.ReadTurnsAsync(client, session)).Single().ToolCalls;
+        await Assert.That(calls[0].HasResult).IsFalse();
+        await Assert.That(calls[1].Result).IsEqualTo("unique");
+        await Assert.That(calls[2].HasResult).IsFalse();
+    }
+
+    [Test]
     public async Task Ambiguous_early_results_do_not_settle_a_reused_call() {
         await using var client = db.CreateClient();
         var session = Guid.NewGuid().ToString("N");
